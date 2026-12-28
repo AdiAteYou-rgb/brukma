@@ -1,0 +1,22 @@
+{
+    "name": "RoadTrip.Editor",
+    "rootNamespace": "RoadTrip.Editor",
+    "references": [
+        "RoadTrip.Core",
+        "RoadTrip.Vehicle",
+        "RoadTrip.Interaction",
+        "RoadTrip.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

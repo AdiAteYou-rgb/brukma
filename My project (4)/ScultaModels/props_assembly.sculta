@@ -1,0 +1,80 @@
+# Grabbable Garage Props Preview: 20L Jerrycan + Slatted Wooden Crate + Air-Cooled 2-Stroke Engine
+units("m")
+
+# ---- 1. Classic 20L Steel Jerrycan ----
+_can_body = box(0.33, 0.165, 0.42)
+  | bevel(vertical, 0.028, segs=2)
+  | bevel(top_rim, 0.022, segs=1)
+  | bevel(bottom_rim, 0.018, segs=1)
+  # Stamped X-recess ribs on both wide sides
+  | cut(box(0.22, 0.028, 0.028, at=(0, 0.086, 0)) | rot(0, 48, 0))
+  | cut(box(0.22, 0.028, 0.028, at=(0, 0.086, 0)) | rot(0, -48, 0))
+  | cut(box(0.22, 0.028, 0.028, at=(0, -0.086, 0)) | rot(0, 48, 0))
+  | cut(box(0.22, 0.028, 0.028, at=(0, -0.086, 0)) | rot(0, -48, 0))
+
+# Top triple-bar carry handle + angled filler neck & cap
+_handle = box(0.23, 0.022, 0.018, at=(-0.03, 0, 0.25))
+  | add(box(0.23, 0.022, 0.018, at=(-0.03, -0.048, 0.25)))
+  | add(box(0.23, 0.022, 0.018, at=(-0.03, 0.048, 0.25)))
+  | add(box(0.028, 0.118, 0.06, at=(-0.13, 0, 0.225)))
+  | add(box(0.028, 0.118, 0.06, at=(0.07, 0, 0.225)))
+
+_spout = cyl(0.026, 0.085, segs=16)
+  | add(cyl(0.034, 0.024, segs=12, at=(0, 0, 0.042)))
+  | rot(0, 26, 0)
+  | move(0.125, 0, 0.215)
+
+jerrycan = _can_body
+  | add(_handle)
+  | add(_spout)
+  | move(-0.75, 0, 0.21)
+  | smooth(30)
+  | mat("jerrycan_red", color=(0.74, 0.18, 0.14), metallic=0.18, roughness=0.40)
+
+# ---- 2. Slatted Wooden Supply Crate ----
+_crate_core = box(0.56, 0.42, 0.38)
+  | cut(box(0.46, 0.46, 0.28))
+  | cut(box(0.60, 0.32, 0.28))
+  | cut(box(0.46, 0.32, 0.42, at=(0, 0, 0.06)))
+
+_crate_inner = box(0.51, 0.37, 0.34, at=(0, 0, -0.005))
+  # Side grip handle slots
+  | cut(box(0.05, 0.14, 0.042, at=(0.255, 0, 0.10)))
+  | cut(box(0.05, 0.14, 0.042, at=(-0.255, 0, 0.10)))
+
+_slat_fb = box(0.50, 0.018, 0.065)
+crate = _crate_core
+  | add(_crate_inner)
+  | add(_slat_fb, at=[(0, 0.195, -0.095), (0, 0.195, 0.0), (0, 0.195, 0.095), (0, -0.195, -0.095), (0, -0.195, 0.0), (0, -0.195, 0.095)])
+  | move(0, 0, 0.19)
+  | flat()
+  | mat("crate_wood", color=(0.56, 0.41, 0.25), metallic=0.0, roughness=0.80)
+
+# ---- 3. Air-Cooled Twin-Cylinder 2-Stroke Engine Block ----
+_crankcase = cyl(0.115, 0.34, segs=18, axis=y, at=(0, 0, 0.115))
+  | add(box(0.26, 0.30, 0.15, at=(0, 0, 0.18)))
+
+# Twin finned cylinder jugs
+_jug_core = cyl(0.072, 0.19, segs=16)
+_fin = box(0.185, 0.175, 0.010)
+_jug = _jug_core
+  | add(_fin, at=[(0, 0, -0.065 + i * 0.022) for i in range(7)])
+  | add(box(0.15, 0.14, 0.045, at=(0, 0, 0.115)) | bevel(sharp, 0.01, segs=1))
+
+# Front pulley & fan shroud + side carburetor + top oil cap
+_pulley = cyl(0.085, 0.035, segs=18, axis=y, at=(0, 0.20, 0.115))
+  | add(cyl(0.032, 0.085, segs=12, axis=y, at=(0, 0.19, 0.115)))
+_fan_shroud = cyl(0.098, 0.07, segs=18, axis=y, at=(-0.13, 0.14, 0.27))
+_carb = cyl(0.042, 0.11, segs=14, axis=x, at=(0.15, 0, 0.27))
+  | add(cyl(0.052, 0.065, segs=16, at=(0.20, 0, 0.32)))
+_oil_cap = cyl(0.030, 0.032, segs=12, at=(0.06, -0.09, 0.27))
+
+engine_2stroke = _crankcase
+  | add(_jug, at=[(0, -0.082, 0.27), (0, 0.082, 0.27)])
+  | add(_pulley)
+  | add(_fan_shroud)
+  | add(_carb)
+  | add(_oil_cap)
+  | move(0.75, 0, 0.0)
+  | smooth(28)
+  | mat("engine_alu", color=(0.56, 0.58, 0.60), metallic=0.68, roughness=0.42)

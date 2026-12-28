@@ -1,0 +1,18 @@
+{
+    "name": "RoadTrip.UI",
+    "rootNamespace": "RoadTrip.UI",
+    "references": [
+        "RoadTrip.Core",
+        "RoadTrip.Vehicle",
+        "RoadTrip.Interaction"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
