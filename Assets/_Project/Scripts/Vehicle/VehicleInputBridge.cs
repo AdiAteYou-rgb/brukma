@@ -27,8 +27,17 @@ namespace RoadTrip.Vehicle
 
         private void Update()
         {
+            if (targetVehicle != null)
+            {
+                targetVehicle.IsDriverSeated = IsActiveDriver;
+            }
+
             if (!IsActiveDriver || inputReader == null || targetVehicle == null)
             {
+                if (targetVehicle != null && targetVehicle.TryGetComponent<VehicleAudioController>(out var offAudio))
+                {
+                    offAudio.SetHornHeld(false);
+                }
                 return;
             }
 
@@ -37,6 +46,11 @@ namespace RoadTrip.Vehicle
             float steer = inputReader.ReadSteer();
             bool handbrake = inputReader.IsHandbrakeHeld();
             targetVehicle.SetDriverInputs(throttle, brake, steer, handbrake);
+
+            if (targetVehicle.TryGetComponent<VehicleAudioController>(out var audioCtrl))
+            {
+                audioCtrl.SetHornHeld(inputReader.IsHornHeld());
+            }
 
             if (inputReader.WasShiftUpPressed())
             {

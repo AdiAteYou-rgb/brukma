@@ -35,6 +35,7 @@ namespace RoadTrip.Core
         private InputAction _altAction;
         private InputAction _rotateHoldAction;
         private InputAction _scrollDistanceAction;
+        private InputAction _onFootToggleCameraAction;
 
         // Driving actions
         private InputAction _throttleAction;
@@ -48,6 +49,8 @@ namespace RoadTrip.Core
         private InputAction _toggleTransmissionAction;
         private InputAction _toggleIgnitionAction;
         private InputAction _toggleCameraAction;
+        private InputAction _drivingScrollZoomAction;
+        private InputAction _drivingGrabAction;
 
         // Global actions
         private InputAction _toggleHudAction;
@@ -121,6 +124,7 @@ namespace RoadTrip.Core
             _altAction = _onFootMap.FindAction("AltAction", true);
             _rotateHoldAction = _onFootMap.FindAction("RotateHold", true);
             _scrollDistanceAction = _onFootMap.FindAction("ScrollDistance", true);
+            _onFootToggleCameraAction = _onFootMap.FindAction("ToggleCamera", throwIfNotFound: false);
 
             _throttleAction = _drivingMap.FindAction("Throttle", true);
             _brakeAction = _drivingMap.FindAction("Brake", true);
@@ -133,6 +137,8 @@ namespace RoadTrip.Core
             _toggleTransmissionAction = _drivingMap.FindAction("ToggleTransmission", true);
             _toggleIgnitionAction = _drivingMap.FindAction("ToggleIgnition", true);
             _toggleCameraAction = _drivingMap.FindAction("ToggleCamera", true);
+            _drivingScrollZoomAction = _drivingMap.FindAction("ScrollZoom", throwIfNotFound: false);
+            _drivingGrabAction = _drivingMap.FindAction("Grab", throwIfNotFound: false);
 
             _toggleHudAction = _globalMap.FindAction("ToggleHud", true);
             _toggleCursorAction = _globalMap.FindAction("ToggleCursor", true);
@@ -159,8 +165,21 @@ namespace RoadTrip.Core
         public bool WasJumpPressed() => _jumpAction != null && _jumpAction.WasPressedThisFrame();
         public bool IsCrouchHeld() => _crouchAction != null && _crouchAction.IsPressed();
         public bool WasInteractPressed() => _interactAction != null && _interactAction.WasPressedThisFrame();
-        public bool WasGrabPressed() => _grabAction != null && _grabAction.WasPressedThisFrame();
-        public bool WasGrabReleased() => _grabAction != null && _grabAction.WasReleasedThisFrame();
+        public bool WasGrabPressed()
+        {
+            return (_grabAction != null && _grabAction.WasPressedThisFrame()) ||
+                   (_drivingGrabAction != null && _drivingGrabAction.WasPressedThisFrame());
+        }
+        public bool WasGrabReleased()
+        {
+            return (_grabAction != null && _grabAction.WasReleasedThisFrame()) ||
+                   (_drivingGrabAction != null && _drivingGrabAction.WasReleasedThisFrame());
+        }
+        public bool IsGrabHeld()
+        {
+            return (_grabAction != null && _grabAction.IsPressed()) ||
+                   (_drivingGrabAction != null && _drivingGrabAction.IsPressed());
+        }
         public bool IsAltActionHeld() => _altAction != null && _altAction.IsPressed();
         public bool IsRotateHeld() => _rotateHoldAction != null && _rotateHoldAction.IsPressed();
         public float ReadScrollY() => _scrollDistanceAction != null ? _scrollDistanceAction.ReadValue<Vector2>().y : 0f;
@@ -176,7 +195,13 @@ namespace RoadTrip.Core
         public bool WasShiftDownPressed() => _shiftDownAction != null && _shiftDownAction.WasPressedThisFrame();
         public bool WasToggleTransmissionPressed() => _toggleTransmissionAction != null && _toggleTransmissionAction.WasPressedThisFrame();
         public bool WasToggleIgnitionPressed() => _toggleIgnitionAction != null && _toggleIgnitionAction.WasPressedThisFrame();
-        public bool WasToggleCameraPressed() => _toggleCameraAction != null && _toggleCameraAction.WasPressedThisFrame();
+        public bool WasToggleCameraPressed()
+        {
+            return (_toggleCameraAction != null && _toggleCameraAction.WasPressedThisFrame()) ||
+                   (_onFootToggleCameraAction != null && _onFootToggleCameraAction.WasPressedThisFrame());
+        }
+        public float ReadDrivingScrollY() => _drivingScrollZoomAction != null ? _drivingScrollZoomAction.ReadValue<Vector2>().y : 0f;
+        public bool IsHornHeld() => Keyboard.current != null && Keyboard.current.hKey.isPressed;
 
         // Global polling
         public bool WasToggleHudPressed() => _toggleHudAction != null && _toggleHudAction.WasPressedThisFrame();

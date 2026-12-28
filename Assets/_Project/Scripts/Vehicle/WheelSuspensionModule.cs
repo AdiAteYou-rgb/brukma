@@ -37,6 +37,10 @@ namespace RoadTrip.Vehicle
         public SurfaceType CurrentSurface { get; private set; } = SurfaceType.Asphalt;
         public Vector3 ContactPoint { get; private set; }
         public Vector3 ContactNormal { get; private set; } = Vector3.up;
+        public float ForwardVelocity { get; private set; }
+        public float LateralSlipSpeed { get; private set; }
+        public float CompressionVelocity { get; private set; }
+        public float AppliedBrakeTorqueNm { get; private set; }
 
         public void ConfigureRole(bool front, bool steerable, bool driven, bool left, Transform steerTransform, Transform spinTransform)
         {
@@ -112,6 +116,8 @@ namespace RoadTrip.Vehicle
                 CompressionNormalized = config.MaxTravel > 0.0001f ? Compression / config.MaxTravel : 0f;
 
                 float compressionVel = Mathf.Clamp((Compression - _previousCompression) / fixedDt, -6f, 6f);
+                CompressionVelocity = compressionVel;
+                AppliedBrakeTorqueNm = brakeTorqueNm;
                 float springForce = Compression * config.SpringStiffness;
                 float damperForce = compressionVel * config.DamperStiffness;
                 NormalLoad = Mathf.Clamp(springForce + damperForce, 0f, config.MaxSuspensionForce);
@@ -150,6 +156,10 @@ namespace RoadTrip.Vehicle
                 Compression = 0f;
                 CompressionNormalized = 0f;
                 NormalLoad = 0f;
+                CompressionVelocity = 0f;
+                ForwardVelocity = 0f;
+                LateralSlipSpeed = 0f;
+                AppliedBrakeTorqueNm = 0f;
                 ContactNormal = upAxis;
                 currentLength = config.RestLength;
 
@@ -183,6 +193,8 @@ namespace RoadTrip.Vehicle
 
             float forwardVel = Vector3.Dot(pointVelocity, wheelFwd);
             float lateralVel = Vector3.Dot(pointVelocity, wheelRight);
+            ForwardVelocity = forwardVel;
+            LateralSlipSpeed = Mathf.Abs(lateralVel);
 
             WheelAngularVelocity = forwardVel / Mathf.Max(0.05f, WheelRadius);
 

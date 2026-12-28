@@ -12,16 +12,19 @@ using UnityEngine.SceneManagement;
 namespace RoadTrip.Editor
 {
     /// <summary>
-    /// Idempotent builder for Milestone 0: creates stylized URP materials, Vehicle/Engine
-    /// ScriptableObjects, the modular Volks601_Prototype prefab, and the TestTrack.unity scene.
+    /// Idempotent builder for Milestone 0 + Engine Slot Swapping: creates stylized URP materials,
+    /// Vehicle/Engine ScriptableObjects (The Long Drive specs), 4 swappable Sculta Engine prefabs,
+    /// the modular Volks601_Prototype prefab with an EngineSlot, and the TestTrack.unity scene.
     /// </summary>
     public static class Milestone0SceneBuilder
     {
         private const string VehiclesDataDir = "Assets/_Project/Data/Vehicles";
         private const string MaterialsDir = "Assets/_Project/Materials";
         private const string VehiclePrefabsDir = "Assets/_Project/Prefabs/Vehicles";
+        private const string EnginePrefabsDir = "Assets/_Project/Prefabs/Engines";
         private const string ScenesDir = "Assets/_Project/Scenes";
         private const string VolksModelsDir = "Assets/_Project/Art/Models/Vehicles/Volks601";
+        private const string EnginesModelsDir = "Assets/_Project/Art/Models/Engines";
         private const string PropsModelsDir = "Assets/_Project/Art/Models/Props";
         private const string InputActionsPath = "Assets/_Project/Data/Input/RoadTrip_InputActions.inputactions";
         private const string ScenePath = ScenesDir + "/TestTrack.unity";
@@ -33,9 +36,81 @@ namespace RoadTrip.Editor
             EnsureFolders();
 
             VehiclePhysicsConfig physicsConfig = GetOrCreatePhysicsConfig();
-            EngineSpecConfig engineSpec = GetOrCreateEngineSpec();
 
-            // Create cohesive Jalopy-inspired low-poly palette + crisp car paint materials.
+            // Author 4 distinct EngineSpecConfig assets based on The Long Drive wiki specs.
+            EngineSpecConfig spec2Stroke = GetOrCreateEngineSpecAsset(
+                "Volks601_EngineSpec.asset",
+                "Volks-601 2-Stroke Twin (0.6L)",
+                EngineFuelType.TwoStrokeMix,
+                EngineCoolingType.AirCooled,
+                displacementL: 0.6f,
+                hp: 23f,
+                torqueNm: 58f,
+                idleRpm: 950f,
+                redlineRpm: 4800f,
+                upshiftRpm: 4100f,
+                downshiftRpm: 1600f,
+                fuelL100Km: 7.5f,
+                oilL: 0f,
+                weightKg: 42f,
+                engineBrakeNm: 20f,
+                BuildTwoStrokeTorqueCurve());
+
+            EngineSpecConfig specGolf = GetOrCreateEngineSpecAsset(
+                "EngineSpec_Golf1800_I4.asset",
+                "Golf-1800 Inline-4 (1.8L)",
+                EngineFuelType.Gasoline,
+                EngineCoolingType.WaterCooled,
+                displacementL: 1.8f,
+                hp: 88f,
+                torqueNm: 145f,
+                idleRpm: 850f,
+                redlineRpm: 6500f,
+                upshiftRpm: 5600f,
+                downshiftRpm: 2000f,
+                fuelL100Km: 6.3f,
+                oilL: 4.0f,
+                weightKg: 95f,
+                engineBrakeNm: 32f,
+                BuildInline4TorqueCurve());
+
+            EngineSpecConfig specV8 = GetOrCreateEngineSpecAsset(
+                "EngineSpec_Fury5700_V8.asset",
+                "Fury-5700 Big-Block V8 (5.7L)",
+                EngineFuelType.Gasoline,
+                EngineCoolingType.WaterCooled,
+                displacementL: 5.7f,
+                hp: 288f,
+                torqueNm: 444f,
+                idleRpm: 750f,
+                redlineRpm: 6700f,
+                upshiftRpm: 5900f,
+                downshiftRpm: 2100f,
+                fuelL100Km: 18.9f,
+                oilL: 6.0f,
+                weightKg: 185f,
+                engineBrakeNm: 48f,
+                BuildV8TorqueCurve());
+
+            EngineSpecConfig specDiesel = GetOrCreateEngineSpecAsset(
+                "EngineSpec_Ikarus10300_Diesel.asset",
+                "Ikarus-10300 Bus Diesel (10.3L)",
+                EngineFuelType.Diesel,
+                EngineCoolingType.WaterCooled,
+                displacementL: 10.3f,
+                hp: 208f,
+                torqueNm: 699f,
+                idleRpm: 650f,
+                redlineRpm: 3900f,
+                upshiftRpm: 3350f,
+                downshiftRpm: 1300f,
+                fuelL100Km: 73.5f,
+                oilL: 12.0f,
+                weightKg: 240f,
+                engineBrakeNm: 65f,
+                BuildDieselTorqueCurve());
+
+            // Create cohesive Jalopy-inspired low-poly palette + crisp car paint & engine materials.
             Material matPaint = GetOrCreateLitMaterial("M_VolksPaint", new Color(0.47f, 0.62f, 0.72f), 0.08f, 0.78f);
             Material matTrim = GetOrCreateLitMaterial("M_TrimDark", new Color(0.15f, 0.16f, 0.18f), 0.1f, 0.28f);
             Material matChrome = GetOrCreateLitMaterial("M_Chrome", new Color(0.85f, 0.87f, 0.89f), 0.85f, 0.90f);
@@ -54,12 +129,24 @@ namespace RoadTrip.Editor
             Material matBrick = GetOrCreateLitMaterial("M_GarageBrick", new Color(0.58f, 0.34f, 0.25f), 0.0f, 0.08f);
             Material matPropRed = GetOrCreateLitMaterial("M_PropRed", new Color(0.72f, 0.20f, 0.15f), 0.15f, 0.52f);
             Material matCrate = GetOrCreateLitMaterial("M_PropCrate", new Color(0.55f, 0.40f, 0.26f), 0.0f, 0.12f);
-            Material matEngineAlu = GetOrCreateLitMaterial("M_EngineAlu", new Color(0.56f, 0.58f, 0.60f), 0.68f, 0.58f);
             Material matPost = GetOrCreateLitMaterial("M_MarkerPost", new Color(0.86f, 0.52f, 0.18f), 0.0f, 0.20f);
+
+            Material matEngineAlu = GetOrCreateLitMaterial("M_EngineAlu", new Color(0.60f, 0.62f, 0.65f), 0.70f, 0.56f);
+            Material matEngineSteel = GetOrCreateLitMaterial("M_EngineSteel", new Color(0.32f, 0.36f, 0.42f), 0.72f, 0.52f);
+            Material matEngineV8Red = GetOrCreateLitMaterial("M_EngineV8Red", new Color(0.76f, 0.20f, 0.13f), 0.24f, 0.62f);
+            Material matEngineDieselOlive = GetOrCreateLitMaterial("M_EngineDieselOlive", new Color(0.24f, 0.39f, 0.32f), 0.36f, 0.46f);
+            Material matWorkbenchWood = GetOrCreateLitMaterial("M_WorkbenchWood", new Color(0.46f, 0.32f, 0.20f), 0.0f, 0.22f);
+
+            // Build 4 reusable swappable engine prefabs.
+            GameObject prefab2Stroke = BuildEnginePrefab("Engine_Volks601_2Stroke", $"{EnginesModelsDir}/Engine_Volks601_2Stroke.obj", matEngineAlu, spec2Stroke);
+            GameObject prefabGolf = BuildEnginePrefab("Engine_Golf1800_I4", $"{EnginesModelsDir}/Engine_Golf1800_I4.obj", matEngineSteel, specGolf);
+            GameObject prefabV8 = BuildEnginePrefab("Engine_Fury5700_V8", $"{EnginesModelsDir}/Engine_Fury5700_V8.obj", matEngineV8Red, specV8);
+            GameObject prefabDiesel = BuildEnginePrefab("Engine_Ikarus10300_Diesel", $"{EnginesModelsDir}/Engine_Ikarus10300_Diesel.obj", matEngineDieselOlive, specDiesel);
 
             GameObject vehiclePrefab = BuildVehiclePrefab(
                 physicsConfig,
-                engineSpec,
+                spec2Stroke,
+                prefab2Stroke,
                 matPaint,
                 matTrim,
                 matChrome,
@@ -84,8 +171,11 @@ namespace RoadTrip.Editor
             vehicleInstance.transform.SetPositionAndRotation(new Vector3(0f, 0.45f, 0f), Quaternion.identity);
             ModularVehicle vehicle = vehicleInstance.GetComponent<ModularVehicle>();
 
-            // Garage grabbable props modeled in Sculta (The Long Drive-style 3D manipulation test).
-            CreateGarageProps(matPropRed, matRubber, matHubcap, matCrate, matEngineAlu);
+            // Build mechanic's swap workbench right beside the front-right fender with 3 upgrade engines.
+            BuildEngineSwapWorkbench(scene, matWorkbenchWood, matTrim, prefabGolf, prefabV8, prefabDiesel);
+
+            // Garage grabbable props modeled in Sculta (including a spare swappable 2-stroke engine).
+            CreateGarageProps(scene, matPropRed, matRubber, matHubcap, matCrate, prefab2Stroke);
 
             // Floating Origin Manager.
             GameObject originGo = new GameObject("FloatingOriginManager");
@@ -100,7 +190,7 @@ namespace RoadTrip.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log("[Milestone0] Built TestTrack.unity and Volks601_Prototype.prefab successfully.");
+            Debug.Log("[Milestone0] Built TestTrack.unity, 4 Sculta Engine prefabs, and Volks601_Prototype.prefab successfully.");
         }
 
         private static void EnsureFolders()
@@ -110,6 +200,7 @@ namespace RoadTrip.Editor
                 VehiclesDataDir,
                 MaterialsDir,
                 VehiclePrefabsDir,
+                EnginePrefabsDir,
                 ScenesDir
             };
 
@@ -133,23 +224,96 @@ namespace RoadTrip.Editor
                 AssetDatabase.CreateAsset(cfg, path);
             }
 
+            cfg.ConfigureTransmission(new[] { 3.9f, 2.35f, 1.52f, 0.92f }, -3.6f, 3.7f, 0.88f);
             EditorUtility.SetDirty(cfg);
             return cfg;
         }
 
-        private static EngineSpecConfig GetOrCreateEngineSpec()
+        private static EngineSpecConfig GetOrCreateEngineSpecAsset(
+            string fileName,
+            string displayName,
+            EngineFuelType fuel,
+            EngineCoolingType cooling,
+            float displacementL,
+            float hp,
+            float torqueNm,
+            float idleRpm,
+            float redlineRpm,
+            float upshiftRpm,
+            float downshiftRpm,
+            float fuelL100Km,
+            float oilL,
+            float weightKg,
+            float engineBrakeNm,
+            AnimationCurve curve)
         {
-            string path = VehiclesDataDir + "/Volks601_EngineSpec.asset";
+            string path = $"{VehiclesDataDir}/{fileName}";
             EngineSpecConfig spec = AssetDatabase.LoadAssetAtPath<EngineSpecConfig>(path);
             if (spec == null)
             {
                 spec = ScriptableObject.CreateInstance<EngineSpecConfig>();
-                spec.ResetDefaults();
                 AssetDatabase.CreateAsset(spec, path);
             }
 
+            spec.Configure(
+                displayName,
+                fuel,
+                cooling,
+                displacementL,
+                hp,
+                torqueNm,
+                idleRpm,
+                redlineRpm,
+                upshiftRpm,
+                downshiftRpm,
+                fuelL100Km,
+                oilL,
+                weightKg,
+                engineBrakeNm,
+                curve);
+
             EditorUtility.SetDirty(spec);
             return spec;
+        }
+
+        private static AnimationCurve BuildTwoStrokeTorqueCurve()
+        {
+            return new AnimationCurve(
+                new Keyframe(0.0f, 0.30f, 0f, 1.1f),
+                new Keyframe(0.30f, 0.65f, 1.2f, 1.1f),
+                new Keyframe(0.62f, 1.00f, 0.1f, -0.35f),
+                new Keyframe(0.88f, 0.78f, -0.9f, -1.2f),
+                new Keyframe(1.0f, 0.45f, -1.5f, 0f));
+        }
+
+        private static AnimationCurve BuildInline4TorqueCurve()
+        {
+            return new AnimationCurve(
+                new Keyframe(0.0f, 0.42f, 0f, 1.1f),
+                new Keyframe(0.25f, 0.78f, 0.9f, 0.6f),
+                new Keyframe(0.55f, 1.00f, 0.1f, -0.1f),
+                new Keyframe(0.85f, 0.88f, -0.45f, -0.8f),
+                new Keyframe(1.0f, 0.64f, -1.0f, 0f));
+        }
+
+        private static AnimationCurve BuildV8TorqueCurve()
+        {
+            return new AnimationCurve(
+                new Keyframe(0.0f, 0.62f, 0f, 1.0f),
+                new Keyframe(0.22f, 0.88f, 0.6f, 0.35f),
+                new Keyframe(0.52f, 1.00f, 0.05f, -0.12f),
+                new Keyframe(0.84f, 0.90f, -0.35f, -0.65f),
+                new Keyframe(1.0f, 0.72f, -0.9f, 0f));
+        }
+
+        private static AnimationCurve BuildDieselTorqueCurve()
+        {
+            return new AnimationCurve(
+                new Keyframe(0.0f, 0.72f, 0f, 1.4f),
+                new Keyframe(0.22f, 1.00f, 0.25f, 0.0f),
+                new Keyframe(0.50f, 0.96f, -0.15f, -0.25f),
+                new Keyframe(0.80f, 0.74f, -0.75f, -1.0f),
+                new Keyframe(1.0f, 0.42f, -1.4f, 0f));
         }
 
         private static Material GetOrCreateLitMaterial(string name, Color baseColor, float metallic, float smoothness)
@@ -193,9 +357,46 @@ namespace RoadTrip.Editor
             return mat;
         }
 
+        private static GameObject BuildEnginePrefab(
+            string prefabName,
+            string objAssetPath,
+            Material mat,
+            EngineSpecConfig spec)
+        {
+            GameObject root = CreateScultaMeshPart(prefabName, null, objAssetPath, Vector3.zero, Quaternion.identity, mat);
+            MeshFilter mf = root.GetComponent<MeshFilter>();
+            BoxCollider col = root.AddComponent<BoxCollider>();
+            if (mf != null && mf.sharedMesh != null)
+            {
+                col.center = mf.sharedMesh.bounds.center;
+                col.size = mf.sharedMesh.bounds.size;
+            }
+            else
+            {
+                col.size = new Vector3(0.45f, 0.40f, 0.45f);
+            }
+
+            Rigidbody rb = root.AddComponent<Rigidbody>();
+            rb.mass = spec.EngineWeightKg;
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+
+            EnginePart enginePart = root.AddComponent<EnginePart>();
+            enginePart.ConfigureEngine(spec);
+
+            GrabbableProp grabbable = root.AddComponent<GrabbableProp>();
+            grabbable.Configure(spec.EngineName, spec.EngineWeightKg);
+
+            string path = $"{EnginePrefabsDir}/{prefabName}.prefab";
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return saved;
+        }
+
         private static GameObject BuildVehiclePrefab(
             VehiclePhysicsConfig physicsConfig,
-            EngineSpecConfig engineSpec,
+            EngineSpecConfig stockEngineSpec,
+            GameObject stockEnginePrefab,
             Material matPaint,
             Material matTrim,
             Material matChrome,
@@ -210,18 +411,121 @@ namespace RoadTrip.Editor
             Rigidbody rb = root.AddComponent<Rigidbody>();
             rb.mass = physicsConfig.ChassisMassKg;
 
-            // Main chassis compound collider (elevated for full bump clearance).
-            BoxCollider chassisCol = root.AddComponent<BoxCollider>();
-            chassisCol.center = new Vector3(0f, 0.42f, 0f);
-            chassisCol.size = new Vector3(1.48f, 0.50f, 3.65f);
+            // Compound chassis colliders leave doorways, engine bay, and trunk cavity genuinely open.
+            AddBoxCollider(root, new Vector3(0f, 0.16f, 0f), new Vector3(1.48f, 0.12f, 3.64f));          // FloorPan
+            AddBoxCollider(root, new Vector3(0f, 0.44f, 1.74f), new Vector3(1.52f, 0.44f, 0.18f));       // FrontNose
+            AddBoxCollider(root, new Vector3(0f, 0.44f, -1.76f), new Vector3(1.52f, 0.44f, 0.12f));      // RearTail
+            AddBoxCollider(root, new Vector3(0f, 0.48f, 0.79f), new Vector3(1.48f, 0.56f, 0.24f));       // Firewall
+            AddBoxCollider(root, new Vector3(0f, 0.48f, -1.035f), new Vector3(1.48f, 0.54f, 0.29f));     // RearBulkhead
+            AddBoxCollider(root, new Vector3(-0.675f, 0.44f, 1.28f), new Vector3(0.17f, 0.44f, 0.80f));  // FrontFender_L
+            AddBoxCollider(root, new Vector3(0.675f, 0.44f, 1.28f), new Vector3(0.17f, 0.44f, 0.80f));   // FrontFender_R
+            AddBoxCollider(root, new Vector3(-0.67f, 0.46f, -1.44f), new Vector3(0.18f, 0.46f, 0.60f));  // RearFender_L
+            AddBoxCollider(root, new Vector3(0.67f, 0.46f, -1.44f), new Vector3(0.18f, 0.46f, 0.60f));   // RearFender_R
+            AddBoxCollider(root, new Vector3(-0.695f, 0.48f, -0.52f), new Vector3(0.13f, 0.54f, 0.76f)); // RearQuarter_L
+            AddBoxCollider(root, new Vector3(0.695f, 0.48f, -0.52f), new Vector3(0.13f, 0.54f, 0.76f));  // RearQuarter_R
+            AddBoxCollider(root, new Vector3(0f, 1.28f, -0.11f), new Vector3(1.46f, 0.08f, 1.38f));      // Roof
 
             // Watertight Sculta-modeled Eastern-Bloc sedan (Volks-601 / Laika 601 inspired).
             GameObject bodyGroup = new GameObject("BodyVisuals");
             bodyGroup.transform.SetParent(root.transform, false);
 
             CreateScultaMeshPart("ChassisShell", bodyGroup.transform, $"{VolksModelsDir}/Volks601_ChassisShell.obj", Vector3.zero, Quaternion.identity, matPaint);
-            CreateScultaMeshPart("Hood", bodyGroup.transform, $"{VolksModelsDir}/Volks601_Hood.obj", Vector3.zero, Quaternion.identity, matPaint);
-            CreateScultaMeshPart("TrunkLid", bodyGroup.transform, $"{VolksModelsDir}/Volks601_TrunkLid.obj", Vector3.zero, Quaternion.identity, matPaint);
+
+            // Hinged doors, hood, and trunk lid (grab & drag with LMB just like loose props).
+            CreateHingedPanel(
+                "DoorLeft_Hinge",
+                "DoorLeft_Mesh",
+                bodyGroup.transform,
+                $"{VolksModelsDir}/Volks601_DoorLeft.obj",
+                new Vector3(-0.74f, 0.50f, 0.595f),
+                matPaint,
+                "Driver Door",
+                HingedPanelKind.Door,
+                Vector3.up,
+                72f,
+                new Vector3(0f, 0f, -0.36f),
+                massKg: 16f,
+                inertia: 2.8f);
+
+            CreateHingedPanel(
+                "DoorRight_Hinge",
+                "DoorRight_Mesh",
+                bodyGroup.transform,
+                $"{VolksModelsDir}/Volks601_DoorRight.obj",
+                new Vector3(0.74f, 0.50f, 0.595f),
+                matPaint,
+                "Passenger Door",
+                HingedPanelKind.Door,
+                Vector3.up,
+                -72f,
+                new Vector3(0f, 0f, -0.36f),
+                massKg: 16f,
+                inertia: 2.8f);
+
+            VehicleHingedPart hoodHinge = CreateHingedPanel(
+                "Hood_Hinge",
+                "Hood_Mesh",
+                bodyGroup.transform,
+                $"{VolksModelsDir}/Volks601_Hood.obj",
+                new Vector3(0f, 0.755f, 0.84f),
+                matPaint,
+                "Hood",
+                HingedPanelKind.Hood,
+                Vector3.right,
+                -62f,
+                new Vector3(0f, -0.05f, 0.44f),
+                massKg: 13f,
+                inertia: 2.4f);
+
+            CreateHingedPanel(
+                "TrunkLid_Hinge",
+                "TrunkLid_Mesh",
+                bodyGroup.transform,
+                $"{VolksModelsDir}/Volks601_TrunkLid.obj",
+                new Vector3(0f, 0.745f, -1.14f),
+                matPaint,
+                "Trunk Lid",
+                HingedPanelKind.Trunk,
+                Vector3.right,
+                68f,
+                new Vector3(0f, -0.04f, -0.31f),
+                massKg: 11f,
+                inertia: 1.9f);
+
+            // Keep the front radiator inside the bay; engines mount dynamically in EngineSlot.
+            CreateBox("EngineRadiator", bodyGroup.transform, new Vector3(0f, 0.42f, 1.56f), new Vector3(0.56f, 0.26f, 0.06f), matTrim);
+
+            // Engine mount slot with trigger box so players can aim or drag engines into the open bay.
+            GameObject engineSlotGo = new GameObject("EngineSlot");
+            engineSlotGo.transform.SetParent(root.transform, false);
+            engineSlotGo.transform.localPosition = new Vector3(0f, 0.24f, 1.22f);
+            BoxCollider slotTrigger = engineSlotGo.AddComponent<BoxCollider>();
+            slotTrigger.isTrigger = true;
+            slotTrigger.center = new Vector3(0f, 0.22f, 0f);
+            slotTrigger.size = new Vector3(0.76f, 0.48f, 0.62f);
+
+            // Pre-mount the stock 2-stroke engine inside EngineSlot (strip Rigidbody for single compound body).
+            GameObject stockEngineInstance = (GameObject)PrefabUtility.InstantiatePrefab(stockEnginePrefab);
+            stockEngineInstance.name = "Engine_Volks601_2Stroke";
+            stockEngineInstance.transform.SetParent(engineSlotGo.transform, false);
+            stockEngineInstance.transform.localPosition = Vector3.zero;
+            stockEngineInstance.transform.localRotation = Quaternion.identity;
+            if (stockEngineInstance.TryGetComponent<Rigidbody>(out var stockRb))
+            {
+                Object.DestroyImmediate(stockRb);
+            }
+
+            EnginePart stockEnginePart = stockEngineInstance.GetComponent<EnginePart>();
+            VehiclePartSlot engineSlot = engineSlotGo.AddComponent<VehiclePartSlot>();
+            engineSlot.ConfigureSlot(
+                "Engine Bay",
+                VehiclePartType.Engine,
+                engineSlotGo.transform,
+                hoodHinge,
+                0.85f,
+                new Vector3(0f, 0.26f, 0f),
+                stockEnginePart);
+
             CreateScultaMeshPart("Bumper_Front", bodyGroup.transform, $"{VolksModelsDir}/Volks601_Bumper.obj", new Vector3(0f, 0.23f, 1.87f), Quaternion.identity, matChrome);
             CreateScultaMeshPart("Bumper_Rear", bodyGroup.transform, $"{VolksModelsDir}/Volks601_Bumper.obj", new Vector3(0f, 0.23f, -1.87f), Quaternion.Euler(0f, 180f, 0f), matChrome);
             CreateScultaMeshPart("FrontGrille", bodyGroup.transform, $"{VolksModelsDir}/Volks601_Grille.obj", Vector3.zero, Quaternion.identity, matChrome);
@@ -248,11 +552,67 @@ namespace RoadTrip.Editor
             wheelModules[3] = CreateWheel(root.transform, "Wheel_RR", new Vector3(0.72f, 0.22f, -1.24f), false, false, false, false, matRubber, matHubcap);
 
             ModularVehicle vehicle = root.AddComponent<ModularVehicle>();
-            vehicle.ConfigureReferences(physicsConfig, engineSpec, wheelModules, seatAnchor, exitAnchor, chasePivot);
+            vehicle.ConfigureReferences(
+                physicsConfig,
+                stockEngineSpec,
+                wheelModules,
+                seatAnchor,
+                exitAnchor,
+                chasePivot,
+                engineSlot,
+                new[] { engineSlot },
+                hoodHinge);
 
             GameObject savedPrefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             return savedPrefab;
+        }
+
+        private static BoxCollider AddBoxCollider(GameObject target, Vector3 center, Vector3 size)
+        {
+            BoxCollider col = target.AddComponent<BoxCollider>();
+            col.center = center;
+            col.size = size;
+            return col;
+        }
+
+        private static VehicleHingedPart CreateHingedPanel(
+            string hingeName,
+            string meshName,
+            Transform parent,
+            string objAssetPath,
+            Vector3 hingeLocalPos,
+            Material mat,
+            string displayName,
+            HingedPanelKind kind,
+            Vector3 hingeAxis,
+            float openAngleDeg,
+            Vector3 localCom,
+            float massKg,
+            float inertia)
+        {
+            GameObject hingeGo = new GameObject(hingeName);
+            hingeGo.transform.SetParent(parent, false);
+            hingeGo.transform.localPosition = hingeLocalPos;
+            hingeGo.transform.localRotation = Quaternion.identity;
+
+            VehicleHingedPart part = hingeGo.AddComponent<VehicleHingedPart>();
+            part.Configure(displayName, kind, hingeAxis, openAngleDeg, localCom, massKg, inertia);
+
+            GameObject meshGo = CreateScultaMeshPart(meshName, hingeGo.transform, objAssetPath, -hingeLocalPos, Quaternion.identity, mat);
+            MeshFilter mf = meshGo.GetComponent<MeshFilter>();
+            BoxCollider col = meshGo.AddComponent<BoxCollider>();
+            if (mf != null && mf.sharedMesh != null)
+            {
+                col.center = mf.sharedMesh.bounds.center;
+                col.size = mf.sharedMesh.bounds.size;
+            }
+            else
+            {
+                col.size = Vector3.one * 0.25f;
+            }
+
+            return part;
         }
 
         private static WheelSuspensionModule CreateWheel(
@@ -341,7 +701,7 @@ namespace RoadTrip.Editor
             for (int i = 0; i < 6; i++)
             {
                 float z = 45f + i * 10f;
-                GameObject bump = CreateSolidBox($"SpeedBump_{i}", bumps.transform, new Vector3(-3.2f, 0.03f, z), new Vector3(4.5f, 0.16f, 1.1f), matConcreteFallback(matGarage));
+                GameObject bump = CreateSolidBox($"SpeedBump_{i}", bumps.transform, new Vector3(-3.2f, 0.03f, z), new Vector3(4.5f, 0.16f, 1.1f), matGarage);
                 bump.AddComponent<RoadSurface>().Configure(SurfaceType.Asphalt, 0.9f, 0.02f, 0.4f);
             }
 
@@ -349,7 +709,7 @@ namespace RoadTrip.Editor
             {
                 float z = 125f + i * 6.5f;
                 float sideX = (i % 2 == 0) ? -4.2f : -1.8f;
-                GameObject wb = CreateSolidBox($"Washboard_{i}", bumps.transform, new Vector3(sideX, 0.035f, z), new Vector3(2.2f, 0.15f, 1.2f), matConcreteFallback(matGarage));
+                GameObject wb = CreateSolidBox($"Washboard_{i}", bumps.transform, new Vector3(sideX, 0.035f, z), new Vector3(2.2f, 0.15f, 1.2f), matGarage);
                 wb.AddComponent<RoadSurface>().Configure(SurfaceType.Gravel, 0.72f, 0.03f, 0.5f);
             }
 
@@ -383,18 +743,62 @@ namespace RoadTrip.Editor
             CreateSolidBox("Roof", garage.transform, new Vector3(0f, 4.1f, 0f), new Vector3(9.4f, 0.25f, 10.4f), matGarage);
         }
 
-        private static Material matConcreteFallback(Material m) => m;
+        private static void BuildEngineSwapWorkbench(
+            Scene scene,
+            Material matWood,
+            Material matSteel,
+            GameObject prefabGolf,
+            GameObject prefabV8,
+            GameObject prefabDiesel)
+        {
+            GameObject bench = new GameObject("EngineSwapWorkbench");
+            bench.transform.position = new Vector3(3.6f, 0f, 1.5f);
+
+            // Solid timber tabletop (top surface at Y = 0.70m).
+            CreateSolidBox("TableTop", bench.transform, new Vector3(0f, 0.66f, 0f), new Vector3(1.0f, 0.08f, 3.2f), matWood);
+
+            // Four steel legs resting on asphalt surface (Y = 0.02m).
+            Vector3 legSize = new Vector3(0.08f, 0.62f, 0.08f);
+            CreateSolidBox("Leg_FL", bench.transform, new Vector3(-0.42f, 0.31f, 1.48f), legSize, matSteel);
+            CreateSolidBox("Leg_FR", bench.transform, new Vector3(0.42f, 0.31f, 1.48f), legSize, matSteel);
+            CreateSolidBox("Leg_RL", bench.transform, new Vector3(-0.42f, 0.31f, -1.48f), legSize, matSteel);
+            CreateSolidBox("Leg_RR", bench.transform, new Vector3(0.42f, 0.31f, -1.48f), legSize, matSteel);
+            CreateSolidBox("CrossBar_L", bench.transform, new Vector3(-0.42f, 0.22f, 0f), new Vector3(0.05f, 0.05f, 2.9f), matSteel);
+            CreateSolidBox("CrossBar_R", bench.transform, new Vector3(0.42f, 0.22f, 0f), new Vector3(0.05f, 0.05f, 2.9f), matSteel);
+
+            // Place the 3 upgrade engines neatly on top of the bench facing the car (-X).
+            Quaternion faceCar = Quaternion.Euler(0f, -90f, 0f);
+            InstantiateEngineOnSurface(scene, prefabGolf, "Engine_Golf1800_I4", new Vector3(3.6f, 0.76f, 0.55f), faceCar);
+            InstantiateEngineOnSurface(scene, prefabV8, "Engine_Fury5700_V8", new Vector3(3.6f, 0.76f, 1.50f), faceCar);
+            InstantiateEngineOnSurface(scene, prefabDiesel, "Engine_Ikarus10300_Diesel", new Vector3(3.6f, 0.76f, 2.50f), faceCar);
+        }
+
+        private static GameObject InstantiateEngineOnSurface(
+            Scene scene,
+            GameObject prefab,
+            string instanceName,
+            Vector3 worldPos,
+            Quaternion worldRot)
+        {
+            GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            go.name = instanceName;
+            go.transform.SetPositionAndRotation(worldPos, worldRot);
+            return go;
+        }
 
         private static void CreateGarageProps(
+            Scene scene,
             Material matPropRed,
             Material matRubber,
             Material matHubcap,
             Material matCrate,
-            Material matEngineAlu)
+            GameObject prefab2Stroke)
         {
             CreateGrabbableScultaProp("Prop_Jerrycan", $"{PropsModelsDir}/Prop_Jerrycan.obj", new Vector3(-2.6f, 0.35f, -9.2f), Quaternion.identity, matPropRed, "Fuel Jerrycan (20L)", 8f);
             CreateGrabbableScultaProp("Prop_SupplyCrate", $"{PropsModelsDir}/Prop_SupplyCrate.obj", new Vector3(2.5f, 0.30f, -9.5f), Quaternion.identity, matCrate, "Supply Crate", 10f);
-            CreateGrabbableScultaProp("Prop_Engine2Stroke", $"{PropsModelsDir}/Prop_Engine2Stroke.obj", new Vector3(2.4f, 0.30f, -11.4f), Quaternion.Euler(0f, -35f, 0f), matEngineAlu, "2-Stroke Engine Block", 28f);
+
+            // Spare swappable 2-stroke engine inside the starter garage.
+            InstantiateEngineOnSurface(scene, prefab2Stroke, "Engine_Volks601_Spare", new Vector3(2.4f, 0.16f, -11.4f), Quaternion.Euler(0f, -35f, 0f));
 
             // Spare wheel composed of Sculta tire + rim lying flat on garage floor.
             Mesh tireMesh = LoadObjMesh($"{VolksModelsDir}/Volks601_WheelTire.obj");
@@ -412,6 +816,7 @@ namespace RoadTrip.Editor
             {
                 tireCol.size = new Vector3(0.22f, 0.60f, 0.60f);
             }
+
             spare.AddComponent<Rigidbody>();
             spare.AddComponent<GrabbableProp>().Configure("Spare Wheel (13\")", 11f);
         }
@@ -433,6 +838,7 @@ namespace RoadTrip.Editor
                 col.center = mf.sharedMesh.bounds.center;
                 col.size = mf.sharedMesh.bounds.size;
             }
+
             go.AddComponent<Rigidbody>();
             go.AddComponent<GrabbableProp>().Configure(displayName, weightKg);
             return go;
@@ -458,6 +864,7 @@ namespace RoadTrip.Editor
             {
                 go.transform.SetParent(parent, false);
             }
+
             go.transform.localPosition = localPos;
             go.transform.localRotation = localRot;
 
@@ -519,6 +926,9 @@ namespace RoadTrip.Editor
             ObjectGrabController grabber = player.AddComponent<ObjectGrabController>();
             grabber.ConfigureReferences(inputReader, cam, fps);
 
+            PlayerHandsController hands = player.AddComponent<PlayerHandsController>();
+            hands.ConfigureReferences(fps, grabber, cam);
+
             Milestone0TelemetryHud hud = player.AddComponent<Milestone0TelemetryHud>();
             hud.ConfigureReferences(inputReader, fps, grabber, vehicle, originManager);
         }
@@ -556,19 +966,6 @@ namespace RoadTrip.Editor
             go.transform.localPosition = localPos;
             go.transform.localScale = scale;
             go.GetComponent<Renderer>().sharedMaterial = mat;
-            return go;
-        }
-
-        private static GameObject CreateCylinder(string name, Transform parent, Vector3 localPos, Vector3 scale, Material mat, Quaternion? localRot = null)
-        {
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            go.name = name;
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPos;
-            go.transform.localRotation = localRot ?? Quaternion.identity;
-            go.transform.localScale = scale;
-            go.GetComponent<Renderer>().sharedMaterial = mat;
-            Object.DestroyImmediate(go.GetComponent<Collider>());
             return go;
         }
     }

@@ -4,7 +4,7 @@ namespace RoadTrip.Vehicle
 {
     /// <summary>
     /// Root vehicle simulation controller using a single compound Rigidbody + custom
-    /// SphereCast wheel modules, anti-roll bars, aero drag, and drivetrain simulation.
+    /// SphereCast wheel modules, anti-roll bars, aero drag, drivetrain, and modular part slots.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class ModularVehicle : MonoBehaviour
@@ -14,10 +14,20 @@ namespace RoadTrip.Vehicle
         [SerializeField] private DrivetrainController drivetrain = new DrivetrainController();
         [SerializeField] private WheelSuspensionModule[] wheels = new WheelSuspensionModule[0];
 
+        [Header("Modular Slots")]
+        [SerializeField] private VehiclePartSlot engineSlot;
+        [SerializeField] private VehiclePartSlot[] partSlots = new VehiclePartSlot[0];
+        [SerializeField] private VehicleHingedPart hoodPanel;
+
         [Header("Anchors")]
         [SerializeField] private Transform driverSeatAnchor;
         [SerializeField] private Transform exitDoorAnchor;
         [SerializeField] private Transform chaseCameraPivot;
+
+        [Header("Steering Wheel Visual")]
+        [SerializeField] private Transform steeringWheelTransform;
+        [SerializeField] private float steeringWheelTurnRatio = 4.5f;
+        [SerializeField] private float steeringColumnTiltDeg = 19f;
 
         private Rigidbody _rb;
         private float _throttleInput;
@@ -25,10 +35,20 @@ namespace RoadTrip.Vehicle
         private float _steerInput;
         private bool _handbrakeInput;
         private float _smoothedSteerAngleDeg;
+        private bool _slotsSubscribed;
+
+        private Vector3 _steeringWheelRestLocalPos;
+        private Quaternion _steeringWheelRestLocalRot = Quaternion.identity;
+        private Vector3 _steeringWheelLocalCenter;
+        private float _steeringWheelRimRadius = 0.165f;
+        private bool _hasSteeringWheelCache;
 
         public VehiclePhysicsConfig PhysicsConfig => physicsConfig;
         public DrivetrainController Drivetrain => drivetrain;
         public WheelSuspensionModule[] Wheels => wheels;
+        public VehiclePartSlot EngineSlot => engineSlot;
+        public VehiclePartSlot[] PartSlots => partSlots;
+        public VehicleHingedPart HoodPanel => hoodPanel;
         public Transform DriverSeatAnchor => driverSeatAnchor;
         public Transform ExitDoorAnchor => exitDoorAnchor;
         public Transform ChaseCameraPivot => chaseCameraPivot;
@@ -41,10 +61,23 @@ namespace RoadTrip.Vehicle
         public float CurrentRpm => drivetrain != null ? drivetrain.CurrentRpm : 0f;
         public int CurrentGear => drivetrain != null ? drivetrain.CurrentGear : 0;
         public string GearDisplay => drivetrain != null ? drivetrain.GearDisplay : "N";
+        public bool HasEngine => drivetrain != null && drivetrain.HasEngine;
         public bool IsEngineRunning => drivetrain != null && drivetrain.IsEngineRunning;
         public bool IsAutomatic => drivetrain != null && drivetrain.IsAutomatic;
+        public float EngineTorqueNm => drivetrain != null ? drivetrain.EngineTorqueNm : 0f;
+        public string InstalledEngineName => (drivetrain != null && drivetrain.Spec != null) ? drivetrain.Spec.EngineName : "None";
+        public string InstalledEngineSpecs => (drivetrain != null && drivetrain.Spec != null) ? drivetrain.Spec.FormatSpecsLine() : "Install an engine in the bay to run";
+        public float InstalledEnginePeakTorqueNm => (drivetrain != null && drivetrain.Spec != null) ? drivetrain.Spec.PeakTorqueNm : 0f;
+        public float InstalledEngineRedlineRpm => (drivetrain != null && drivetrain.Spec != null) ? drivetrain.Spec.RedlineRpm : 0f;
+        public float TotalMassKg => _rb != null ? _rb.mass : (physicsConfig != null ? physicsConfig.ChassisMassKg : 0f);
+        public string LastIgnitionNotice => drivetrain != null ? drivetrain.LastStatusMessage : string.Empty;
+        public float LastIgnitionNoticeTime => drivetrain != null ? drivetrain.LastStatusMessageTime : -100f;
         public float ChassisHeightY => transform.position.y;
         public float CurrentSteerAngleDeg => _smoothedSteerAngleDeg;
+        public float CurrentThrottle => _throttleInput;
+        public float CurrentBrake => _brakeInput;
+        public bool IsHandbrakeHeld => _handbrakeInput;
+        public bool IsDriverSeated { get; set; }
 
         private void Awake()
         {
@@ -54,8 +87,110 @@ namespace RoadTrip.Vehicle
             _rb.linearDamping = 0.03f;
             _rb.angularDamping = 0.12f;
 
-            drivetrain.Initialize();
+            ResolveSlotReferences();
+            InitializeSlotsAndDrivetrain();
+            SubscribeSlots();
             RecalculateMassProperties();
+            CacheSteeringWheel();
+        }
+
+        private void CacheSteeringWheel()
+        {
+            if (steeringWheelTransform == null)
+            {
+                steeringWheelTransform = transform.Find("BodyVisuals/SteeringWheel");
+            }
+
+            if (steeringWheelTransform == null)
+            {
+                _hasSteeringWheelCache = false;
+                return;
+            }
+
+            _steeringWheelRestLocalPos = steeringWheelTransform.localPosition;
+            _steeringWheelRestLocalRot = steeringWheelTransform.localRotation;
+
+            MeshFilter mf = steeringWheelTransform.GetComponent<MeshFilter>();
+            if (mf != null && mf.sharedMesh != null)
+            {
+                Bounds b = mf.sharedMesh.bounds;
+                _steeringWheelLocalCenter = b.center;
+                _steeringWheelRimRadius = Mathf.Max(0.10f, b.extents.x - 0.013f);
+            }
+            else
+            {
+                _steeringWheelLocalCenter = new Vector3(-0.34f, 0.83f, 0.30f);
+                _steeringWheelRimRadius = 0.165f;
+            }
+
+            _hasSteeringWheelCache = true;
+        }
+
+        private void Update()
+        {
+            if (!_hasSteeringWheelCache || steeringWheelTransform == null)
+            {
+                return;
+            }
+
+            float tiltRad = steeringColumnTiltDeg * Mathf.Deg2Rad;
+            Vector3 columnBackAxis = new Vector3(0f, Mathf.Sin(tiltRad), -Mathf.Cos(tiltRad));
+            float wheelAngleDeg = _smoothedSteerAngleDeg * steeringWheelTurnRatio;
+            Quaternion deltaRot = Quaternion.AngleAxis(wheelAngleDeg, columnBackAxis);
+
+            // Pivot-compensated rotation around the mesh bounds center in parent local space.
+            Vector3 centerOffset = _steeringWheelRestLocalRot * _steeringWheelLocalCenter;
+            Vector3 pivotInParent = _steeringWheelRestLocalPos + centerOffset;
+            steeringWheelTransform.localRotation = deltaRot * _steeringWheelRestLocalRot;
+            steeringWheelTransform.localPosition = pivotInParent - deltaRot * centerOffset;
+        }
+
+        public bool TryGetSteeringWheelGripPose(
+            bool isLeftHand,
+            out Vector3 worldPos,
+            out Vector3 worldForward,
+            out Vector3 worldUp)
+        {
+            if (!_hasSteeringWheelCache || steeringWheelTransform == null || steeringWheelTransform.parent == null)
+            {
+                worldPos = Vector3.zero;
+                worldForward = Vector3.forward;
+                worldUp = Vector3.up;
+                return false;
+            }
+
+            float tiltRad = steeringColumnTiltDeg * Mathf.Deg2Rad;
+            Vector3 columnBackLocal = new Vector3(0f, Mathf.Sin(tiltRad), -Mathf.Cos(tiltRad)).normalized;
+            Vector3 wheelRightLocal = Vector3.right;
+            Vector3 wheelUpLocal = Vector3.Cross(wheelRightLocal, columnBackLocal).normalized;
+
+            Vector3 pivotLocal = _steeringWheelRestLocalPos + _steeringWheelRestLocalRot * _steeringWheelLocalCenter;
+            float baseAngleDeg = isLeftHand ? 165f : 15f;
+            float clampedTurnDeg = Mathf.Clamp(_smoothedSteerAngleDeg * steeringWheelTurnRatio, -75f, 75f);
+            float angleRad = (baseAngleDeg - clampedTurnDeg) * Mathf.Deg2Rad;
+
+            Vector3 radialLocal = wheelRightLocal * Mathf.Cos(angleRad) + wheelUpLocal * Mathf.Sin(angleRad);
+            Vector3 gripLocalPos = pivotLocal + radialLocal * _steeringWheelRimRadius;
+
+            Vector3 upLocal = (radialLocal * 0.72f + columnBackLocal * 0.68f).normalized;
+            Vector3 forwardLocal = Vector3.ProjectOnPlane(-columnBackLocal, upLocal);
+            if (forwardLocal.sqrMagnitude < 0.001f)
+            {
+                forwardLocal = Vector3.ProjectOnPlane(wheelUpLocal, upLocal);
+            }
+
+            forwardLocal.Normalize();
+
+            Transform wheelParent = steeringWheelTransform.parent;
+            worldPos = wheelParent.TransformPoint(gripLocalPos);
+            worldForward = wheelParent.TransformDirection(forwardLocal).normalized;
+            worldUp = wheelParent.TransformDirection(upLocal).normalized;
+            return true;
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribeSlots();
         }
 
         public void ConfigureReferences(
@@ -64,7 +199,10 @@ namespace RoadTrip.Vehicle
             WheelSuspensionModule[] wheelModules,
             Transform seatAnchor,
             Transform exitAnchor,
-            Transform chasePivot)
+            Transform chasePivot,
+            VehiclePartSlot engineSlotRef = null,
+            VehiclePartSlot[] slots = null,
+            VehicleHingedPart hood = null)
         {
             physicsConfig = config;
             drivetrain.Initialize(engineSpec);
@@ -72,6 +210,164 @@ namespace RoadTrip.Vehicle
             driverSeatAnchor = seatAnchor;
             exitDoorAnchor = exitAnchor;
             chaseCameraPivot = chasePivot;
+            engineSlot = engineSlotRef;
+            partSlots = slots ?? new VehiclePartSlot[0];
+            hoodPanel = hood;
+        }
+
+        private void ResolveSlotReferences()
+        {
+            if (partSlots == null || partSlots.Length == 0)
+            {
+                partSlots = GetComponentsInChildren<VehiclePartSlot>(true);
+            }
+
+            if (engineSlot == null && partSlots != null)
+            {
+                for (int i = 0; i < partSlots.Length; i++)
+                {
+                    if (partSlots[i] != null && partSlots[i].AcceptedPartType == VehiclePartType.Engine)
+                    {
+                        engineSlot = partSlots[i];
+                        break;
+                    }
+                }
+            }
+
+            if (hoodPanel == null)
+            {
+                VehicleHingedPart[] panels = GetComponentsInChildren<VehicleHingedPart>(true);
+                for (int i = 0; i < panels.Length; i++)
+                {
+                    if (panels[i] != null && panels[i].PanelKind == HingedPanelKind.Hood)
+                    {
+                        hoodPanel = panels[i];
+                        break;
+                    }
+                }
+            }
+        }
+
+        private void InitializeSlotsAndDrivetrain()
+        {
+            if (partSlots != null)
+            {
+                for (int i = 0; i < partSlots.Length; i++)
+                {
+                    partSlots[i]?.EnsureInitialized();
+                }
+            }
+
+            if (engineSlot != null)
+            {
+                engineSlot.EnsureInitialized();
+                if (engineSlot.MountedPart is EnginePart mountedEngine && mountedEngine.EngineSpec != null)
+                {
+                    drivetrain.Initialize(mountedEngine.EngineSpec, runOverride: true, clearSpecIfNull: true);
+                }
+                else
+                {
+                    drivetrain.Initialize(null, runOverride: false, clearSpecIfNull: true);
+                }
+            }
+            else
+            {
+                drivetrain.Initialize();
+            }
+        }
+
+        private void SubscribeSlots()
+        {
+            if (_slotsSubscribed)
+            {
+                return;
+            }
+
+            _slotsSubscribed = true;
+            bool engineInList = false;
+
+            if (partSlots != null)
+            {
+                for (int i = 0; i < partSlots.Length; i++)
+                {
+                    VehiclePartSlot slot = partSlots[i];
+                    if (slot == null)
+                    {
+                        continue;
+                    }
+
+                    if (slot == engineSlot)
+                    {
+                        engineInList = true;
+                    }
+
+                    slot.PartMounted += HandlePartMounted;
+                    slot.PartDetached += HandlePartDetached;
+                }
+            }
+
+            if (engineSlot != null && !engineInList)
+            {
+                engineSlot.PartMounted += HandlePartMounted;
+                engineSlot.PartDetached += HandlePartDetached;
+            }
+        }
+
+        private void UnsubscribeSlots()
+        {
+            if (!_slotsSubscribed)
+            {
+                return;
+            }
+
+            _slotsSubscribed = false;
+            bool engineInList = false;
+
+            if (partSlots != null)
+            {
+                for (int i = 0; i < partSlots.Length; i++)
+                {
+                    VehiclePartSlot slot = partSlots[i];
+                    if (slot == null)
+                    {
+                        continue;
+                    }
+
+                    if (slot == engineSlot)
+                    {
+                        engineInList = true;
+                    }
+
+                    slot.PartMounted -= HandlePartMounted;
+                    slot.PartDetached -= HandlePartDetached;
+                }
+            }
+
+            if (engineSlot != null && !engineInList)
+            {
+                engineSlot.PartMounted -= HandlePartMounted;
+                engineSlot.PartDetached -= HandlePartDetached;
+            }
+        }
+
+        private void HandlePartMounted(VehiclePartSlot slot, VehiclePart part)
+        {
+            if (slot == engineSlot && part is EnginePart enginePart)
+            {
+                drivetrain.SetEngineSpec(enginePart.EngineSpec, startRunning: false);
+            }
+
+            RecalculateMassProperties();
+        }
+
+        private void HandlePartDetached(VehiclePartSlot slot, VehiclePart part)
+        {
+            if (slot == engineSlot)
+            {
+                drivetrain.ClearEngineSpec();
+            }
+
+            RecalculateMassProperties();
         }
 
         public void RecalculateMassProperties()
@@ -81,12 +377,39 @@ namespace RoadTrip.Vehicle
                 _rb = GetComponent<Rigidbody>();
             }
 
-            if (physicsConfig != null)
+            if (physicsConfig == null)
             {
-                _rb.mass = physicsConfig.ChassisMassKg;
-                _rb.centerOfMass = physicsConfig.CenterOfMassOffset;
-                _rb.ResetInertiaTensor();
+                return;
             }
+
+            float totalMass = physicsConfig.ChassisMassKg;
+            Vector3 weightedCom = physicsConfig.CenterOfMassOffset * physicsConfig.ChassisMassKg;
+
+            if (partSlots != null)
+            {
+                for (int i = 0; i < partSlots.Length; i++)
+                {
+                    VehiclePartSlot slot = partSlots[i];
+                    if (slot == null || !slot.IsOccupied)
+                    {
+                        continue;
+                    }
+
+                    float partMass = Mathf.Max(0.1f, slot.MountedPart.MassKg);
+                    Vector3 localPos = transform.InverseTransformPoint(slot.MountPoint.position);
+                    totalMass += partMass;
+                    weightedCom += localPos * partMass;
+                }
+            }
+
+            Vector3 finalCom = weightedCom / Mathf.Max(1f, totalMass);
+            // Clamp CoM shifts so heavy bus diesels still sag the nose authentically without flipping.
+            finalCom.y = Mathf.Clamp(finalCom.y, 0.18f, 0.45f);
+            finalCom.z = Mathf.Clamp(finalCom.z, -0.35f, 0.45f);
+
+            _rb.mass = totalMass;
+            _rb.centerOfMass = finalCom;
+            _rb.ResetInertiaTensor();
         }
 
         public void SetDriverInputs(float throttle, float brake, float steer, bool handbrake)
@@ -106,6 +429,74 @@ namespace RoadTrip.Vehicle
         public void ReleaseTestInputs()
         {
             SetDriverInputs(0f, 0f, 0f, false);
+        }
+
+        public bool TryStartEngine() => drivetrain.TryStartEngine();
+
+        public void SetHoodOpen(bool open)
+        {
+            hoodPanel?.SetOpenNormalized(open ? 1f : 0f);
+        }
+
+        public bool TryDetachInstalledEngine()
+        {
+            if (engineSlot == null || !engineSlot.IsOccupied)
+            {
+                return false;
+            }
+
+            VehiclePart detached = engineSlot.DetachPart(applyDetachOffset: false, ignoreAccessCheck: true);
+            if (detached != null)
+            {
+                Vector3 sidePos = transform.TransformPoint(new Vector3(-1.8f, 0.55f, 1.4f));
+                detached.transform.SetPositionAndRotation(sidePos, transform.rotation);
+                if (detached.TryGetComponent<Rigidbody>(out var detachedRb))
+                {
+                    detachedRb.linearVelocity = Vector3.zero;
+                    detachedRb.angularVelocity = Vector3.zero;
+                }
+
+                return true;
+            }
+
+            return false;
+        }
+
+        public bool TryMountEngineByName(string engineObjectName)
+        {
+            if (engineSlot == null || string.IsNullOrEmpty(engineObjectName))
+            {
+                return false;
+            }
+
+            EnginePart[] engines = FindObjectsByType<EnginePart>();
+            EnginePart target = null;
+            for (int i = 0; i < engines.Length; i++)
+            {
+                if (engines[i] != null && engines[i].gameObject.name == engineObjectName)
+                {
+                    target = engines[i];
+                    break;
+                }
+            }
+
+            if (target == null)
+            {
+                Debug.LogWarning($"[ModularVehicle] TryMountEngineByName could not find '{engineObjectName}'.", this);
+                return false;
+            }
+
+            if (engineSlot.MountedPart == target)
+            {
+                return true;
+            }
+
+            if (engineSlot.IsOccupied)
+            {
+                TryDetachInstalledEngine();
+            }
+
+            return engineSlot.TryMount(target, ignoreAccessCheck: true);
         }
 
         public void ToggleIgnition() => drivetrain.ToggleIgnition();
@@ -146,12 +537,13 @@ namespace RoadTrip.Vehicle
                 avgDrivenAngVel,
                 forwardSpeed,
                 dt,
+                physicsConfig,
                 out float totalDriveTorqueNm,
                 out float serviceBrakeInput);
 
             float perDrivenWheelTorque = drivenCount > 0 ? totalDriveTorqueNm / drivenCount : 0f;
 
-            // Speed-sensitive steering limit so 120 km/h highway driving stays composed.
+            // Speed-sensitive steering limit so 120+ km/h highway driving stays composed.
             float speedFactor = Mathf.Clamp01(Mathf.Abs(forwardSpeed) / 35f);
             float effectiveMaxSteer = physicsConfig.MaxSteerAngle * Mathf.Lerp(1f, physicsConfig.HighSpeedSteerFactor, speedFactor);
             float targetSteerAngle = _steerInput * effectiveMaxSteer;
@@ -160,8 +552,9 @@ namespace RoadTrip.Vehicle
                 targetSteerAngle,
                 physicsConfig.SteerResponseSpeed * physicsConfig.MaxSteerAngle * dt);
 
-            float serviceBrakeTorque = drivetrain.Spec != null ? serviceBrakeInput * drivetrain.Spec.MaxBrakeTorquePerWheel : 0f;
-            float handbrakeTorque = (_handbrakeInput && drivetrain.Spec != null) ? drivetrain.Spec.HandbrakeTorquePerWheel : 0f;
+            // Chassis-owned brakes remain effective even when no engine is installed.
+            float serviceBrakeTorque = serviceBrakeInput * physicsConfig.MaxBrakeTorquePerWheel;
+            float handbrakeTorque = _handbrakeInput ? physicsConfig.HandbrakeTorquePerWheel : 0f;
 
             int grounded = 0;
             for (int i = 0; i < wheels.Length; i++)

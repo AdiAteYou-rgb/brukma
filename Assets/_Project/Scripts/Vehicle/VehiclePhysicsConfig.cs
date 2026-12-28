@@ -3,7 +3,9 @@ using UnityEngine;
 namespace RoadTrip.Vehicle
 {
     /// <summary>
-    /// Authoring-time chassis, suspension, and tire tuning parameters for a modular vehicle.
+    /// Authoring-time chassis, suspension, tire, transmission, and braking tuning parameters.
+    /// Transmission and brakes live on the chassis so swapping engines or removing them keeps
+    /// gearing and braking consistent, matching The Long Drive.
     /// </summary>
     [CreateAssetMenu(fileName = "VehiclePhysicsConfig", menuName = "RoadTrip/Vehicle/Physics Config")]
     public sealed class VehiclePhysicsConfig : ScriptableObject
@@ -14,6 +16,14 @@ namespace RoadTrip.Vehicle
         [SerializeField, Min(0.1f)] private float aeroDragArea = 0.95f;
         [SerializeField, Min(0.1f)] private float airDensity = 1.225f;
         [SerializeField, Min(0f)] private float downforceCoefficient = 0.15f;
+
+        [Header("Chassis Transmission & Braking")]
+        [SerializeField] private float[] gearRatios = { 3.9f, 2.35f, 1.52f, 0.92f };
+        [SerializeField] private float reverseGearRatio = -3.6f;
+        [SerializeField, Min(1f)] private float finalDriveRatio = 3.7f;
+        [SerializeField, Range(0.5f, 1f)] private float drivetrainEfficiency = 0.88f;
+        [SerializeField, Min(50f)] private float maxBrakeTorquePerWheel = 950f;
+        [SerializeField, Min(50f)] private float handbrakeTorquePerWheel = 1400f;
 
         [Header("SphereCast Suspension")]
         [SerializeField, Min(0.05f)] private float restLength = 0.34f;
@@ -39,6 +49,13 @@ namespace RoadTrip.Vehicle
         public float AirDensity => airDensity;
         public float DownforceCoefficient => downforceCoefficient;
 
+        public float[] GearRatios => gearRatios;
+        public float ReverseGearRatio => reverseGearRatio;
+        public float FinalDriveRatio => finalDriveRatio;
+        public float DrivetrainEfficiency => drivetrainEfficiency;
+        public float MaxBrakeTorquePerWheel => maxBrakeTorquePerWheel;
+        public float HandbrakeTorquePerWheel => handbrakeTorquePerWheel;
+
         public float RestLength => restLength;
         public float MaxTravel => maxTravel;
         public float WheelRadius => wheelRadius;
@@ -54,6 +71,29 @@ namespace RoadTrip.Vehicle
         public float HighSpeedSteerFactor => highSpeedSteerFactor;
         public float SteerResponseSpeed => steerResponseSpeed;
         public LayerMask GroundMask => groundMask;
+
+        public float GetGearRatio(int gear)
+        {
+            if (gear == -1)
+            {
+                return reverseGearRatio;
+            }
+
+            if (gearRatios != null && gear >= 1 && gear <= gearRatios.Length)
+            {
+                return gearRatios[gear - 1];
+            }
+
+            return 0f;
+        }
+
+        public void ConfigureTransmission(float[] ratios, float reverseRatio, float finalDrive, float efficiency)
+        {
+            gearRatios = ratios;
+            reverseGearRatio = reverseRatio;
+            finalDriveRatio = Mathf.Max(1f, finalDrive);
+            drivetrainEfficiency = Mathf.Clamp(efficiency, 0.5f, 1f);
+        }
 
         public static AnimationCurve DefaultLateralGripCurve()
         {

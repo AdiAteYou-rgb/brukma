@@ -17,6 +17,16 @@ MonoBehaviour:
   aeroDragArea: 0.95
   airDensity: 1.225
   downforceCoefficient: 0.15
+  gearRatios:
+  - 3.9
+  - 2.35
+  - 1.52
+  - 0.92
+  reverseGearRatio: -3.6
+  finalDriveRatio: 3.7
+  drivetrainEfficiency: 0.88
+  maxBrakeTorquePerWheel: 950
+  handbrakeTorquePerWheel: 1400
   restLength: 0.34
   maxTravel: 0.22
   wheelRadius: 0.3

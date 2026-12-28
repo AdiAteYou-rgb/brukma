@@ -1,11 +1,14 @@
 using RoadTrip.Core;
+using RoadTrip.Vehicle;
 using UnityEngine;
 
 namespace RoadTrip.Interaction
 {
     /// <summary>
-    /// Tactile spring-damper 3D object grabber inspired by The Long Drive.
-    /// LMB: Pick up/Drop | Scroll: Push/Pull distance | MMB/R + Mouse: Rotate freely.
+    /// Tactile spring-damper 3D object, hinged panel, and modular vehicle part slot grabber
+    /// inspired by The Long Drive.
+    /// Props/Parts: LMB Pick up/Detach/Mount/Drop | F/E Mount when snapped | Scroll Push/Pull | MMB/R Rotate.
+    /// Doors/Hood/Trunk: LMB Hold &amp; Drag (or quick tap) | Scroll Push/Pull.
     /// </summary>
     public sealed class ObjectGrabController : MonoBehaviour
     {
@@ -24,17 +27,132 @@ namespace RoadTrip.Interaction
         [SerializeField] private float maxForceNewtons = 600f;
         [SerializeField] private float rotateSpeed = 0.25f;
 
+        [Header("Hinged Panel Tuning")]
+        [SerializeField, Min(0.05f)] private float panelDragSensitivity = 0.32f;
+
+        [Header("Slot Snapping Tuning")]
+        [SerializeField, Min(0.3f)] private float slotOverlapRadius = 0.95f;
+
         private GrabbableProp _hoveredProp;
         private GrabbableProp _heldProp;
+        private VehicleHingedPart _hoveredPanel;
+        private VehicleHingedPart _heldPanel;
+        private bool _isScriptedPanelGrab;
+        private VehiclePartSlot _candidateSlot;
+        private string _blockedDetachMessage;
+        private string _blockedSlotMessage;
+        private Vector3 _hoveredHitPoint;
+        private Vector3 _hoveredHitNormal;
+        private Vector3 _heldPropLocalGrabPoint;
+        private Vector3 _heldPropLocalGrabNormal;
+        private Collider _heldPropCollider;
+        private readonly RaycastHit[] _hoverHitBuffer = new RaycastHit[16];
+        private readonly Collider[] _slotOverlapBuffer = new Collider[24];
         private float _holdDistance = 1.5f;
         private float _originalLinearDamping;
         private float _originalAngularDamping;
         private Quaternion _heldRotationOffset;
 
+        private GameObject _ghostPreviewRoot;
+        private MeshFilter _ghostMeshFilter;
+        private Material _ghostMaterial;
+        private VehiclePart _ghostSourcePart;
+
         public bool IsHoldingObject => _heldProp != null;
+        public bool IsHoldingPanel => _heldPanel != null;
+        public bool IsHoldingAnything => _heldProp != null || _heldPanel != null;
+        public VehicleHingedPart HeldPanel => _heldPanel;
+        public GrabbableProp HeldProp => _heldProp;
+        public Collider HeldPropCollider => _heldPropCollider;
+        public bool UsesTwoHandsForHeldProp => _heldProp != null && _heldProp.WeightKg >= 9.5f;
         public bool IsRotatingHeldObject => _heldProp != null && inputReader != null && inputReader.IsRotateHeld();
+        public bool HasSlotInteractAction => _candidateSlot != null;
         public string HoveredPropName => _hoveredProp != null ? _hoveredProp.DisplayName : null;
         public string HeldPropName => _heldProp != null ? _heldProp.DisplayName : null;
+        public string HoveredPanelName => _hoveredPanel != null ? _hoveredPanel.DisplayName : null;
+        public string HeldPanelName => _heldPanel != null ? _heldPanel.DisplayName : null;
+
+        public string HoveredSpecsSummary
+        {
+            get
+            {
+                if (_hoveredProp != null && _hoveredProp.AttachedPart != null)
+                {
+                    return _hoveredProp.AttachedPart.GetSpecsSummary();
+                }
+
+                return null;
+            }
+        }
+
+        public string HeldSpecsSummary
+        {
+            get
+            {
+                if (_heldProp != null && _heldProp.AttachedPart != null)
+                {
+                    return _heldProp.AttachedPart.GetSpecsSummary();
+                }
+
+                return null;
+            }
+        }
+
+        public string HoveredActionPrompt
+        {
+            get
+            {
+                if (_hoveredPanel != null)
+                {
+                    return $"[LMB] + Mouse: Open/Close {_hoveredPanel.DisplayName}";
+                }
+
+                if (_hoveredProp != null)
+                {
+                    if (!string.IsNullOrEmpty(_blockedDetachMessage))
+                    {
+                        return _blockedDetachMessage;
+                    }
+
+                    if (_hoveredProp.AttachedPart != null && _hoveredProp.AttachedPart.IsMounted)
+                    {
+                        return $"[LMB] Detach & Pick up {_hoveredProp.DisplayName}";
+                    }
+
+                    return $"[LMB] Pick up {_hoveredProp.DisplayName}";
+                }
+
+                return null;
+            }
+        }
+
+        public string HeldActionPrompt
+        {
+            get
+            {
+                if (_heldPanel != null)
+                {
+                    return $"Dragging: {_heldPanel.DisplayName}  (Move Mouse: Open/Close | Release [LMB])";
+                }
+
+                if (_heldProp != null)
+                {
+                    if (_candidateSlot != null)
+                    {
+                        return $"[LMB / F] Mount {_heldProp.DisplayName} into {_candidateSlot.SlotName}";
+                    }
+
+                    if (!string.IsNullOrEmpty(_blockedSlotMessage))
+                    {
+                        return $"{_blockedSlotMessage}  ([LMB] Drop)";
+                    }
+
+                    return $"Holding: {_heldProp.DisplayName}  ([LMB] Drop | [MMB/R] Rotate | [Scroll] Distance)";
+                }
+
+                return null;
+            }
+        }
 
         public void ConfigureReferences(RoadTripInputReader reader, Camera cam, FirstPersonController controller)
         {
@@ -43,23 +161,77 @@ namespace RoadTrip.Interaction
             fpsController = controller;
         }
 
+        private void OnDestroy()
+        {
+            if (_ghostPreviewRoot != null)
+            {
+                Destroy(_ghostPreviewRoot);
+                _ghostPreviewRoot = null;
+            }
+
+            if (_ghostMaterial != null)
+            {
+                Destroy(_ghostMaterial);
+                _ghostMaterial = null;
+            }
+        }
+
         private void Update()
         {
-            if (inputReader == null || playerCamera == null || (fpsController != null && fpsController.IsSeated))
+            if (inputReader == null || playerCamera == null)
             {
                 _hoveredProp = null;
+                _hoveredPanel = null;
+                _blockedDetachMessage = null;
+                ClearSlotCandidate();
                 return;
             }
 
-            if (_heldProp == null)
+            bool isSeated = fpsController != null && fpsController.IsSeated;
+            bool isThirdPerson = fpsController != null && fpsController.IsThirdPerson;
+            bool canInteractWithProps = !isSeated;
+            bool canInteractWithPanels = !isSeated || !isThirdPerson;
+
+            if (isSeated && _heldProp != null)
             {
-                UpdateHoverRaycast();
-                if (_hoveredProp != null && inputReader.WasGrabPressed())
+                DropHeldProp();
+            }
+
+            if (isSeated && isThirdPerson && _heldPanel != null)
+            {
+                ReleaseHeldPanel();
+            }
+
+            if (!canInteractWithProps && !canInteractWithPanels)
+            {
+                _hoveredProp = null;
+                _hoveredPanel = null;
+                _blockedDetachMessage = null;
+                ClearSlotCandidate();
+                return;
+            }
+
+            if (_heldPanel != null)
+            {
+                ClearSlotCandidate();
+                if (!_isScriptedPanelGrab && (!inputReader.IsGrabHeld() || inputReader.WasGrabReleased()))
                 {
-                    PickUp(_hoveredProp);
+                    ReleaseHeldPanel();
+                }
+                else if (Vector3.Distance(GetHoldAnchorPosition(), _heldPanel.GetWorldGrabPoint()) > reachDistance * 1.45f)
+                {
+                    ReleaseHeldPanel();
+                }
+                else
+                {
+                    Vector2 mouseDelta = isSeated ? inputReader.ReadDrivingLook() : inputReader.ReadOnFootLook();
+                    if (mouseDelta.sqrMagnitude > 0.0001f)
+                    {
+                        _heldPanel.ApplyMouseDrag(mouseDelta, playerCamera, panelDragSensitivity);
+                    }
                 }
             }
-            else
+            else if (_heldProp != null)
             {
                 float scrollY = inputReader.ReadScrollY();
                 if (Mathf.Abs(scrollY) > 0.01f)
@@ -76,33 +248,64 @@ namespace RoadTrip.Interaction
                         (yawRot * pitchRot * (playerCamera.transform.rotation * _heldRotationOffset));
                 }
 
+                UpdateSlotCandidate();
+
+                if (_candidateSlot != null && (inputReader.WasGrabPressed() || inputReader.WasInteractPressed()))
+                {
+                    MountHeldPartIntoCandidateSlot();
+                }
+                else if (inputReader.WasGrabPressed())
+                {
+                    DropHeldProp();
+                }
+            }
+            else
+            {
+                ClearSlotCandidate();
+                UpdateHoverRaycast(canInteractWithProps, canInteractWithPanels);
                 if (inputReader.WasGrabPressed())
                 {
-                    DropHeldObject();
+                    if (_hoveredPanel != null)
+                    {
+                        GrabPanel(_hoveredPanel, _hoveredHitPoint, _hoveredHitNormal);
+                    }
+                    else if (_hoveredProp != null)
+                    {
+                        TryPickUpOrDetachHoveredProp();
+                    }
                 }
             }
         }
 
         private void FixedUpdate()
         {
-            if (_heldProp == null || _heldProp.Body == null || playerCamera == null)
+            if (playerCamera == null)
+            {
+                return;
+            }
+
+            if (_heldProp == null || _heldProp.Body == null)
             {
                 return;
             }
 
             Rigidbody rb = _heldProp.Body;
-            Vector3 targetPos = playerCamera.transform.position + playerCamera.transform.forward * _holdDistance;
-            Vector3 displacement = targetPos - rb.position;
+            Vector3 propAnchorPos = GetHoldAnchorPosition();
+            Vector3 propTargetPos = propAnchorPos + playerCamera.transform.forward * _holdDistance;
+            Vector3 displacement = propTargetPos - rb.position;
 
             // Drop automatically if the object snags far away behind an obstacle.
-            if (displacement.magnitude > reachDistance * 1.4f)
+            if (displacement.magnitude > reachDistance * 1.6f)
             {
-                DropHeldObject();
+                DropHeldProp();
                 return;
             }
 
-            Vector3 springForce = displacement * (springStrength * rb.mass * 0.25f) - rb.linearVelocity * (dampingStrength * rb.mass * 0.25f);
-            float maxAllowed = Mathf.Min(maxForceNewtons, rb.mass * 45f);
+            // Heavy engines (e.g. 240 kg bus diesel) feel weightier yet stay comfortably carriable.
+            float heavyFactor = Mathf.Lerp(1f, 0.55f, Mathf.InverseLerp(25f, 250f, rb.mass));
+            Vector3 springForce = displacement * (springStrength * rb.mass * 0.25f * heavyFactor)
+                - rb.linearVelocity * (dampingStrength * rb.mass * 0.28f);
+            float maxAllowed = Mathf.Max(maxForceNewtons, rb.mass * 32f);
             if (springForce.sqrMagnitude > maxAllowed * maxAllowed)
             {
                 springForce = springForce.normalized * maxAllowed;
@@ -114,37 +317,399 @@ namespace RoadTrip.Interaction
             rb.MoveRotation(Quaternion.Slerp(rb.rotation, targetRot, Time.fixedDeltaTime * 14f));
         }
 
-        private void UpdateHoverRaycast()
+        private void UpdateSlotCandidate()
+        {
+            _candidateSlot = null;
+            _blockedSlotMessage = null;
+
+            VehiclePart heldPart = _heldProp != null ? _heldProp.AttachedPart : null;
+            if (heldPart == null)
+            {
+                HideGhostPreview();
+                return;
+            }
+
+            VehiclePartSlot bestSlot = null;
+            float bestDistSq = float.MaxValue;
+
+            // 1. Check direct look ray (including trigger colliders for slot volumes).
+            bool isThirdPerson = fpsController != null && fpsController.IsThirdPerson;
+            float rayLength = isThirdPerson
+                ? reachDistance + fpsController.CurrentOrbitDistance + 0.9f
+                : reachDistance + 0.6f;
+
+            Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
+            int hitCount = Physics.RaycastNonAlloc(ray, _hoverHitBuffer, rayLength, ~0, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider col = _hoverHitBuffer[i].collider;
+                if (col == null)
+                {
+                    continue;
+                }
+
+                VehiclePartSlot slot = col.GetComponentInParent<VehiclePartSlot>();
+                if (slot == null || slot.AcceptedPartType != heldPart.PartType)
+                {
+                    continue;
+                }
+
+                float dSq = (_hoverHitBuffer[i].point - GetHoldAnchorPosition()).sqrMagnitude;
+                if (dSq < bestDistSq)
+                {
+                    bestDistSq = dSq;
+                    bestSlot = slot;
+                }
+            }
+
+            // 2. Also check spatial proximity around the held engine so dragging near the bay snaps naturally.
+            if (bestSlot == null)
+            {
+                int overlapCount = Physics.OverlapSphereNonAlloc(
+                    _heldProp.transform.position,
+                    slotOverlapRadius,
+                    _slotOverlapBuffer,
+                    ~0,
+                    QueryTriggerInteraction.Collide);
+
+                for (int i = 0; i < overlapCount; i++)
+                {
+                    Collider col = _slotOverlapBuffer[i];
+                    if (col == null)
+                    {
+                        continue;
+                    }
+
+                    VehiclePartSlot slot = col.GetComponentInParent<VehiclePartSlot>();
+                    if (slot == null || slot.AcceptedPartType != heldPart.PartType)
+                    {
+                        continue;
+                    }
+
+                    float radius = Mathf.Max(slotOverlapRadius, slot.SnapRadius);
+                    float dSq = (_heldProp.transform.position - slot.MountPoint.position).sqrMagnitude;
+                    if (dSq <= radius * radius && dSq < bestDistSq)
+                    {
+                        bestDistSq = dSq;
+                        bestSlot = slot;
+                    }
+                }
+            }
+
+            if (bestSlot == null)
+            {
+                HideGhostPreview();
+                return;
+            }
+
+            if (bestSlot.CanAcceptPart(heldPart, out string blockedReason))
+            {
+                _candidateSlot = bestSlot;
+                ShowGhostPreview(heldPart, bestSlot);
+            }
+            else
+            {
+                _blockedSlotMessage = blockedReason;
+                HideGhostPreview();
+            }
+        }
+
+        private void ClearSlotCandidate()
+        {
+            _candidateSlot = null;
+            _blockedSlotMessage = null;
+            HideGhostPreview();
+        }
+
+        private void EnsureGhostPreview(VehiclePart part)
+        {
+            if (_ghostMaterial == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                _ghostMaterial = new Material(shader) { name = "M_SlotGhostPreview" };
+                Color c = new Color(0.22f, 0.92f, 0.42f, 0.42f);
+                if (_ghostMaterial.HasProperty("_BaseColor"))
+                {
+                    _ghostMaterial.SetColor("_BaseColor", c);
+                }
+
+                if (_ghostMaterial.HasProperty("_Surface"))
+                {
+                    _ghostMaterial.SetFloat("_Surface", 1f);
+                    _ghostMaterial.SetFloat("_Blend", 0f);
+                    _ghostMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                    _ghostMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    _ghostMaterial.SetInt("_ZWrite", 0);
+                    _ghostMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                    _ghostMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                }
+
+                if (_ghostMaterial.HasProperty("_EmissionColor"))
+                {
+                    _ghostMaterial.EnableKeyword("_EMISSION");
+                    _ghostMaterial.SetColor("_EmissionColor", new Color(0.12f, 0.55f, 0.24f));
+                }
+            }
+
+            if (_ghostPreviewRoot == null)
+            {
+                _ghostPreviewRoot = new GameObject("SlotGhostPreview");
+                _ghostMeshFilter = _ghostPreviewRoot.AddComponent<MeshFilter>();
+                MeshRenderer mr = _ghostPreviewRoot.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = _ghostMaterial;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
+
+            if (_ghostSourcePart != part)
+            {
+                _ghostSourcePart = part;
+                MeshFilter partMf = part.GetComponentInChildren<MeshFilter>();
+                _ghostMeshFilter.sharedMesh = partMf != null ? partMf.sharedMesh : null;
+            }
+        }
+
+        private void ShowGhostPreview(VehiclePart part, VehiclePartSlot slot)
+        {
+            EnsureGhostPreview(part);
+            if (_ghostPreviewRoot == null || _ghostMeshFilter.sharedMesh == null)
+            {
+                return;
+            }
+
+            Vector3 worldPos = slot.MountPoint.TransformPoint(part.MountLocalPositionOffset);
+            Quaternion worldRot = slot.MountPoint.rotation * Quaternion.Euler(part.MountLocalEulerOffset);
+            _ghostPreviewRoot.transform.SetPositionAndRotation(worldPos, worldRot);
+            _ghostPreviewRoot.transform.localScale = part.transform.lossyScale;
+            if (!_ghostPreviewRoot.activeSelf)
+            {
+                _ghostPreviewRoot.SetActive(true);
+            }
+        }
+
+        private void HideGhostPreview()
+        {
+            if (_ghostPreviewRoot != null && _ghostPreviewRoot.activeSelf)
+            {
+                _ghostPreviewRoot.SetActive(false);
+            }
+        }
+
+        private void UpdateHoverRaycast(bool allowProps, bool allowPanels)
         {
             _hoveredProp = null;
+            _hoveredPanel = null;
+            _blockedDetachMessage = null;
+            _hoveredHitPoint = Vector3.zero;
+            _hoveredHitNormal = Vector3.zero;
+
+            bool isSeated = fpsController != null && fpsController.IsSeated;
+            bool isThirdPerson = fpsController != null && fpsController.IsThirdPerson;
+            float rayLength = (!isSeated && isThirdPerson)
+                ? reachDistance + fpsController.CurrentOrbitDistance + 0.75f
+                : reachDistance;
+
             Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
-            if (Physics.Raycast(ray, out RaycastHit hit, reachDistance, ~0, QueryTriggerInteraction.Ignore))
+            int hitCount = Physics.RaycastNonAlloc(ray, _hoverHitBuffer, rayLength, ~0, QueryTriggerInteraction.Ignore);
+
+            float closestDist = float.MaxValue;
+            RaycastHit closestHit = default;
+            bool found = false;
+
+            for (int i = 0; i < hitCount; i++)
             {
-                if (hit.collider.TryGetComponent<GrabbableProp>(out var prop))
+                RaycastHit hit = _hoverHitBuffer[i];
+                if (hit.collider == null)
+                {
+                    continue;
+                }
+
+                if (fpsController != null && (hit.collider.transform == fpsController.transform || hit.collider.transform.IsChildOf(fpsController.transform)))
+                {
+                    continue;
+                }
+
+                if (hit.distance < closestDist)
+                {
+                    closestDist = hit.distance;
+                    closestHit = hit;
+                    found = true;
+                }
+            }
+
+            if (!found)
+            {
+                return;
+            }
+
+            if (!isSeated && isThirdPerson && Vector3.Distance(GetHoldAnchorPosition(), closestHit.point) > reachDistance + 0.5f)
+            {
+                return;
+            }
+
+            if (allowPanels)
+            {
+                VehicleHingedPart panel = closestHit.collider.GetComponentInParent<VehicleHingedPart>();
+                if (panel != null)
+                {
+                    _hoveredPanel = panel;
+                    _hoveredHitPoint = closestHit.point;
+                    _hoveredHitNormal = closestHit.normal;
+                    return;
+                }
+            }
+
+            if (allowProps)
+            {
+                GrabbableProp prop = closestHit.collider.GetComponentInParent<GrabbableProp>();
+                if (prop != null)
                 {
                     _hoveredProp = prop;
+                    _hoveredHitPoint = closestHit.point;
+                    _hoveredHitNormal = closestHit.normal;
+
+                    if (prop.AttachedPart != null && prop.AttachedPart.IsMounted && prop.AttachedPart.CurrentSlot != null)
+                    {
+                        if (!prop.AttachedPart.CurrentSlot.CanDetachPart(out string blockedReason))
+                        {
+                            _blockedDetachMessage = blockedReason;
+                        }
+                    }
                 }
             }
         }
 
-        private void PickUp(GrabbableProp prop)
+        private Vector3 GetHoldAnchorPosition()
         {
+            if (fpsController != null && !fpsController.IsSeated && fpsController.IsThirdPerson)
+            {
+                return fpsController.transform.position + Vector3.up * fpsController.CurrentPivotY;
+            }
+
+            return playerCamera.transform.position;
+        }
+
+        private void TryPickUpOrDetachHoveredProp()
+        {
+            if (_hoveredProp == null)
+            {
+                return;
+            }
+
+            GrabbableProp prop = _hoveredProp;
+            if (prop.AttachedPart != null && prop.AttachedPart.IsMounted && prop.AttachedPart.CurrentSlot != null)
+            {
+                if (!prop.AttachedPart.CurrentSlot.CanDetachPart(out string blockedReason))
+                {
+                    _blockedDetachMessage = blockedReason;
+                    return;
+                }
+
+                prop.AttachedPart.CurrentSlot.DetachPart(applyDetachOffset: true);
+                prop.EnsureBody();
+            }
+
+            PickUp(prop, _hoveredHitPoint, _hoveredHitNormal);
+        }
+
+        private void PickUp(GrabbableProp prop, Vector3 hitPoint, Vector3 hitNormal)
+        {
+            Rigidbody rb = prop.EnsureBody();
             _heldProp = prop;
+            _heldPropCollider = prop.GetComponentInChildren<Collider>();
+            _heldPropLocalGrabPoint = hitPoint.sqrMagnitude > 0.0001f
+                ? prop.transform.InverseTransformPoint(hitPoint)
+                : Vector3.zero;
+            _heldPropLocalGrabNormal = hitNormal.sqrMagnitude > 0.0001f
+                ? prop.transform.InverseTransformDirection(hitNormal).normalized
+                : Vector3.up;
             _holdDistance = Mathf.Clamp(
-                Vector3.Distance(playerCamera.transform.position, prop.transform.position),
+                Vector3.Distance(GetHoldAnchorPosition(), prop.transform.position),
                 minHoldDistance,
                 maxHoldDistance);
 
-            Rigidbody rb = prop.Body;
             _originalLinearDamping = rb.linearDamping;
             _originalAngularDamping = rb.angularDamping;
             rb.linearDamping = 6f;
             rb.angularDamping = 8f;
             rb.useGravity = false;
             _heldRotationOffset = Quaternion.Inverse(playerCamera.transform.rotation) * rb.rotation;
+
+            if (prop.TryGetComponent<PropImpactAudio>(out var impactAudio))
+            {
+                impactAudio.PlayPickup();
+            }
         }
 
-        public void DropHeldObject()
+        public Vector3 GetHeldPropWorldGrabPoint()
+        {
+            if (_heldProp == null)
+            {
+                return Vector3.zero;
+            }
+
+            return _heldProp.transform.TransformPoint(_heldPropLocalGrabPoint);
+        }
+
+        public Vector3 GetHeldPropWorldGrabNormal()
+        {
+            if (_heldProp == null)
+            {
+                return Vector3.up;
+            }
+
+            return _heldPropLocalGrabNormal.sqrMagnitude > 0.0001f
+                ? _heldProp.transform.TransformDirection(_heldPropLocalGrabNormal).normalized
+                : Vector3.up;
+        }
+
+        private void MountHeldPartIntoCandidateSlot()
+        {
+            if (_heldProp == null || _candidateSlot == null || _heldProp.AttachedPart == null)
+            {
+                return;
+            }
+
+            GrabbableProp prop = _heldProp;
+            VehiclePart part = prop.AttachedPart;
+            VehiclePartSlot slot = _candidateSlot;
+
+            _heldProp = null;
+            _heldPropCollider = null;
+            prop.ClearBodyCache();
+            ClearSlotCandidate();
+
+            slot.TryMount(part);
+        }
+
+        private void GrabPanel(VehicleHingedPart panel, Vector3 hitPoint, Vector3 hitNormal)
+        {
+            _heldPanel = panel;
+            _isScriptedPanelGrab = false;
+            _hoveredPanel = null;
+
+            float minPanelDist = minHoldDistance * 0.55f;
+            _holdDistance = Mathf.Clamp(
+                Vector3.Distance(GetHoldAnchorPosition(), hitPoint),
+                minPanelDist,
+                maxHoldDistance);
+
+            panel.BeginGrab(hitPoint, hitNormal);
+        }
+
+        public void ReleaseHeldPanel()
+        {
+            if (_heldPanel == null)
+            {
+                return;
+            }
+
+            _heldPanel.EndGrab();
+            _heldPanel = null;
+            _isScriptedPanelGrab = false;
+        }
+
+        private void DropHeldProp()
         {
             if (_heldProp == null)
             {
@@ -160,6 +725,99 @@ namespace RoadTrip.Interaction
             }
 
             _heldProp = null;
+            _heldPropCollider = null;
+            ClearSlotCandidate();
+        }
+
+        public void DropHeldObject()
+        {
+            ReleaseHeldPanel();
+            DropHeldProp();
+        }
+
+        // Scriptable verification helpers for automated PlayMode scenarios.
+        public bool TryGrabPanelByName(string panelName)
+        {
+            if (string.IsNullOrEmpty(panelName))
+            {
+                return false;
+            }
+
+            VehicleHingedPart[] panels = FindObjectsByType<VehicleHingedPart>();
+            VehicleHingedPart target = null;
+            for (int i = 0; i < panels.Length; i++)
+            {
+                if (panels[i] != null &&
+                    (panels[i].gameObject.name == panelName || panels[i].DisplayName == panelName))
+                {
+                    target = panels[i];
+                    break;
+                }
+            }
+
+            if (target == null)
+            {
+                Debug.LogWarning($"[ObjectGrabController] TryGrabPanelByName could not find '{panelName}'.", this);
+                return false;
+            }
+
+            ReleaseHeldPanel();
+            DropHeldProp();
+
+            Collider col = target.GetComponentInChildren<Collider>();
+            Vector3 probePos = GetHoldAnchorPosition();
+            Vector3 grabPoint = col != null ? col.ClosestPoint(probePos) : target.transform.position;
+            Vector3 outward = probePos - grabPoint;
+            if (col != null)
+            {
+                Vector3 fromCenter = grabPoint - col.bounds.center;
+                if (fromCenter.sqrMagnitude > 0.0001f)
+                {
+                    outward = fromCenter;
+                }
+            }
+
+            outward = outward.sqrMagnitude > 0.0001f ? outward.normalized : Vector3.up;
+            GrabPanel(target, grabPoint, outward);
+            _isScriptedPanelGrab = true;
+            return true;
+        }
+
+        public bool TryPickUpPropByName(string propName)
+        {
+            if (string.IsNullOrEmpty(propName))
+            {
+                return false;
+            }
+
+            GrabbableProp[] props = FindObjectsByType<GrabbableProp>();
+            GrabbableProp target = null;
+            for (int i = 0; i < props.Length; i++)
+            {
+                if (props[i] != null &&
+                    (props[i].gameObject.name == propName || props[i].DisplayName == propName))
+                {
+                    target = props[i];
+                    break;
+                }
+            }
+
+            if (target == null)
+            {
+                Debug.LogWarning($"[ObjectGrabController] TryPickUpPropByName could not find '{propName}'.", this);
+                return false;
+            }
+
+            ReleaseHeldPanel();
+            DropHeldProp();
+
+            if (target.AttachedPart != null && target.AttachedPart.IsMounted && target.AttachedPart.CurrentSlot != null)
+            {
+                target.AttachedPart.CurrentSlot.DetachPart(applyDetachOffset: true, ignoreAccessCheck: true);
+            }
+
+            PickUp(target, target.transform.position, Vector3.up);
+            return true;
         }
     }
 }

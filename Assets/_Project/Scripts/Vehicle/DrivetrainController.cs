@@ -5,7 +5,7 @@ namespace RoadTrip.Vehicle
 {
     /// <summary>
     /// Simulates engine RPM, torque curve lookup, manual/automatic transmission shifting,
-    /// and torque distribution across driven wheels.
+    /// and torque distribution across driven wheels. Supports hot-swapping or removing the engine.
     /// </summary>
     [Serializable]
     public sealed class DrivetrainController
@@ -15,13 +15,23 @@ namespace RoadTrip.Vehicle
         [SerializeField] private bool startAutomatic = true;
 
         private float _shiftTimer;
+        private int _maxForwardGears = 4;
+        private float _lastThrottleNoticeTime = -10f;
 
         public EngineSpecConfig Spec => spec;
+        public bool HasEngine => spec != null;
         public bool IsEngineRunning { get; private set; }
         public bool IsAutomatic { get; private set; }
         public int CurrentGear { get; private set; } = 1; // -1 = R, 0 = N, 1..N = forward
         public float CurrentRpm { get; private set; }
         public float EngineTorqueNm { get; private set; }
+        public bool IsRevLimiterActive { get; private set; }
+        public string LastStatusMessage { get; private set; } = string.Empty;
+        public float LastStatusMessageTime { get; private set; } = -100f;
+
+        public event Action<int, int> GearChanged;
+        public event Action<bool> EngineRunningChanged;
+        public event Action IgnitionDenied;
 
         public string GearDisplay => CurrentGear switch
         {
@@ -30,28 +40,101 @@ namespace RoadTrip.Vehicle
             _ => CurrentGear.ToString()
         };
 
-        public void Initialize(EngineSpecConfig overrideSpec = null)
+        public void Initialize(EngineSpecConfig overrideSpec = null, bool? runOverride = null, bool clearSpecIfNull = false)
         {
-            if (overrideSpec != null)
+            if (overrideSpec != null || clearSpecIfNull)
             {
                 spec = overrideSpec;
             }
 
-            IsEngineRunning = startEngineRunning;
             IsAutomatic = startAutomatic;
             CurrentGear = 1;
-            CurrentRpm = spec != null ? spec.IdleRpm : 900f;
             EngineTorqueNm = 0f;
             _shiftTimer = 0f;
+
+            if (spec == null)
+            {
+                IsEngineRunning = false;
+                CurrentRpm = 0f;
+            }
+            else
+            {
+                IsEngineRunning = runOverride ?? startEngineRunning;
+                CurrentRpm = IsEngineRunning ? spec.IdleRpm : 0f;
+            }
+        }
+
+        public void SetEngineSpec(EngineSpecConfig newSpec, bool startRunning = false)
+        {
+            spec = newSpec;
+            EngineTorqueNm = 0f;
+            _shiftTimer = 0f;
+
+            if (spec == null)
+            {
+                IsEngineRunning = false;
+                CurrentRpm = 0f;
+                SetStatusMessage("Engine removed");
+            }
+            else
+            {
+                IsEngineRunning = startRunning;
+                CurrentRpm = startRunning ? spec.IdleRpm : 0f;
+                SetStatusMessage($"Mounted {spec.EngineName}");
+            }
+        }
+
+        public void ClearEngineSpec()
+        {
+            SetEngineSpec(null, false);
+        }
+
+        public bool TryStartEngine()
+        {
+            if (spec == null)
+            {
+                IsEngineRunning = false;
+                EngineTorqueNm = 0f;
+                SetStatusMessage("Cannot start: No engine installed!");
+                IgnitionDenied?.Invoke();
+                return false;
+            }
+
+            bool wasRunning = IsEngineRunning;
+            IsEngineRunning = true;
+            CurrentRpm = Mathf.Max(CurrentRpm, spec.IdleRpm);
+            SetStatusMessage($"Started {spec.EngineName}");
+            if (!wasRunning)
+            {
+                EngineRunningChanged?.Invoke(true);
+            }
+            return true;
         }
 
         public void ToggleIgnition()
         {
+            if (spec == null)
+            {
+                IsEngineRunning = false;
+                EngineTorqueNm = 0f;
+                SetStatusMessage("Cannot start: No engine installed!");
+                IgnitionDenied?.Invoke();
+                return;
+            }
+
             IsEngineRunning = !IsEngineRunning;
             if (!IsEngineRunning)
             {
                 EngineTorqueNm = 0f;
+                SetStatusMessage("Engine stopped");
             }
+            else
+            {
+                CurrentRpm = Mathf.Max(CurrentRpm, spec.IdleRpm);
+                SetStatusMessage("Engine started");
+            }
+
+            EngineRunningChanged?.Invoke(IsEngineRunning);
         }
 
         public void ToggleTransmissionMode()
@@ -61,16 +144,12 @@ namespace RoadTrip.Vehicle
 
         public void ShiftUp()
         {
-            if (spec == null)
+            if (CurrentGear < _maxForwardGears)
             {
-                return;
-            }
-
-            int maxGear = spec.GearRatios.Length;
-            if (CurrentGear < maxGear)
-            {
+                int prev = CurrentGear;
                 CurrentGear++;
-                _shiftTimer = spec.ShiftCooldown;
+                _shiftTimer = spec != null ? spec.ShiftCooldown : 0.4f;
+                GearChanged?.Invoke(prev, CurrentGear);
             }
         }
 
@@ -78,9 +157,17 @@ namespace RoadTrip.Vehicle
         {
             if (CurrentGear > -1)
             {
+                int prev = CurrentGear;
                 CurrentGear--;
                 _shiftTimer = spec != null ? spec.ShiftCooldown : 0.4f;
+                GearChanged?.Invoke(prev, CurrentGear);
             }
+        }
+
+        private void SetStatusMessage(string msg)
+        {
+            LastStatusMessage = msg;
+            LastStatusMessageTime = Time.unscaledTime;
         }
 
         /// <summary>
@@ -93,14 +180,39 @@ namespace RoadTrip.Vehicle
             float avgDrivenWheelRadPerSec,
             float forwardSpeedMs,
             float fixedDt,
+            VehiclePhysicsConfig chassisConfig,
             out float totalDrivenWheelTorqueNm,
             out float serviceBrakeInput)
         {
             totalDrivenWheelTorqueNm = 0f;
             serviceBrakeInput = rawBrake;
 
+            bool useChassisGears = chassisConfig != null && chassisConfig.GearRatios != null && chassisConfig.GearRatios.Length > 0;
+            if (useChassisGears)
+            {
+                _maxForwardGears = chassisConfig.GearRatios.Length;
+            }
+            else if (spec != null && spec.GearRatios != null && spec.GearRatios.Length > 0)
+            {
+                _maxForwardGears = spec.GearRatios.Length;
+            }
+
             if (spec == null)
             {
+                IsEngineRunning = false;
+                CurrentRpm = Mathf.Lerp(CurrentRpm, 0f, fixedDt * 8f);
+                if (CurrentRpm < 1f)
+                {
+                    CurrentRpm = 0f;
+                }
+
+                EngineTorqueNm = 0f;
+                if (rawThrottle > 0.25f && (Time.unscaledTime - _lastThrottleNoticeTime) > 1.5f)
+                {
+                    _lastThrottleNoticeTime = Time.unscaledTime;
+                    SetStatusMessage("No engine installed!");
+                }
+
                 return;
             }
 
@@ -121,6 +233,7 @@ namespace RoadTrip.Vehicle
                     {
                         CurrentGear = 1;
                         _shiftTimer = spec.ShiftCooldown * 0.6f;
+                        GearChanged?.Invoke(-1, 1);
                     }
                     else
                     {
@@ -133,20 +246,25 @@ namespace RoadTrip.Vehicle
                     if (CurrentGear == 0 && rawThrottle > 0.1f)
                     {
                         CurrentGear = 1;
+                        GearChanged?.Invoke(0, 1);
                     }
 
                     if (rawBrake > 0.25f && rawThrottle < 0.1f && forwardSpeedMs < 0.5f && _shiftTimer <= 0f)
                     {
+                        int prev = CurrentGear;
                         CurrentGear = -1;
                         _shiftTimer = spec.ShiftCooldown * 0.6f;
                         effectiveThrottle = rawBrake;
                         serviceBrakeInput = 0f;
+                        GearChanged?.Invoke(prev, -1);
                     }
                 }
             }
 
-            float gearRatio = spec.GetGearRatio(CurrentGear);
-            float combinedRatio = gearRatio * spec.FinalDriveRatio;
+            float gearRatio = useChassisGears ? chassisConfig.GetGearRatio(CurrentGear) : spec.GetGearRatio(CurrentGear);
+            float finalDrive = useChassisGears ? chassisConfig.FinalDriveRatio : spec.FinalDriveRatio;
+            float efficiency = useChassisGears ? chassisConfig.DrivetrainEfficiency : spec.DrivetrainEfficiency;
+            float combinedRatio = gearRatio * finalDrive;
             float wheelRpm = avgDrivenWheelRadPerSec * 60f / (2f * Mathf.PI);
 
             float targetRpm = IsEngineRunning ? spec.IdleRpm : 0f;
@@ -166,21 +284,26 @@ namespace RoadTrip.Vehicle
 
             if (IsAutomatic && IsEngineRunning && _shiftTimer <= 0f && CurrentGear >= 1)
             {
-                if (CurrentRpm >= spec.UpshiftRpm && CurrentGear < spec.GearRatios.Length && effectiveThrottle > 0.15f)
+                if (CurrentRpm >= spec.UpshiftRpm && CurrentGear < _maxForwardGears && effectiveThrottle > 0.15f)
                 {
+                    int prev = CurrentGear;
                     CurrentGear++;
                     _shiftTimer = spec.ShiftCooldown;
+                    GearChanged?.Invoke(prev, CurrentGear);
                 }
                 else if (CurrentRpm <= spec.DownshiftRpm && CurrentGear > 1)
                 {
+                    int prev = CurrentGear;
                     CurrentGear--;
                     _shiftTimer = spec.ShiftCooldown;
+                    GearChanged?.Invoke(prev, CurrentGear);
                 }
             }
 
             if (!IsEngineRunning || CurrentGear == 0)
             {
                 EngineTorqueNm = 0f;
+                IsRevLimiterActive = false;
                 return;
             }
 
@@ -189,6 +312,7 @@ namespace RoadTrip.Vehicle
             float peakTorque = spec.PeakTorqueNm * curveMult;
 
             // Gentle rev limiter roll-off near redline.
+            IsRevLimiterActive = CurrentRpm >= spec.RedlineRpm * 0.97f && effectiveThrottle > 0.1f;
             float revLimiter = CurrentRpm >= spec.RedlineRpm * 0.97f ? 0.15f : 1f;
             if (effectiveThrottle > 0.02f)
             {
@@ -199,7 +323,7 @@ namespace RoadTrip.Vehicle
                 EngineTorqueNm = -Mathf.Sign(CurrentGear) * spec.EngineBrakingTorque * Mathf.Clamp01(Mathf.Abs(forwardSpeedMs) * 0.4f);
             }
 
-            totalDrivenWheelTorqueNm = EngineTorqueNm * combinedRatio * spec.DrivetrainEfficiency;
+            totalDrivenWheelTorqueNm = EngineTorqueNm * combinedRatio * efficiency;
         }
     }
 }
