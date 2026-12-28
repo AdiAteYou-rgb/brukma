@@ -141,7 +141,7 @@ namespace RoadTrip.UI
                 return;
             }
 
-            const float width = 442f;
+            const float width = 492f;
             const float height = 294f;
             Rect panel = new Rect(14f, Screen.height - height - 14f, width, height);
             GUI.Box(panel, GUIContent.none, _panelStyle);

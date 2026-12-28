@@ -159,9 +159,17 @@ namespace RoadTrip.Editor
             Material matEngineWartburgTeal = GetOrCreateLitMaterial("M_EngineWartburgTeal", new Color(0.24f, 0.44f, 0.42f), 0.45f, 0.56f);
             Material matWorkbenchWood = GetOrCreateLitMaterial("M_WorkbenchWood", new Color(0.46f, 0.32f, 0.20f), 0.0f, 0.22f);
 
-            Material matWartburgPaint = GetOrCreateLitMaterial("M_WartburgPaint", new Color(0.76f, 0.60f, 0.26f), 0.10f, 0.74f);
-            Material matWartburgDash = GetOrCreateLitMaterial("M_WartburgDash", new Color(0.19f, 0.18f, 0.17f), 0.06f, 0.36f);
+            Material matWartburgPaint = GetOrCreateLitMaterial("M_WartburgPaint", new Color(0.83f, 0.76f, 0.50f), 0.06f, 0.78f);
+            Material matWartburgDash = GetOrCreateLitMaterial("M_WartburgDash", new Color(0.14f, 0.14f, 0.15f), 0.05f, 0.30f);
+            Material matDashLowerCream = GetOrCreateLitMaterial("M_DashLowerCream", new Color(0.82f, 0.80f, 0.72f), 0.08f, 0.55f);
+            Material matSteeringIvory = GetOrCreateLitMaterial("M_SteeringIvory", new Color(0.84f, 0.83f, 0.78f), 0.06f, 0.64f);
+            Material matSeatBeige = GetOrCreateLitMaterial("M_SeatBeige", new Color(0.64f, 0.55f, 0.41f), 0.02f, 0.32f);
             Material matSeatVinyl = GetOrCreateLitMaterial("M_SeatVinyl", new Color(0.38f, 0.26f, 0.17f), 0.04f, 0.40f);
+            Material matGrilleBlack = GetOrCreateLitMaterial("M_GrilleBlack", new Color(0.07f, 0.07f, 0.08f), 0.12f, 0.35f);
+            Material matRubberBlack = GetOrCreateLitMaterial("M_RubberTrim", new Color(0.09f, 0.09f, 0.10f), 0.0f, 0.22f);
+            Material matTurnSignalAmber = GetOrCreateLitMaterial("M_TurnSignalAmber", new Color(0.94f, 0.46f, 0.06f), 0.04f, 0.80f);
+            Material matTaillightRed = GetOrCreateLitMaterial("M_TaillightRed", new Color(0.82f, 0.09f, 0.09f), 0.05f, 0.80f);
+            Material matReverseWhite = GetOrCreateLitMaterial("M_ReverseWhite", new Color(0.90f, 0.91f, 0.88f), 0.05f, 0.76f);
             Material matOilBottleYellow = GetOrCreateLitMaterial("M_OilBottleYellow", new Color(0.86f, 0.70f, 0.14f), 0.05f, 0.58f);
             Material matDieselCanGreen = GetOrCreateLitMaterial("M_DieselCanGreen", new Color(0.22f, 0.36f, 0.20f), 0.15f, 0.48f);
             Material matMixCanBlue = GetOrCreateLitMaterial("M_MixCanBlue", new Color(0.22f, 0.44f, 0.66f), 0.18f, 0.54f);
@@ -207,12 +215,18 @@ namespace RoadTrip.Editor
                 matTrim,
                 matChrome,
                 matRubber,
+                matRubberBlack,
                 matHubcap,
                 matGlass,
                 matHeadlight,
-                matTaillight,
+                matGrilleBlack,
+                matTurnSignalAmber,
+                matTaillightRed,
+                matReverseWhite,
                 matWartburgDash,
-                matSeatVinyl,
+                matDashLowerCream,
+                matSteeringIvory,
+                matSeatBeige,
                 matSpeedo140,
                 matFuelDial,
                 matRpmDial,
@@ -232,10 +246,10 @@ namespace RoadTrip.Editor
             vehicleInstance.transform.SetPositionAndRotation(new Vector3(0f, 0.45f, 0f), Quaternion.identity);
             ModularVehicle vehicle = vehicleInstance.GetComponent<ModularVehicle>();
 
-            // Spawn 1972 Wartburg 353 nearby on the roadside shoulder — ready to inspect, mix fuel, adjust seat & drive!
+            // Spawn 1972 Wartburg 353 nearby on the roadside shoulder — exact planted ride height!
             GameObject wartburgInstance = (GameObject)PrefabUtility.InstantiatePrefab(wartburgPrefab, scene);
             wartburgInstance.name = "Wartburg353_1972";
-            wartburgInstance.transform.SetPositionAndRotation(new Vector3(-4.4f, 0.45f, 7.2f), Quaternion.Euler(0f, 14f, 0f));
+            wartburgInstance.transform.SetPositionAndRotation(new Vector3(-4.4f, 0.38f, 7.2f), Quaternion.Euler(0f, 14f, 0f));
 
             // Build mechanic's swap workbench right beside the front-right fender with 3 upgrade engines.
             BuildEngineSwapWorkbench(scene, matWorkbenchWood, matTrim, prefabGolf, prefabV8, prefabDiesel);
@@ -736,12 +750,18 @@ namespace RoadTrip.Editor
             Material matTrim,
             Material matChrome,
             Material matRubber,
+            Material matRubberBlack,
             Material matHubcap,
             Material matGlass,
             Material matHeadlight,
-            Material matTaillight,
-            Material matDash,
-            Material matSeatVinyl,
+            Material matGrilleBlack,
+            Material matTurnSignalAmber,
+            Material matTaillightRed,
+            Material matReverseWhite,
+            Material matDashUpper,
+            Material matDashLower,
+            Material matSteeringIvory,
+            Material matSeatBeige,
             Material matSpeedoDial,
             Material matFuelDial,
             Material matRpmDial,
@@ -751,32 +771,33 @@ namespace RoadTrip.Editor
             Rigidbody rb = root.AddComponent<Rigidbody>();
             rb.mass = physicsConfig.ChassisMassKg;
 
-            // Compound chassis colliders leaving doorways, engine bay, trunk, and rear-right fuel port clear.
-            AddBoxCollider(root, new Vector3(0f, 0.14f, 0f), new Vector3(1.56f, 0.12f, 4.06f));           // FloorPan
-            AddBoxCollider(root, new Vector3(0f, 0.36f, 1.98f), new Vector3(1.60f, 0.44f, 0.18f));        // FrontNose
-            AddBoxCollider(root, new Vector3(0f, 0.36f, -2.01f), new Vector3(1.60f, 0.44f, 0.14f));       // RearTail
-            AddBoxCollider(root, new Vector3(0f, 0.42f, 0.84f), new Vector3(1.56f, 0.56f, 0.22f));        // Firewall
-            AddBoxCollider(root, new Vector3(0f, 0.42f, -1.24f), new Vector3(1.56f, 0.54f, 0.22f));       // RearBulkhead
-            AddBoxCollider(root, new Vector3(-0.71f, 0.36f, 1.38f), new Vector3(0.18f, 0.44f, 0.96f));    // FrontFender_L
-            AddBoxCollider(root, new Vector3(0.71f, 0.36f, 1.38f), new Vector3(0.18f, 0.44f, 0.96f));     // FrontFender_R
-            AddBoxCollider(root, new Vector3(-0.71f, 0.38f, -1.62f), new Vector3(0.18f, 0.48f, 0.72f));   // RearFender_L
-            AddBoxCollider(root, new Vector3(0.71f, 0.24f, -1.62f), new Vector3(0.18f, 0.22f, 0.72f));    // RearFender_R_Lower (leaves fuel port unobstructed!)
-            AddBoxCollider(root, new Vector3(-0.73f, 0.44f, -0.58f), new Vector3(0.14f, 0.54f, 1.08f));   // RearQuarter_L
-            AddBoxCollider(root, new Vector3(0.73f, 0.44f, -0.58f), new Vector3(0.14f, 0.54f, 1.08f));    // RearQuarter_R
-            AddBoxCollider(root, new Vector3(0f, 1.22f, -0.19f), new Vector3(1.54f, 0.08f, 1.12f));       // Roof
+            // Compound chassis colliders aligned to exact real-world stance (rocker Y = -0.15, roof Y = +1.16),
+            // leaving doorways, engine bay, trunk, and rear-right fuel port clear.
+            AddBoxCollider(root, new Vector3(0f, -0.09f, 0f), new Vector3(1.48f, 0.12f, 3.82f));          // FloorPan
+            AddBoxCollider(root, new Vector3(0f, 0.22f, 1.96f), new Vector3(1.56f, 0.42f, 0.18f));       // FrontNose
+            AddBoxCollider(root, new Vector3(0f, 0.22f, -2.00f), new Vector3(1.56f, 0.42f, 0.16f));      // RearTail
+            AddBoxCollider(root, new Vector3(0f, 0.24f, 0.80f), new Vector3(1.50f, 0.54f, 0.20f));       // Firewall
+            AddBoxCollider(root, new Vector3(0f, 0.24f, -1.20f), new Vector3(1.50f, 0.52f, 0.20f));      // RearBulkhead
+            AddBoxCollider(root, new Vector3(-0.71f, 0.22f, 1.38f), new Vector3(0.18f, 0.44f, 0.96f));   // FrontFender_L
+            AddBoxCollider(root, new Vector3(0.71f, 0.22f, 1.38f), new Vector3(0.18f, 0.44f, 0.96f));    // FrontFender_R
+            AddBoxCollider(root, new Vector3(-0.71f, 0.22f, -1.62f), new Vector3(0.18f, 0.44f, 0.72f));  // RearFender_L
+            AddBoxCollider(root, new Vector3(0.71f, 0.10f, -1.62f), new Vector3(0.18f, 0.20f, 0.72f));   // RearFender_R_Lower (leaves fuel port unobstructed!)
+            AddBoxCollider(root, new Vector3(-0.73f, 0.26f, -0.58f), new Vector3(0.14f, 0.54f, 1.06f));  // RearQuarter_L
+            AddBoxCollider(root, new Vector3(0.73f, 0.26f, -0.58f), new Vector3(0.14f, 0.54f, 1.06f));   // RearQuarter_R
+            AddBoxCollider(root, new Vector3(0f, 1.12f, -0.22f), new Vector3(1.16f, 0.08f, 1.18f));      // Roof
 
             GameObject bodyGroup = new GameObject("BodyVisuals");
             bodyGroup.transform.SetParent(root.transform, false);
 
             CreateScultaMeshPart("ChassisShell", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_ChassisShell.obj", Vector3.zero, Quaternion.identity, matPaint);
 
-            // Hinged front doors, hood, and trunk lid.
-            CreateHingedPanel(
+            // Hinged compound-curved front doors with chrome handles & driver wing mirror swinging WITH the doors!
+            VehicleHingedPart doorLeftHinge = CreateHingedPanel(
                 "DoorLeft_Hinge",
                 "DoorLeft_Mesh",
                 bodyGroup.transform,
                 $"{WartburgModelsDir}/Wartburg353_DoorLeft.obj",
-                new Vector3(-0.77f, 0.43f, 0.70f),
+                new Vector3(-0.78f, 0.30f, 0.70f),
                 matPaint,
                 "Driver Door",
                 HingedPanelKind.Door,
@@ -785,13 +806,14 @@ namespace RoadTrip.Editor
                 new Vector3(0f, 0f, -0.36f),
                 massKg: 18f,
                 inertia: 3.1f);
+            CreateScultaMeshPart("DoorLeft_Chrome", doorLeftHinge.transform, $"{WartburgModelsDir}/Wartburg353_DoorLeftChrome.obj", new Vector3(0.78f, -0.30f, -0.70f), Quaternion.identity, matChrome);
 
-            CreateHingedPanel(
+            VehicleHingedPart doorRightHinge = CreateHingedPanel(
                 "DoorRight_Hinge",
                 "DoorRight_Mesh",
                 bodyGroup.transform,
                 $"{WartburgModelsDir}/Wartburg353_DoorRight.obj",
-                new Vector3(0.77f, 0.43f, 0.70f),
+                new Vector3(0.78f, 0.30f, 0.70f),
                 matPaint,
                 "Passenger Door",
                 HingedPanelKind.Door,
@@ -800,19 +822,20 @@ namespace RoadTrip.Editor
                 new Vector3(0f, 0f, -0.36f),
                 massKg: 18f,
                 inertia: 3.1f);
+            CreateScultaMeshPart("DoorRight_Chrome", doorRightHinge.transform, $"{WartburgModelsDir}/Wartburg353_DoorRightChrome.obj", new Vector3(-0.78f, -0.30f, -0.70f), Quaternion.identity, matChrome);
 
             VehicleHingedPart hoodHinge = CreateHingedPanel(
                 "Hood_Hinge",
                 "Hood_Mesh",
                 bodyGroup.transform,
                 $"{WartburgModelsDir}/Wartburg353_Hood.obj",
-                new Vector3(0f, 0.73f, 0.80f),
+                new Vector3(0f, 0.55f, 0.77f),
                 matPaint,
                 "Hood",
                 HingedPanelKind.Hood,
                 Vector3.right,
                 -60f,
-                new Vector3(0f, -0.05f, 0.56f),
+                new Vector3(0f, -0.04f, 0.56f),
                 massKg: 16f,
                 inertia: 2.9f);
 
@@ -821,23 +844,23 @@ namespace RoadTrip.Editor
                 "TrunkLid_Mesh",
                 bodyGroup.transform,
                 $"{WartburgModelsDir}/Wartburg353_TrunkLid.obj",
-                new Vector3(0f, 0.70f, -1.26f),
+                new Vector3(0f, 0.53f, -1.17f),
                 matPaint,
                 "Trunk Lid",
                 HingedPanelKind.Trunk,
                 Vector3.right,
                 68f,
-                new Vector3(0f, -0.04f, -0.35f),
+                new Vector3(0f, -0.04f, -0.36f),
                 massKg: 13f,
                 inertia: 2.2f);
 
             // Radiator inside front bay.
-            CreateBox("EngineRadiator", bodyGroup.transform, new Vector3(0f, 0.38f, 1.82f), new Vector3(0.58f, 0.28f, 0.06f), matTrim);
+            CreateBox("EngineRadiator", bodyGroup.transform, new Vector3(0f, 0.24f, 1.82f), new Vector3(0.58f, 0.26f, 0.06f), matTrim);
 
             // Engine mount slot pre-loaded with authentic 992cc Inline-3 Water-Cooled 2-Stroke engine!
             GameObject engineSlotGo = new GameObject("EngineSlot");
             engineSlotGo.transform.SetParent(root.transform, false);
-            engineSlotGo.transform.localPosition = new Vector3(0f, 0.20f, 1.38f);
+            engineSlotGo.transform.localPosition = new Vector3(0f, 0.02f, 1.38f);
             BoxCollider slotTrigger = engineSlotGo.AddComponent<BoxCollider>();
             slotTrigger.isTrigger = true;
             slotTrigger.center = new Vector3(0f, 0.22f, 0f);
@@ -864,36 +887,43 @@ namespace RoadTrip.Editor
                 new Vector3(0f, 0.26f, 0f),
                 stockEnginePart);
 
-            CreateScultaMeshPart("Bumper_Front", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Bumper.obj", new Vector3(0f, 0.21f, 2.09f), Quaternion.identity, matChrome);
-            CreateScultaMeshPart("Bumper_Rear", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Bumper.obj", new Vector3(0f, 0.21f, -2.11f), Quaternion.Euler(0f, 180f, 0f), matChrome);
-            CreateScultaMeshPart("FrontGrille", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Grille.obj", Vector3.zero, Quaternion.identity, matChrome);
+            // Authentic 1972 multi-material exterior & interior details!
+            CreateScultaMeshPart("Bumper_Front", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Bumper.obj", new Vector3(0f, 0.055f, 2.08f), Quaternion.identity, matChrome);
+            CreateScultaMeshPart("Bumper_Rear", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Bumper.obj", new Vector3(0f, 0.055f, -2.10f), Quaternion.Euler(0f, 180f, 0f), matChrome);
+            CreateScultaMeshPart("GrilleBlack", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_GrilleBlack.obj", Vector3.zero, Quaternion.identity, matGrilleBlack);
+            CreateScultaMeshPart("ChromeTrim", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_ChromeTrim.obj", Vector3.zero, Quaternion.identity, matChrome);
+            CreateScultaMeshPart("RubberTrim", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_RubberTrim.obj", Vector3.zero, Quaternion.identity, matRubberBlack);
             CreateScultaMeshPart("Headlights", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Headlights.obj", Vector3.zero, Quaternion.identity, matHeadlight);
-            CreateScultaMeshPart("Taillights", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Taillights.obj", Vector3.zero, Quaternion.identity, matTaillight);
+            CreateScultaMeshPart("FrontSignals", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_FrontSignals.obj", Vector3.zero, Quaternion.identity, matTurnSignalAmber);
+            CreateScultaMeshPart("TaillightsRed", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_TaillightsRed.obj", Vector3.zero, Quaternion.identity, matTaillightRed);
+            CreateScultaMeshPart("TaillightsAmber", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_TaillightsAmber.obj", Vector3.zero, Quaternion.identity, matTurnSignalAmber);
+            CreateScultaMeshPart("TaillightsWhite", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_TaillightsWhite.obj", Vector3.zero, Quaternion.identity, matReverseWhite);
             CreateScultaMeshPart("GlassPanes", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Glass.obj", Vector3.zero, Quaternion.identity, matGlass);
-            CreateScultaMeshPart("Dashboard", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Dashboard.obj", Vector3.zero, Quaternion.identity, matDash);
-            CreateScultaMeshPart("SteeringWheel", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_SteeringWheel.obj", Vector3.zero, Quaternion.identity, matTrim);
+            CreateScultaMeshPart("DashboardUpper", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Dashboard.obj", Vector3.zero, Quaternion.identity, matDashUpper);
+            CreateScultaMeshPart("DashboardLower", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_DashboardLower.obj", Vector3.zero, Quaternion.identity, matDashLower);
+            CreateScultaMeshPart("SteeringWheel", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_SteeringWheel.obj", Vector3.zero, Quaternion.identity, matSteeringIvory);
 
-            // Anchors.
-            Transform seatAnchor = CreateAnchor(root.transform, "DriverSeatAnchor", new Vector3(-0.36f, 0.99f, -0.10f));
-            Transform exitAnchor = CreateAnchor(root.transform, "ExitDoorAnchor", new Vector3(-1.82f, 0.15f, -0.05f));
-            Transform chasePivot = CreateAnchor(root.transform, "ChaseCameraPivot", new Vector3(0f, 0.88f, 0f));
+            // Anchors (aligned cleanly to real-world low cabin height!).
+            Transform seatAnchor = CreateAnchor(root.transform, "DriverSeatAnchor", new Vector3(-0.36f, 0.85f, -0.10f));
+            Transform exitAnchor = CreateAnchor(root.transform, "ExitDoorAnchor", new Vector3(-1.82f, 0.08f, -0.05f));
+            Transform chasePivot = CreateAnchor(root.transform, "ChaseCameraPivot", new Vector3(0f, 0.72f, 0f));
 
-            // Adjustable driver bucket seat on floor rails + matching passenger bucket seat.
+            // Adjustable driver horizontally-pleated bucket seat on floor rails + matching passenger bucket seat.
             BuildAdjustableDriverSeat(
                 root,
                 bodyGroup.transform,
                 seatAnchor,
-                new Vector3(-0.36f, 0.16f, -0.08f),
-                new Vector3(0.36f, 0.16f, -0.08f),
-                matSeatVinyl,
+                new Vector3(-0.36f, -0.04f, -0.08f),
+                new Vector3(0.36f, -0.04f, -0.08f),
+                matSeatBeige,
                 matTrim);
 
-            // 4 modular SphereCast wheels (R = 0.31m, tucked inside arches at X = +/-0.74m, Z = +1.24 / -1.21m).
+            // 4 modular SphereCast wheels (R = 0.31m, 24-slot radial rims + domed chrome hubcaps, planted stance!).
             WheelSuspensionModule[] wheelModules = new WheelSuspensionModule[4];
-            wheelModules[0] = CreateWheelWithMeshes(root.transform, "Wheel_FL", new Vector3(-0.74f, 0.22f, 1.24f), true, true, true, true, $"{WartburgModelsDir}/Wartburg353_WheelTire.obj", $"{WartburgModelsDir}/Wartburg353_WheelRim.obj", matRubber, matHubcap);
-            wheelModules[1] = CreateWheelWithMeshes(root.transform, "Wheel_FR", new Vector3(0.74f, 0.22f, 1.24f), true, true, true, false, $"{WartburgModelsDir}/Wartburg353_WheelTire.obj", $"{WartburgModelsDir}/Wartburg353_WheelRim.obj", matRubber, matHubcap);
-            wheelModules[2] = CreateWheelWithMeshes(root.transform, "Wheel_RL", new Vector3(-0.74f, 0.22f, -1.21f), false, false, false, true, $"{WartburgModelsDir}/Wartburg353_WheelTire.obj", $"{WartburgModelsDir}/Wartburg353_WheelRim.obj", matRubber, matHubcap);
-            wheelModules[3] = CreateWheelWithMeshes(root.transform, "Wheel_RR", new Vector3(0.74f, 0.22f, -1.21f), false, false, false, false, $"{WartburgModelsDir}/Wartburg353_WheelTire.obj", $"{WartburgModelsDir}/Wartburg353_WheelRim.obj", matRubber, matHubcap);
+            wheelModules[0] = CreateWheelWithMeshes(root.transform, "Wheel_FL", new Vector3(-0.73f, 0.22f, 1.24f), true, true, true, true, $"{WartburgModelsDir}/Wartburg353_WheelTire.obj", $"{WartburgModelsDir}/Wartburg353_WheelRim.obj", matRubber, matHubcap, $"{WartburgModelsDir}/Wartburg353_WheelHubcap.obj", matChrome, -0.24f);
+            wheelModules[1] = CreateWheelWithMeshes(root.transform, "Wheel_FR", new Vector3(0.73f, 0.22f, 1.24f), true, true, true, false, $"{WartburgModelsDir}/Wartburg353_WheelTire.obj", $"{WartburgModelsDir}/Wartburg353_WheelRim.obj", matRubber, matHubcap, $"{WartburgModelsDir}/Wartburg353_WheelHubcap.obj", matChrome, -0.24f);
+            wheelModules[2] = CreateWheelWithMeshes(root.transform, "Wheel_RL", new Vector3(-0.73f, 0.22f, -1.21f), false, false, false, true, $"{WartburgModelsDir}/Wartburg353_WheelTire.obj", $"{WartburgModelsDir}/Wartburg353_WheelRim.obj", matRubber, matHubcap, $"{WartburgModelsDir}/Wartburg353_WheelHubcap.obj", matChrome, -0.24f);
+            wheelModules[3] = CreateWheelWithMeshes(root.transform, "Wheel_RR", new Vector3(0.73f, 0.22f, -1.21f), false, false, false, false, $"{WartburgModelsDir}/Wartburg353_WheelTire.obj", $"{WartburgModelsDir}/Wartburg353_WheelRim.obj", matRubber, matHubcap, $"{WartburgModelsDir}/Wartburg353_WheelHubcap.obj", matChrome, -0.24f);
 
             ModularVehicle vehicle = root.AddComponent<ModularVehicle>();
             vehicle.ConfigureReferences(
@@ -909,7 +939,7 @@ namespace RoadTrip.Editor
                 displayName: "Wartburg 353 (1972)",
                 columnTiltDeg: 22f);
 
-            // Rear-right quarter-panel fuel tank + animated flap & twist-off cap (43 L, starts with 10.0L gas + 0.30L 2T oil = 2.9% optimal mix!).
+            // Rear-right horizontal rounded-rect fuel flap & twist-off cap (43 L, starts with 10.0L gas + 0.30L 2T oil = 2.9% optimal mix!).
             VehicleFuelSystem fuelSys = BuildVehicleFuelSystem(
                 root,
                 bodyGroup.transform,
@@ -917,21 +947,23 @@ namespace RoadTrip.Editor
                 capacityLiters: 43f,
                 initialGasLiters: 10.0f,
                 initialOil2TLiters: 0.30f,
-                portLocalPos: new Vector3(0.804f, 0.49f, -1.56f),
+                portLocalPos: new Vector3(0.812f, 0.36f, -1.62f),
                 portLocalEuler: new Vector3(0f, 90f, 0f),
-                exhaustLocalPos: new Vector3(-0.50f, 0.16f, -2.14f),
+                exhaustLocalPos: new Vector3(-0.46f, -0.11f, -2.14f),
                 flapMeshPath: $"{WartburgModelsDir}/Wartburg353_FuelFlap.obj",
-                flapUsesDirectMesh: true,
+                flapUsesDirectMesh: false,
                 matPaint: matPaint,
                 matTrim: matTrim,
-                matChrome: matChrome);
+                matChrome: matChrome,
+                flapWidth: 0.172f,
+                flapHeight: 0.112f);
 
             // Live 3D dashboard speedometer (0-140 km/h), fuel gauge, RPM dial & warning lamps.
             BuildDashboardGaugeCluster(
                 bodyGroup.transform,
                 vehicle,
                 fuelSys,
-                clusterLocalPos: new Vector3(-0.36f, 0.775f, 0.54f),
+                clusterLocalPos: new Vector3(-0.36f, 0.625f, 0.485f),
                 maxSpeedKmh: 140f,
                 matSpeedoDial,
                 matFuelDial,
@@ -993,7 +1025,9 @@ namespace RoadTrip.Editor
             bool flapUsesDirectMesh,
             Material matPaint,
             Material matTrim,
-            Material matChrome)
+            Material matChrome,
+            float flapWidth = 0.165f,
+            float flapHeight = 0.165f)
         {
             FluidContainer tank = vehicleRoot.AddComponent<FluidContainer>();
             tank.Configure(tankName, capacityLiters, initialGasLiters, 0f, initialOil2TLiters, 0f, 1.5f);
@@ -1024,13 +1058,13 @@ namespace RoadTrip.Editor
             // Hinged flap pivot at the forward edge of the pocket (local -X when +Z faces right out of car).
             GameObject flapPivot = new GameObject("FuelFlap_Pivot");
             flapPivot.transform.SetParent(portGo.transform, false);
-            flapPivot.transform.localPosition = new Vector3(-0.082f, 0f, 0.018f);
+            flapPivot.transform.localPosition = new Vector3(-flapWidth * 0.5f, 0f, 0.018f);
 
             GameObject flapMesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
             flapMesh.name = "FuelFlap_Mesh";
             flapMesh.transform.SetParent(flapPivot.transform, false);
-            flapMesh.transform.localPosition = new Vector3(0.082f, 0f, 0f);
-            flapMesh.transform.localScale = new Vector3(0.165f, 0.165f, 0.018f);
+            flapMesh.transform.localPosition = new Vector3(flapWidth * 0.5f, 0f, 0f);
+            flapMesh.transform.localScale = new Vector3(flapWidth, flapHeight, 0.016f);
             flapMesh.GetComponent<Renderer>().sharedMaterial = matPaint;
             Collider flapCol = flapMesh.GetComponent<Collider>();
 
@@ -1349,7 +1383,10 @@ namespace RoadTrip.Editor
             string tireMeshPath,
             string rimMeshPath,
             Material matRubber,
-            Material matHubcap)
+            Material matHubcap,
+            string hubcapMeshPath = null,
+            Material matChromeCap = null,
+            float initialPivotY = -0.34f)
         {
             GameObject socket = new GameObject(name);
             socket.transform.SetParent(parent, false);
@@ -1357,7 +1394,7 @@ namespace RoadTrip.Editor
 
             GameObject steerPivot = new GameObject("SteerPivot");
             steerPivot.transform.SetParent(socket.transform, false);
-            steerPivot.transform.localPosition = new Vector3(0f, -0.34f, 0f);
+            steerPivot.transform.localPosition = new Vector3(0f, initialPivotY, 0f);
 
             GameObject spinPivot = new GameObject("SpinPivot");
             spinPivot.transform.SetParent(steerPivot.transform, false);
@@ -1365,6 +1402,10 @@ namespace RoadTrip.Editor
             CreateScultaMeshPart("TireMesh", spinPivot.transform, tireMeshPath, Vector3.zero, Quaternion.identity, matRubber);
             Quaternion rimRot = isLeft ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
             CreateScultaMeshPart("RimMesh", spinPivot.transform, rimMeshPath, Vector3.zero, rimRot, matHubcap);
+            if (!string.IsNullOrEmpty(hubcapMeshPath) && matChromeCap != null)
+            {
+                CreateScultaMeshPart("HubcapMesh", spinPivot.transform, hubcapMeshPath, Vector3.zero, rimRot, matChromeCap);
+            }
 
             WheelSuspensionModule module = socket.AddComponent<WheelSuspensionModule>();
             module.ConfigureRole(isFront, isSteerable, isDriven, isLeft, steerPivot.transform, spinPivot.transform);
