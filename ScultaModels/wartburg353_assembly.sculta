@@ -1,0 +1,343 @@
+# Wartburg 353 (1972) — Full Multi-Part Eastern Bloc 4-Door Saloon Assembly Preview
+# Real-world 1972 specs: L = 4.22m, W = 1.64m, Wheelbase = 2.45m, Rear-right fuel filler flap + twist cap.
+# Authoring coordinates: +X = Right, +Y = Forward, +Z = Up (meters)
+# Ground sits at Z = -0.33 when wheels are at rest ride height (wheel hub Z = -0.02, R = 0.31).
+
+units("m")
+
+# ---- Key shared dimensions ----
+half_w = 0.80
+front_axle_y = 1.24
+rear_axle_y = -1.21
+wheel_center_z = -0.02
+arch_r = 0.385
+arch_z = 0.08
+
+# ---- 1. Main Chassis Shell (boxy-sleek 3-box 4-door saloon + hollowed cabin/bays + rear-right fuel pocket) ----
+_side_profile = [
+    (-2.06, 0.05),
+    (-2.08, 0.56),
+    (-1.98, 0.66),
+    (-1.26, 0.70),
+    (-1.14, 0.72),
+    (-0.88, 1.22),
+    (-0.74, 1.25),
+    (0.36, 1.25),
+    (0.48, 1.21),
+    (0.80, 0.73),
+    (1.94, 0.64),
+    (2.04, 0.58),
+    (2.05, 0.24),
+    (1.98, 0.05),
+]
+
+_arch_f = cyl(arch_r, half_w * 2.4, segs=24, axis=x, at=(0, front_axle_y, arch_z))
+_arch_r = cyl(arch_r, half_w * 2.4, segs=24, axis=x, at=(0, rear_axle_y, arch_z))
+
+# Hollowed cabin + windshield/rear window + 4-door greenhouse cutouts
+_cabin_void = box(1.38, 1.84, 1.04, at=(0, -0.14, 0.68))
+_windshield_cut = extrude2d([
+    (0.42, 0.76),
+    (0.83, 0.74),
+    (0.52, 1.19),
+    (0.32, 1.19),
+], -0.66, 0.66) | rot(90, 0, 90)
+_rear_win_cut = extrude2d([
+    (-1.15, 0.73),
+    (-0.84, 0.74),
+    (-0.76, 1.19),
+    (-0.94, 1.19),
+], -0.65, 0.65) | rot(90, 0, 90)
+
+# Front doors open through for hinged DoorLeft & DoorRight
+_door_cut_f = box(1.76, 0.74, 0.54, at=(0, 0.34, 0.44))
+_side_win_f_cut = box(1.76, 0.64, 0.42, at=(0, 0.30, 0.94))
+# Rear doors stay solid below beltline (4-door look) with hollowed upper windows
+_side_win_r_cut = box(1.76, 0.60, 0.39, at=(0, -0.48, 0.94))
+
+# Engine bay & trunk cavities beneath hinged hood and trunk lid
+_engine_bay_cut = box(1.24, 0.96, 0.48, at=(0, 1.38, 0.46))
+_trunk_bay_cut = box(1.24, 0.66, 0.44, at=(0, -1.62, 0.46))
+
+# Front wide grille/headlamp pocket & wide horizontal rear taillight pockets
+_grille_pocket = box(1.48, 0.14, 0.24, at=(0, 2.02, 0.44))
+_tl_pocket_l = box(0.36, 0.10, 0.16, at=(-0.56, -2.06, 0.43))
+_tl_pocket_r = box(0.36, 0.10, 0.16, at=(0.56, -2.06, 0.43))
+
+# C-pillar vertical air-extractor louver grooves (iconic 1972 Wartburg 353 detail)
+_cpillar_vent = box(0.05, 0.022, 0.18)
+
+# Recessed fuel filler pocket on rear-right quarter panel (+X = Right, Y = -1.56, Z = 0.49)
+_fuel_pocket = box(0.16, 0.18, 0.18, at=(0.76, -1.56, 0.49))
+_fuel_neck = cyl(0.036, 0.08, segs=18, axis=x, at=(0.72, -1.56, 0.49))
+  | cut(cyl(0.025, 0.12, segs=16, axis=x, at=(0.72, -1.56, 0.49)))
+
+# Roof drip rails, crisp shoulder character strip, wheel arch flare lips, rear door handles
+_drip_rail = box(1.56, 1.12, 0.028, at=(0, -0.19, 1.242))
+_shoulder_strip = box(0.026, 3.88, 0.028)
+_rear_handle = box(0.038, 0.135, 0.028) | bevel(sharp, 0.005, segs=1)
+_flare_proto = cyl(arch_r + 0.042, 0.072, segs=24, axis=x) | cut(cyl(arch_r - 0.01, 0.14, segs=24, axis=x))
+_flare_proto = _flare_proto | cut(box(0.30, 1.2, 0.6, at=(0, 0, -0.28)))
+
+chassis = extrude2d(_side_profile, -half_w, half_w)
+  | rot(90, 0, 90)
+  | bevel(sharp, 0.028, segs=1)
+  | cut(_arch_f)
+  | cut(_arch_r)
+  | cut(_cabin_void)
+  | cut(_windshield_cut)
+  | cut(_rear_win_cut)
+  | cut(_door_cut_f)
+  | cut(_side_win_f_cut)
+  | cut(_side_win_r_cut)
+  | cut(_engine_bay_cut)
+  | cut(_trunk_bay_cut)
+  | cut(_grille_pocket)
+  | cut(_tl_pocket_l)
+  | cut(_tl_pocket_r)
+  | cut(_cpillar_vent, at=[(-0.79, -0.96, 0.94), (-0.79, -0.91, 0.94), (0.79, -0.96, 0.94), (0.79, -0.91, 0.94)])
+  | cut(_fuel_pocket)
+  | add(_fuel_neck)
+  | add(_drip_rail)
+  | add(_shoulder_strip, at=[(-half_w - 0.004, -0.02, 0.59), (half_w + 0.004, -0.02, 0.59)])
+  | add(_rear_handle, at=[(-0.815, -0.66, 0.58), (0.815, -0.66, 0.58)])
+  | add(_flare_proto, at=[(-half_w - 0.005, front_axle_y, arch_z), (half_w + 0.005, front_axle_y, arch_z), (-half_w - 0.005, rear_axle_y, arch_z), (half_w + 0.005, rear_axle_y, arch_z)])
+  | smooth(30)
+  | mat("wartburg_ochre", color=(0.76, 0.60, 0.26), metallic=0.10, roughness=0.28)
+
+# ---- 2. Hood Panel (long boxy Wartburg bonnet with subtle central stamp rib) ----
+hood = extrude2d([
+    (0.80, 0.705),
+    (1.94, 0.618),
+    (1.95, 0.652),
+    (0.80, 0.742),
+], -0.68, 0.68)
+  | rot(90, 0, 90)
+  | add(box(0.14, 1.02, 0.026) | rot(-4.5, 0, 0) | move(0, 1.36, 0.692))
+  | smooth(30)
+  | mat("wartburg_ochre", color=(0.76, 0.60, 0.26), metallic=0.10, roughness=0.26)
+
+# ---- 3. Trunk Lid (flat boxy deck with chrome handle strip) ----
+trunk_lid = extrude2d([
+    (-1.97, 0.635),
+    (-1.26, 0.682),
+    (-1.26, 0.718),
+    (-1.96, 0.672),
+], -0.66, 0.66)
+  | rot(90, 0, 90)
+  | add(box(0.28, 0.032, 0.028, at=(0, -1.975, 0.648)))
+  | smooth(30)
+  | mat("wartburg_ochre", color=(0.76, 0.60, 0.26), metallic=0.10, roughness=0.28)
+
+# ---- 4. Hinged Front Doors (Left & Right, Y = -0.02..0.70, Z = 0.16..1.14) ----
+_door_lower_l = box(0.068, 0.72, 0.52, at=(-0.766, 0.34, 0.43))
+_door_frame_l = box(0.068, 0.64, 0.43, at=(-0.766, 0.30, 0.92))
+  | cut(box(0.14, 0.53, 0.355, at=(-0.766, 0.30, 0.92)))
+_door_handle_ext_l = box(0.038, 0.135, 0.028, at=(-0.815, 0.07, 0.58)) | bevel(sharp, 0.005, segs=1)
+_door_handle_int_l = box(0.036, 0.16, 0.036, at=(-0.72, 0.22, 0.54)) | bevel(sharp, 0.005, segs=1)
+
+door_left = _door_lower_l
+  | add(_door_frame_l)
+  | bevel(sharp, 0.006, segs=1)
+  | add(_door_handle_ext_l)
+  | add(_door_handle_int_l)
+  | smooth(30)
+  | mat("wartburg_ochre", color=(0.76, 0.60, 0.26), metallic=0.10, roughness=0.28)
+
+_door_lower_r = box(0.068, 0.72, 0.52, at=(0.766, 0.34, 0.43))
+_door_frame_r = box(0.068, 0.64, 0.43, at=(0.766, 0.30, 0.92))
+  | cut(box(0.14, 0.53, 0.355, at=(0.766, 0.30, 0.92)))
+_door_handle_ext_r = box(0.038, 0.135, 0.028, at=(0.815, 0.07, 0.58)) | bevel(sharp, 0.005, segs=1)
+_door_handle_int_r = box(0.036, 0.16, 0.036, at=(0.72, 0.22, 0.54)) | bevel(sharp, 0.005, segs=1)
+
+door_right = _door_lower_r
+  | add(_door_frame_r)
+  | bevel(sharp, 0.006, segs=1)
+  | add(_door_handle_ext_r)
+  | add(_door_handle_int_r)
+  | smooth(30)
+  | mat("wartburg_ochre", color=(0.76, 0.60, 0.26), metallic=0.10, roughness=0.28)
+
+# ---- 5. Rear-Right Fuel Filler Flap (flush door over recessed pocket at (0.804, -1.56, 0.49)) ----
+fuel_flap = box(0.022, 0.165, 0.165, at=(0.804, -1.56, 0.49))
+  | bevel(sharp, 0.004, segs=1)
+  | cut(box(0.016, 0.022, 0.042, at=(0.814, -1.628, 0.49)))
+  | smooth(28)
+  | mat("wartburg_ochre", color=(0.76, 0.60, 0.26), metallic=0.10, roughness=0.28)
+
+# ---- 6. Wrap-around Chrome Bumper with Rubber Overriders (centered at 0,0,0 for front/rear reuse) ----
+bumper_base = box(1.62, 0.115, 0.115)
+  | bevel(vertical, 0.032, segs=2)
+  | bevel(top_rim, 0.016, segs=1)
+  | bevel(bottom_rim, 0.016, segs=1)
+  | add(box(0.06, 0.24, 0.105, at=(-0.79, -0.10, 0)) | bevel(sharp, 0.014, segs=1))
+  | add(box(0.06, 0.24, 0.105, at=(0.79, -0.10, 0)) | bevel(sharp, 0.014, segs=1))
+  | add(box(0.078, 0.145, 0.20, at=(-0.44, 0.025, 0.012)) | bevel(sharp, 0.014, segs=1))
+  | add(box(0.078, 0.145, 0.20, at=(0.44, 0.025, 0.012)) | bevel(sharp, 0.014, segs=1))
+  | smooth(32)
+  | mat("chrome", color=(0.87, 0.89, 0.91), metallic=0.90, roughness=0.14)
+
+bumper_front = bumper_base | move(0, 2.09, 0.21)
+bumper_rear = bumper_base | rot(0, 0, 180) | move(0, -2.11, 0.21)
+
+# ---- 7. Iconic 1972 Wartburg 353 Wide Horizontal Multi-Slat Chrome Grille ----
+_grille_surround = box(1.46, 0.055, 0.22, at=(0, 2.015, 0.44))
+  | cut(box(1.38, 0.09, 0.165, at=(0, 2.015, 0.44)))
+_grille_slat = box(1.02, 0.042, 0.016)
+_hl_ring = cyl(0.106, 0.058, segs=22, axis=y) | cut(cyl(0.084, 0.09, segs=22, axis=y))
+_badge_oval = cyl(0.048, 0.032, segs=18, axis=y) | scale(1.65, 1.0, 0.72) | move(0, 2.038, 0.44)
+
+grille = _grille_surround
+  | add(_grille_slat, at=[(0, 2.018, 0.39), (0, 2.018, 0.423), (0, 2.018, 0.457), (0, 2.018, 0.49)])
+  | add(_hl_ring, at=[(-0.57, 2.020, 0.44), (0.57, 2.020, 0.44)])
+  | add(_badge_oval)
+  | smooth(30)
+  | mat("grille_chrome", color=(0.82, 0.84, 0.87), metallic=0.82, roughness=0.20)
+
+# ---- 8. Headlights & Wide Horizontal Taillights ----
+headlights = cyl(0.085, 0.036, segs=20, axis=y, at=(-0.57, 2.025, 0.44))
+  | add(cyl(0.085, 0.036, segs=20, axis=y, at=(0.57, 2.025, 0.44)))
+  | smooth(30)
+  | mat("headlight", color=(1.0, 0.96, 0.82), metallic=0.05, roughness=0.10, emissive=(1.0, 0.92, 0.65))
+
+taillights = box(0.32, 0.048, 0.13, at=(-0.56, -2.055, 0.43))
+  | add(box(0.32, 0.048, 0.13, at=(0.56, -2.055, 0.43)))
+  | bevel(sharp, 0.008, segs=1)
+  | smooth(30)
+  | mat("taillight", color=(0.82, 0.12, 0.12), metallic=0.05, roughness=0.22)
+
+# ---- 9. Glass Panes (windshield + rear window) ----
+_ws_glass = extrude2d([
+    (0.81, 0.74),
+    (0.50, 1.22),
+    (0.475, 1.22),
+    (0.785, 0.74),
+], -0.68, 0.68) | rot(90, 0, 90)
+_rw_glass = extrude2d([
+    (-1.13, 0.73),
+    (-0.91, 1.22),
+    (-0.885, 1.22),
+    (-1.105, 0.73),
+], -0.66, 0.66) | rot(90, 0, 90)
+
+glass = _ws_glass
+  | add(_rw_glass)
+  | smooth(28)
+  | mat("glass", color=(0.62, 0.78, 0.86), metallic=0.0, roughness=0.08, alpha=0.40, transmission=0.65)
+
+# ---- 10. 1972 Dashboard with Hooded Driver Gauge Binnacle (flat mounting face at Y = 0.56 facing -Y) ----
+_dash_main = box(1.36, 0.22, 0.20, at=(0, 0.67, 0.66))
+  | bevel(sharp, 0.012, segs=1)
+_dash_binnacle = box(0.48, 0.16, 0.16, at=(-0.36, 0.62, 0.78))
+  | bevel(sharp, 0.014, segs=1)
+  | cut(box(0.43, 0.08, 0.115, at=(-0.36, 0.55, 0.77)))
+_dash_trim = box(1.32, 0.018, 0.022, at=(0, 0.555, 0.66))
+_glovebox_handle = box(0.08, 0.024, 0.016, at=(0.36, 0.552, 0.69))
+
+dashboard = _dash_main
+  | add(_dash_binnacle)
+  | add(_dash_trim)
+  | add(_glovebox_handle)
+  | smooth(30)
+  | mat("dash_dark", color=(0.19, 0.18, 0.17), metallic=0.06, roughness=0.62)
+
+# ---- 11. Classic 1972 Dished 2-Spoke Steering Wheel (tilted 68 deg, hub at (-0.36, 0.25, 0.77)) ----
+steering_wheel = torus(0.175, 0.016, segs=26)
+  | add(box(0.34, 0.032, 0.022))
+  | add(cyl(0.048, 0.052, segs=16))
+  | add(cyl(0.022, 0.16, segs=12, at=(0, 0, -0.09)))
+  | rot(68, 0, 0)
+  | move(-0.36, 0.25, 0.77)
+  | smooth(32)
+  | mat("steering_black", color=(0.13, 0.13, 0.14), metallic=0.10, roughness=0.40)
+
+# ---- 12. Sculpted Adjustable Bucket Seat (centered at base origin (0,0,0) for clean rail slide/height!) ----
+_seat_base_bracket = box(0.38, 0.34, 0.06, at=(0, 0, 0.03))
+_seat_cushion = box(0.46, 0.46, 0.11, at=(0, 0.02, 0.11))
+  | bevel(top_rim, 0.028, segs=2)
+  | bevel(vertical, 0.025, segs=2)
+  | add(box(0.075, 0.44, 0.06, at=(-0.21, 0.02, 0.155)) | bevel(sharp, 0.018, segs=1))
+  | add(box(0.075, 0.44, 0.06, at=(0.21, 0.02, 0.155)) | bevel(sharp, 0.018, segs=1))
+_seat_back = box(0.45, 0.11, 0.54, at=(0, 0, 0.27))
+  | bevel(sharp, 0.028, segs=2)
+  | add(box(0.07, 0.10, 0.48, at=(-0.20, 0.025, 0.26)) | bevel(sharp, 0.018, segs=1))
+  | add(box(0.07, 0.10, 0.48, at=(0.20, 0.025, 0.26)) | bevel(sharp, 0.018, segs=1))
+  | rot(14, 0, 0)
+  | move(0, -0.19, 0.13)
+_headrest_posts = cyl(0.010, 0.14, segs=10, at=(-0.09, -0.295, 0.665))
+  | add(cyl(0.010, 0.14, segs=10, at=(0.09, -0.295, 0.665)))
+_headrest_pad = box(0.26, 0.085, 0.15, at=(0, -0.30, 0.765))
+  | bevel(sharp, 0.026, segs=2)
+
+driver_seat = _seat_base_bracket
+  | add(_seat_cushion)
+  | add(_seat_back)
+  | add(_headrest_posts)
+  | add(_headrest_pad)
+  | smooth(30)
+  | mat("seat_vinyl", color=(0.38, 0.26, 0.17), metallic=0.04, roughness=0.58)
+
+# ---- 13. Lathed 13" Tires (R = 0.31m) & Vented Wartburg Steel Rims with Domed Hubcap ----
+_tire_prof = [
+    (0.192, -0.086),
+    (0.252, -0.102),
+    (0.294, -0.098),
+    (0.310, -0.075),
+    (0.310, -0.028),
+    (0.302, -0.020),
+    (0.302, -0.012),
+    (0.310, -0.006),
+    (0.310, 0.006),
+    (0.302, 0.012),
+    (0.302, 0.020),
+    (0.310, 0.028),
+    (0.310, 0.075),
+    (0.294, 0.098),
+    (0.252, 0.102),
+    (0.192, 0.086),
+    (0.188, 0.052),
+    (0.188, -0.052),
+    (0.192, -0.086),
+]
+tire_proto = revolve(_tire_prof, segs=28) | rot(0, 90, 0) | smooth(36) | mat("rubber", color=(0.11, 0.12, 0.13), metallic=0.0, roughness=0.82)
+
+_rim_prof = [
+    (0.00, 0.048),
+    (0.072, 0.048),
+    (0.092, 0.072),
+    (0.118, 0.070),
+    (0.128, 0.042),
+    (0.172, 0.050),
+    (0.188, 0.084),
+    (0.188, -0.084),
+    (0.160, -0.064),
+    (0.124, -0.015),
+    (0.00, -0.015),
+]
+rim_proto = revolve(_rim_prof, segs=28)
+  | cut(cyl(0.017, 0.16, segs=12, at=[(0.148 * cos(i * pi / 4), 0.148 * sin(i * pi / 4), 0.0) for i in range(8)]))
+  | add(cyl(0.010, 0.022, segs=6, at=[(0.056 * cos(i * pi / 2), 0.056 * sin(i * pi / 2), 0.050) for i in range(4)]))
+  | rot(0, 90, 0)
+  | smooth(32)
+  | mat("hubcap_chrome", color=(0.79, 0.81, 0.84), metallic=0.78, roughness=0.22)
+
+# Placement preview for quad studio verification
+driver_seat_preview = driver_seat | move(-0.36, -0.08, 0.16)
+passenger_seat_preview = driver_seat | move(0.36, -0.08, 0.16)
+wheels_tire = inst(tire_proto, at=[
+    (-0.74, front_axle_y, wheel_center_z),
+    (0.74, front_axle_y, wheel_center_z),
+    (-0.74, rear_axle_y, wheel_center_z),
+    (0.74, rear_axle_y, wheel_center_z),
+])
+wheels_rim = inst(rim_proto, at=[
+    (-0.74, front_axle_y, wheel_center_z),
+    (0.74, front_axle_y, wheel_center_z),
+    (-0.74, rear_axle_y, wheel_center_z),
+    (0.74, rear_axle_y, wheel_center_z),
+], rot=[
+    (0, 0, 180),
+    (0, 0, 0),
+    (0, 0, 180),
+    (0, 0, 0),
+])

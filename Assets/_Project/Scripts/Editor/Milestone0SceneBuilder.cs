@@ -20,15 +20,18 @@ namespace RoadTrip.Editor
     {
         private const string VehiclesDataDir = "Assets/_Project/Data/Vehicles";
         private const string MaterialsDir = "Assets/_Project/Materials";
+        private const string GaugesTexDir = "Assets/_Project/Art/Textures/Gauges";
         private const string VehiclePrefabsDir = "Assets/_Project/Prefabs/Vehicles";
         private const string EnginePrefabsDir = "Assets/_Project/Prefabs/Engines";
         private const string ScenesDir = "Assets/_Project/Scenes";
         private const string VolksModelsDir = "Assets/_Project/Art/Models/Vehicles/Volks601";
+        private const string WartburgModelsDir = "Assets/_Project/Art/Models/Vehicles/Wartburg353";
         private const string EnginesModelsDir = "Assets/_Project/Art/Models/Engines";
         private const string PropsModelsDir = "Assets/_Project/Art/Models/Props";
         private const string InputActionsPath = "Assets/_Project/Data/Input/RoadTrip_InputActions.inputactions";
         private const string ScenePath = ScenesDir + "/TestTrack.unity";
         private const string PrefabPath = VehiclePrefabsDir + "/Volks601_Prototype.prefab";
+        private const string WartburgPrefabPath = VehiclePrefabsDir + "/Wartburg353_1972.prefab";
 
         [MenuItem("Tools/RoadTrip/Build Milestone 0 TestTrack")]
         public static void BuildMilestone0()
@@ -36,8 +39,26 @@ namespace RoadTrip.Editor
             EnsureFolders();
 
             VehiclePhysicsConfig physicsConfig = GetOrCreatePhysicsConfig();
+            VehiclePhysicsConfig wartburgPhysicsConfig = GetOrCreateWartburgPhysicsConfig();
 
-            // Author 4 distinct EngineSpecConfig assets based on The Long Drive wiki specs.
+            // Author 5 distinct EngineSpecConfig assets (including 1972 Wartburg-353 I3 2-Stroke!).
+            EngineSpecConfig specWartburg = GetOrCreateEngineSpecAsset(
+                "Wartburg353_EngineSpec.asset",
+                "Wartburg-353 2-Stroke I3 (1.0L)",
+                EngineFuelType.TwoStrokeMix,
+                EngineCoolingType.WaterCooled,
+                displacementL: 0.992f,
+                hp: 50f,
+                torqueNm: 98f,
+                idleRpm: 900f,
+                redlineRpm: 5200f,
+                upshiftRpm: 4450f,
+                downshiftRpm: 1750f,
+                fuelL100Km: 9.0f,
+                oilL: 0f,
+                weightKg: 70f,
+                engineBrakeNm: 24f,
+                BuildTwoStrokeTorqueCurve());
             EngineSpecConfig spec2Stroke = GetOrCreateEngineSpecAsset(
                 "Volks601_EngineSpec.asset",
                 "Volks-601 2-Stroke Twin (0.6L)",
@@ -135,10 +156,26 @@ namespace RoadTrip.Editor
             Material matEngineSteel = GetOrCreateLitMaterial("M_EngineSteel", new Color(0.32f, 0.36f, 0.42f), 0.72f, 0.52f);
             Material matEngineV8Red = GetOrCreateLitMaterial("M_EngineV8Red", new Color(0.76f, 0.20f, 0.13f), 0.24f, 0.62f);
             Material matEngineDieselOlive = GetOrCreateLitMaterial("M_EngineDieselOlive", new Color(0.24f, 0.39f, 0.32f), 0.36f, 0.46f);
+            Material matEngineWartburgTeal = GetOrCreateLitMaterial("M_EngineWartburgTeal", new Color(0.24f, 0.44f, 0.42f), 0.45f, 0.56f);
             Material matWorkbenchWood = GetOrCreateLitMaterial("M_WorkbenchWood", new Color(0.46f, 0.32f, 0.20f), 0.0f, 0.22f);
 
-            // Build 4 reusable swappable engine prefabs.
+            Material matWartburgPaint = GetOrCreateLitMaterial("M_WartburgPaint", new Color(0.76f, 0.60f, 0.26f), 0.10f, 0.74f);
+            Material matWartburgDash = GetOrCreateLitMaterial("M_WartburgDash", new Color(0.19f, 0.18f, 0.17f), 0.06f, 0.36f);
+            Material matSeatVinyl = GetOrCreateLitMaterial("M_SeatVinyl", new Color(0.38f, 0.26f, 0.17f), 0.04f, 0.40f);
+            Material matOilBottleYellow = GetOrCreateLitMaterial("M_OilBottleYellow", new Color(0.86f, 0.70f, 0.14f), 0.05f, 0.58f);
+            Material matDieselCanGreen = GetOrCreateLitMaterial("M_DieselCanGreen", new Color(0.22f, 0.36f, 0.20f), 0.15f, 0.48f);
+            Material matMixCanBlue = GetOrCreateLitMaterial("M_MixCanBlue", new Color(0.22f, 0.44f, 0.66f), 0.18f, 0.54f);
+            Material matNeedleOrange = GetOrCreateEmissiveMaterial("M_GaugeNeedle", new Color(1.0f, 0.36f, 0.10f), new Color(1.0f, 0.32f, 0.08f) * 0.65f);
+
+            // Generate crisp procedural 1972 analog dial textures.
+            Material matSpeedo140 = BuildDialMaterial("M_SpeedoDial_140", $"{GaugesTexDir}/T_SpeedoDial_140.png", 140, DialKind.Speed);
+            Material matSpeedo120 = BuildDialMaterial("M_SpeedoDial_120", $"{GaugesTexDir}/T_SpeedoDial_120.png", 120, DialKind.Speed);
+            Material matFuelDial = BuildDialMaterial("M_FuelDial", $"{GaugesTexDir}/T_FuelDial.png", 100, DialKind.Fuel);
+            Material matRpmDial = BuildDialMaterial("M_RpmDial", $"{GaugesTexDir}/T_RpmDial.png", 6, DialKind.Rpm);
+
+            // Build 5 reusable swappable engine prefabs.
             GameObject prefab2Stroke = BuildEnginePrefab("Engine_Volks601_2Stroke", $"{EnginesModelsDir}/Engine_Volks601_2Stroke.obj", matEngineAlu, spec2Stroke);
+            GameObject prefabWartburgI3 = BuildEnginePrefab("Engine_Wartburg353_2StrokeI3", $"{EnginesModelsDir}/Engine_Wartburg353_2StrokeI3.obj", matEngineWartburgTeal, specWartburg);
             GameObject prefabGolf = BuildEnginePrefab("Engine_Golf1800_I4", $"{EnginesModelsDir}/Engine_Golf1800_I4.obj", matEngineSteel, specGolf);
             GameObject prefabV8 = BuildEnginePrefab("Engine_Fury5700_V8", $"{EnginesModelsDir}/Engine_Fury5700_V8.obj", matEngineV8Red, specV8);
             GameObject prefabDiesel = BuildEnginePrefab("Engine_Ikarus10300_Diesel", $"{EnginesModelsDir}/Engine_Ikarus10300_Diesel.obj", matEngineDieselOlive, specDiesel);
@@ -155,7 +192,31 @@ namespace RoadTrip.Editor
                 matGlass,
                 matHeadlight,
                 matTaillight,
-                matInterior);
+                matInterior,
+                matSeatVinyl,
+                matSpeedo120,
+                matFuelDial,
+                matRpmDial,
+                matNeedleOrange);
+
+            GameObject wartburgPrefab = BuildWartburg353Prefab(
+                wartburgPhysicsConfig,
+                specWartburg,
+                prefabWartburgI3,
+                matWartburgPaint,
+                matTrim,
+                matChrome,
+                matRubber,
+                matHubcap,
+                matGlass,
+                matHeadlight,
+                matTaillight,
+                matWartburgDash,
+                matSeatVinyl,
+                matSpeedo140,
+                matFuelDial,
+                matRpmDial,
+                matNeedleOrange);
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -165,17 +226,22 @@ namespace RoadTrip.Editor
             // World geometry & surface tests.
             BuildTestTrackWorld(matDesert, matAsphalt, matRoadLine, matMud, matGarage, matBrick, matPost);
 
-            // Spawn vehicle prefab facing +Z slightly above ground so it settles onto suspension cleanly.
+            // Spawn Volks-601 at origin facing +Z.
             GameObject vehicleInstance = (GameObject)PrefabUtility.InstantiatePrefab(vehiclePrefab, scene);
             vehicleInstance.name = "Volks601_Prototype";
             vehicleInstance.transform.SetPositionAndRotation(new Vector3(0f, 0.45f, 0f), Quaternion.identity);
             ModularVehicle vehicle = vehicleInstance.GetComponent<ModularVehicle>();
 
+            // Spawn 1972 Wartburg 353 nearby on the roadside shoulder — ready to inspect, mix fuel, adjust seat & drive!
+            GameObject wartburgInstance = (GameObject)PrefabUtility.InstantiatePrefab(wartburgPrefab, scene);
+            wartburgInstance.name = "Wartburg353_1972";
+            wartburgInstance.transform.SetPositionAndRotation(new Vector3(-4.4f, 0.45f, 7.2f), Quaternion.Euler(0f, 14f, 0f));
+
             // Build mechanic's swap workbench right beside the front-right fender with 3 upgrade engines.
             BuildEngineSwapWorkbench(scene, matWorkbenchWood, matTrim, prefabGolf, prefabV8, prefabDiesel);
 
-            // Garage grabbable props modeled in Sculta (including a spare swappable 2-stroke engine).
-            CreateGarageProps(scene, matPropRed, matRubber, matHubcap, matCrate, prefab2Stroke);
+            // Garage & roadside fuel/2-stroke oil mixing props modeled in Sculta.
+            CreateGarageProps(scene, matPropRed, matOilBottleYellow, matMixCanBlue, matDieselCanGreen, matRubber, matHubcap, matCrate, prefab2Stroke);
 
             // Floating Origin Manager.
             GameObject originGo = new GameObject("FloatingOriginManager");
@@ -190,7 +256,7 @@ namespace RoadTrip.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log("[Milestone0] Built TestTrack.unity, 4 Sculta Engine prefabs, and Volks601_Prototype.prefab successfully.");
+            Debug.Log("[Milestone0] Built TestTrack.unity, 5 Sculta Engine prefabs, Volks601_Prototype.prefab, and Wartburg353_1972.prefab successfully.");
         }
 
         private static void EnsureFolders()
@@ -199,6 +265,7 @@ namespace RoadTrip.Editor
             {
                 VehiclesDataDir,
                 MaterialsDir,
+                GaugesTexDir,
                 VehiclePrefabsDir,
                 EnginePrefabsDir,
                 ScenesDir
@@ -225,6 +292,33 @@ namespace RoadTrip.Editor
             }
 
             cfg.ConfigureTransmission(new[] { 3.9f, 2.35f, 1.52f, 0.92f }, -3.6f, 3.7f, 0.88f);
+            EditorUtility.SetDirty(cfg);
+            return cfg;
+        }
+
+        private static VehiclePhysicsConfig GetOrCreateWartburgPhysicsConfig()
+        {
+            string path = VehiclesDataDir + "/Wartburg353_PhysicsConfig.asset";
+            VehiclePhysicsConfig cfg = AssetDatabase.LoadAssetAtPath<VehiclePhysicsConfig>(path);
+            if (cfg == null)
+            {
+                cfg = ScriptableObject.CreateInstance<VehiclePhysicsConfig>();
+                cfg.ResetDefaults();
+                AssetDatabase.CreateAsset(cfg, path);
+            }
+
+            cfg.ConfigureTransmission(new[] { 3.77f, 2.16f, 1.35f, 0.91f }, -4.44f, 4.10f, 0.89f);
+            cfg.ConfigureChassisAndSuspension(
+                massKg: 850f,
+                comOffset: new Vector3(0f, 0.28f, 0.10f),
+                spring: 22500f,
+                damper: 2150f,
+                antiRoll: 6800f,
+                maxForce: 22000f,
+                restLen: 0.34f,
+                travel: 0.22f,
+                radius: 0.31f,
+                width: 0.20f);
             EditorUtility.SetDirty(cfg);
             return cfg;
         }
@@ -357,6 +451,29 @@ namespace RoadTrip.Editor
             return mat;
         }
 
+        private static Material GetOrCreateParticleMaterial(string name, Color baseColor)
+        {
+            string path = $"{MaterialsDir}/{name}.mat";
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Particles/Standard Unlit");
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", baseColor);
+            if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+            if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 0f);
+            if (mat.HasProperty("_SrcBlend")) mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            if (mat.HasProperty("_DstBlend")) mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            if (mat.HasProperty("_ZWrite")) mat.SetInt("_ZWrite", 0);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
         private static GameObject BuildEnginePrefab(
             string prefabName,
             string objAssetPath,
@@ -405,7 +522,12 @@ namespace RoadTrip.Editor
             Material matGlass,
             Material matHeadlight,
             Material matTaillight,
-            Material matInterior)
+            Material matInterior,
+            Material matSeatVinyl,
+            Material matSpeedoDial,
+            Material matFuelDial,
+            Material matRpmDial,
+            Material matNeedleOrange)
         {
             GameObject root = new GameObject("Volks601_Prototype");
             Rigidbody rb = root.AddComponent<Rigidbody>();
@@ -535,14 +657,19 @@ namespace RoadTrip.Editor
             CreateScultaMeshPart("Dashboard", bodyGroup.transform, $"{VolksModelsDir}/Volks601_Dashboard.obj", Vector3.zero, Quaternion.identity, matInterior);
             CreateScultaMeshPart("SteeringWheel", bodyGroup.transform, $"{VolksModelsDir}/Volks601_SteeringWheel.obj", Vector3.zero, Quaternion.identity, matTrim);
 
-            // Simple seat silhouettes inside cabin.
-            CreateBox("DriverSeat", bodyGroup.transform, new Vector3(-0.34f, 0.56f, -0.18f), new Vector3(0.46f, 0.48f, 0.12f), matInterior);
-            CreateBox("PassengerSeat", bodyGroup.transform, new Vector3(0.34f, 0.56f, -0.18f), new Vector3(0.46f, 0.48f, 0.12f), matInterior);
-
-            // Anchors.
+            // Adjustable sculpted driver seat + fixed passenger seat on floor slide rails.
             Transform seatAnchor = CreateAnchor(root.transform, "DriverSeatAnchor", new Vector3(-0.34f, 1.04f, -0.05f));
             Transform exitAnchor = CreateAnchor(root.transform, "ExitDoorAnchor", new Vector3(-1.75f, 0.15f, -0.05f));
             Transform chasePivot = CreateAnchor(root.transform, "ChaseCameraPivot", new Vector3(0f, 0.90f, 0f));
+
+            DriverSeatController seatCtrl = BuildAdjustableDriverSeat(
+                root,
+                bodyGroup.transform,
+                seatAnchor,
+                new Vector3(-0.34f, 0.22f, -0.10f),
+                new Vector3(0.34f, 0.22f, -0.10f),
+                matSeatVinyl,
+                matTrim);
 
             // 4 modular SphereCast wheels (tucked inside Sculta wheel arches at X = +/-0.72m).
             WheelSuspensionModule[] wheelModules = new WheelSuspensionModule[4];
@@ -561,11 +688,589 @@ namespace RoadTrip.Editor
                 chasePivot,
                 engineSlot,
                 new[] { engineSlot },
-                hoodHinge);
+                hoodHinge,
+                displayName: "Volks-601",
+                columnTiltDeg: 19f);
+
+            // Rear-right quarter-panel fuel tank + animated flap & helical twist-off fuel cap (26 L, optimal 2-stroke mix).
+            VehicleFuelSystem fuelSys = BuildVehicleFuelSystem(
+                root,
+                bodyGroup.transform,
+                "Volks-601 Fuel Tank",
+                capacityLiters: 26f,
+                initialGasLiters: 14.0f,
+                initialOil2TLiters: 0.42f,
+                portLocalPos: new Vector3(0.76f, 0.50f, -1.42f),
+                portLocalEuler: new Vector3(0f, 90f, 0f),
+                exhaustLocalPos: new Vector3(-0.46f, 0.20f, -1.86f),
+                flapMeshPath: $"{WartburgModelsDir}/Wartburg353_FuelFlap.obj",
+                flapUsesDirectMesh: false,
+                matPaint: matPaint,
+                matTrim: matTrim,
+                matChrome: matChrome);
+
+            // Live 3D dashboard speedometer, fuel gauge & RPM cluster.
+            BuildDashboardGaugeCluster(
+                bodyGroup.transform,
+                vehicle,
+                fuelSys,
+                clusterLocalPos: new Vector3(-0.34f, 0.84f, 0.415f),
+                maxSpeedKmh: 120f,
+                matSpeedoDial,
+                matFuelDial,
+                matRpmDial,
+                matTrim,
+                matChrome,
+                matNeedleOrange);
 
             GameObject savedPrefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             return savedPrefab;
+        }
+
+        private static GameObject BuildWartburg353Prefab(
+            VehiclePhysicsConfig physicsConfig,
+            EngineSpecConfig stockEngineSpec,
+            GameObject stockEnginePrefab,
+            Material matPaint,
+            Material matTrim,
+            Material matChrome,
+            Material matRubber,
+            Material matHubcap,
+            Material matGlass,
+            Material matHeadlight,
+            Material matTaillight,
+            Material matDash,
+            Material matSeatVinyl,
+            Material matSpeedoDial,
+            Material matFuelDial,
+            Material matRpmDial,
+            Material matNeedleOrange)
+        {
+            GameObject root = new GameObject("Wartburg353_1972");
+            Rigidbody rb = root.AddComponent<Rigidbody>();
+            rb.mass = physicsConfig.ChassisMassKg;
+
+            // Compound chassis colliders leaving doorways, engine bay, trunk, and rear-right fuel port clear.
+            AddBoxCollider(root, new Vector3(0f, 0.14f, 0f), new Vector3(1.56f, 0.12f, 4.06f));           // FloorPan
+            AddBoxCollider(root, new Vector3(0f, 0.36f, 1.98f), new Vector3(1.60f, 0.44f, 0.18f));        // FrontNose
+            AddBoxCollider(root, new Vector3(0f, 0.36f, -2.01f), new Vector3(1.60f, 0.44f, 0.14f));       // RearTail
+            AddBoxCollider(root, new Vector3(0f, 0.42f, 0.84f), new Vector3(1.56f, 0.56f, 0.22f));        // Firewall
+            AddBoxCollider(root, new Vector3(0f, 0.42f, -1.24f), new Vector3(1.56f, 0.54f, 0.22f));       // RearBulkhead
+            AddBoxCollider(root, new Vector3(-0.71f, 0.36f, 1.38f), new Vector3(0.18f, 0.44f, 0.96f));    // FrontFender_L
+            AddBoxCollider(root, new Vector3(0.71f, 0.36f, 1.38f), new Vector3(0.18f, 0.44f, 0.96f));     // FrontFender_R
+            AddBoxCollider(root, new Vector3(-0.71f, 0.38f, -1.62f), new Vector3(0.18f, 0.48f, 0.72f));   // RearFender_L
+            AddBoxCollider(root, new Vector3(0.71f, 0.24f, -1.62f), new Vector3(0.18f, 0.22f, 0.72f));    // RearFender_R_Lower (leaves fuel port unobstructed!)
+            AddBoxCollider(root, new Vector3(-0.73f, 0.44f, -0.58f), new Vector3(0.14f, 0.54f, 1.08f));   // RearQuarter_L
+            AddBoxCollider(root, new Vector3(0.73f, 0.44f, -0.58f), new Vector3(0.14f, 0.54f, 1.08f));    // RearQuarter_R
+            AddBoxCollider(root, new Vector3(0f, 1.22f, -0.19f), new Vector3(1.54f, 0.08f, 1.12f));       // Roof
+
+            GameObject bodyGroup = new GameObject("BodyVisuals");
+            bodyGroup.transform.SetParent(root.transform, false);
+
+            CreateScultaMeshPart("ChassisShell", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_ChassisShell.obj", Vector3.zero, Quaternion.identity, matPaint);
+
+            // Hinged front doors, hood, and trunk lid.
+            CreateHingedPanel(
+                "DoorLeft_Hinge",
+                "DoorLeft_Mesh",
+                bodyGroup.transform,
+                $"{WartburgModelsDir}/Wartburg353_DoorLeft.obj",
+                new Vector3(-0.77f, 0.43f, 0.70f),
+                matPaint,
+                "Driver Door",
+                HingedPanelKind.Door,
+                Vector3.up,
+                72f,
+                new Vector3(0f, 0f, -0.36f),
+                massKg: 18f,
+                inertia: 3.1f);
+
+            CreateHingedPanel(
+                "DoorRight_Hinge",
+                "DoorRight_Mesh",
+                bodyGroup.transform,
+                $"{WartburgModelsDir}/Wartburg353_DoorRight.obj",
+                new Vector3(0.77f, 0.43f, 0.70f),
+                matPaint,
+                "Passenger Door",
+                HingedPanelKind.Door,
+                Vector3.up,
+                -72f,
+                new Vector3(0f, 0f, -0.36f),
+                massKg: 18f,
+                inertia: 3.1f);
+
+            VehicleHingedPart hoodHinge = CreateHingedPanel(
+                "Hood_Hinge",
+                "Hood_Mesh",
+                bodyGroup.transform,
+                $"{WartburgModelsDir}/Wartburg353_Hood.obj",
+                new Vector3(0f, 0.73f, 0.80f),
+                matPaint,
+                "Hood",
+                HingedPanelKind.Hood,
+                Vector3.right,
+                -60f,
+                new Vector3(0f, -0.05f, 0.56f),
+                massKg: 16f,
+                inertia: 2.9f);
+
+            CreateHingedPanel(
+                "TrunkLid_Hinge",
+                "TrunkLid_Mesh",
+                bodyGroup.transform,
+                $"{WartburgModelsDir}/Wartburg353_TrunkLid.obj",
+                new Vector3(0f, 0.70f, -1.26f),
+                matPaint,
+                "Trunk Lid",
+                HingedPanelKind.Trunk,
+                Vector3.right,
+                68f,
+                new Vector3(0f, -0.04f, -0.35f),
+                massKg: 13f,
+                inertia: 2.2f);
+
+            // Radiator inside front bay.
+            CreateBox("EngineRadiator", bodyGroup.transform, new Vector3(0f, 0.38f, 1.82f), new Vector3(0.58f, 0.28f, 0.06f), matTrim);
+
+            // Engine mount slot pre-loaded with authentic 992cc Inline-3 Water-Cooled 2-Stroke engine!
+            GameObject engineSlotGo = new GameObject("EngineSlot");
+            engineSlotGo.transform.SetParent(root.transform, false);
+            engineSlotGo.transform.localPosition = new Vector3(0f, 0.20f, 1.38f);
+            BoxCollider slotTrigger = engineSlotGo.AddComponent<BoxCollider>();
+            slotTrigger.isTrigger = true;
+            slotTrigger.center = new Vector3(0f, 0.22f, 0f);
+            slotTrigger.size = new Vector3(0.78f, 0.50f, 0.68f);
+
+            GameObject stockEngineInstance = (GameObject)PrefabUtility.InstantiatePrefab(stockEnginePrefab);
+            stockEngineInstance.name = "Engine_Wartburg353_2StrokeI3";
+            stockEngineInstance.transform.SetParent(engineSlotGo.transform, false);
+            stockEngineInstance.transform.localPosition = Vector3.zero;
+            stockEngineInstance.transform.localRotation = Quaternion.identity;
+            if (stockEngineInstance.TryGetComponent<Rigidbody>(out var stockRb))
+            {
+                Object.DestroyImmediate(stockRb);
+            }
+
+            EnginePart stockEnginePart = stockEngineInstance.GetComponent<EnginePart>();
+            VehiclePartSlot engineSlot = engineSlotGo.AddComponent<VehiclePartSlot>();
+            engineSlot.ConfigureSlot(
+                "Engine Bay",
+                VehiclePartType.Engine,
+                engineSlotGo.transform,
+                hoodHinge,
+                0.88f,
+                new Vector3(0f, 0.26f, 0f),
+                stockEnginePart);
+
+            CreateScultaMeshPart("Bumper_Front", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Bumper.obj", new Vector3(0f, 0.21f, 2.09f), Quaternion.identity, matChrome);
+            CreateScultaMeshPart("Bumper_Rear", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Bumper.obj", new Vector3(0f, 0.21f, -2.11f), Quaternion.Euler(0f, 180f, 0f), matChrome);
+            CreateScultaMeshPart("FrontGrille", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Grille.obj", Vector3.zero, Quaternion.identity, matChrome);
+            CreateScultaMeshPart("Headlights", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Headlights.obj", Vector3.zero, Quaternion.identity, matHeadlight);
+            CreateScultaMeshPart("Taillights", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Taillights.obj", Vector3.zero, Quaternion.identity, matTaillight);
+            CreateScultaMeshPart("GlassPanes", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Glass.obj", Vector3.zero, Quaternion.identity, matGlass);
+            CreateScultaMeshPart("Dashboard", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Dashboard.obj", Vector3.zero, Quaternion.identity, matDash);
+            CreateScultaMeshPart("SteeringWheel", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_SteeringWheel.obj", Vector3.zero, Quaternion.identity, matTrim);
+
+            // Anchors.
+            Transform seatAnchor = CreateAnchor(root.transform, "DriverSeatAnchor", new Vector3(-0.36f, 0.99f, -0.10f));
+            Transform exitAnchor = CreateAnchor(root.transform, "ExitDoorAnchor", new Vector3(-1.82f, 0.15f, -0.05f));
+            Transform chasePivot = CreateAnchor(root.transform, "ChaseCameraPivot", new Vector3(0f, 0.88f, 0f));
+
+            // Adjustable driver bucket seat on floor rails + matching passenger bucket seat.
+            BuildAdjustableDriverSeat(
+                root,
+                bodyGroup.transform,
+                seatAnchor,
+                new Vector3(-0.36f, 0.16f, -0.08f),
+                new Vector3(0.36f, 0.16f, -0.08f),
+                matSeatVinyl,
+                matTrim);
+
+            // 4 modular SphereCast wheels (R = 0.31m, tucked inside arches at X = +/-0.74m, Z = +1.24 / -1.21m).
+            WheelSuspensionModule[] wheelModules = new WheelSuspensionModule[4];
+            wheelModules[0] = CreateWheelWithMeshes(root.transform, "Wheel_FL", new Vector3(-0.74f, 0.22f, 1.24f), true, true, true, true, $"{WartburgModelsDir}/Wartburg353_WheelTire.obj", $"{WartburgModelsDir}/Wartburg353_WheelRim.obj", matRubber, matHubcap);
+            wheelModules[1] = CreateWheelWithMeshes(root.transform, "Wheel_FR", new Vector3(0.74f, 0.22f, 1.24f), true, true, true, false, $"{WartburgModelsDir}/Wartburg353_WheelTire.obj", $"{WartburgModelsDir}/Wartburg353_WheelRim.obj", matRubber, matHubcap);
+            wheelModules[2] = CreateWheelWithMeshes(root.transform, "Wheel_RL", new Vector3(-0.74f, 0.22f, -1.21f), false, false, false, true, $"{WartburgModelsDir}/Wartburg353_WheelTire.obj", $"{WartburgModelsDir}/Wartburg353_WheelRim.obj", matRubber, matHubcap);
+            wheelModules[3] = CreateWheelWithMeshes(root.transform, "Wheel_RR", new Vector3(0.74f, 0.22f, -1.21f), false, false, false, false, $"{WartburgModelsDir}/Wartburg353_WheelTire.obj", $"{WartburgModelsDir}/Wartburg353_WheelRim.obj", matRubber, matHubcap);
+
+            ModularVehicle vehicle = root.AddComponent<ModularVehicle>();
+            vehicle.ConfigureReferences(
+                physicsConfig,
+                stockEngineSpec,
+                wheelModules,
+                seatAnchor,
+                exitAnchor,
+                chasePivot,
+                engineSlot,
+                new[] { engineSlot },
+                hoodHinge,
+                displayName: "Wartburg 353 (1972)",
+                columnTiltDeg: 22f);
+
+            // Rear-right quarter-panel fuel tank + animated flap & twist-off cap (43 L, starts with 10.0L gas + 0.30L 2T oil = 2.9% optimal mix!).
+            VehicleFuelSystem fuelSys = BuildVehicleFuelSystem(
+                root,
+                bodyGroup.transform,
+                "Wartburg 353 Fuel Tank",
+                capacityLiters: 43f,
+                initialGasLiters: 10.0f,
+                initialOil2TLiters: 0.30f,
+                portLocalPos: new Vector3(0.804f, 0.49f, -1.56f),
+                portLocalEuler: new Vector3(0f, 90f, 0f),
+                exhaustLocalPos: new Vector3(-0.50f, 0.16f, -2.14f),
+                flapMeshPath: $"{WartburgModelsDir}/Wartburg353_FuelFlap.obj",
+                flapUsesDirectMesh: true,
+                matPaint: matPaint,
+                matTrim: matTrim,
+                matChrome: matChrome);
+
+            // Live 3D dashboard speedometer (0-140 km/h), fuel gauge, RPM dial & warning lamps.
+            BuildDashboardGaugeCluster(
+                bodyGroup.transform,
+                vehicle,
+                fuelSys,
+                clusterLocalPos: new Vector3(-0.36f, 0.775f, 0.54f),
+                maxSpeedKmh: 140f,
+                matSpeedoDial,
+                matFuelDial,
+                matRpmDial,
+                matTrim,
+                matChrome,
+                matNeedleOrange);
+
+            GameObject savedPrefab = PrefabUtility.SaveAsPrefabAsset(root, WartburgPrefabPath);
+            Object.DestroyImmediate(root);
+            return savedPrefab;
+        }
+
+        private static DriverSeatController BuildAdjustableDriverSeat(
+            GameObject vehicleRoot,
+            Transform bodyParent,
+            Transform seatAnchor,
+            Vector3 driverSeatBasePos,
+            Vector3 passengerSeatBasePos,
+            Material matSeatVinyl,
+            Material matTrim)
+        {
+            // Fixed floor slide rails beneath driver seat so fore/aft adjustment reads clearly.
+            CreateBox("DriverRail_L", bodyParent, driverSeatBasePos + new Vector3(-0.16f, 0.01f, 0f), new Vector3(0.032f, 0.025f, 0.62f), matTrim);
+            CreateBox("DriverRail_R", bodyParent, driverSeatBasePos + new Vector3(0.16f, 0.01f, 0f), new Vector3(0.032f, 0.025f, 0.62f), matTrim);
+
+            GameObject driverSeatGo = CreateScultaMeshPart(
+                "DriverSeat",
+                bodyParent,
+                $"{WartburgModelsDir}/Wartburg353_DriverSeat.obj",
+                driverSeatBasePos,
+                Quaternion.identity,
+                matSeatVinyl);
+
+            CreateScultaMeshPart(
+                "PassengerSeat",
+                bodyParent,
+                $"{WartburgModelsDir}/Wartburg353_DriverSeat.obj",
+                passengerSeatBasePos,
+                Quaternion.identity,
+                matSeatVinyl);
+
+            DriverSeatController ctrl = vehicleRoot.AddComponent<DriverSeatController>();
+            ctrl.Configure(driverSeatGo.transform, seatAnchor, -0.16f, 0.14f, -0.07f, 0.10f);
+            return ctrl;
+        }
+
+        private static VehicleFuelSystem BuildVehicleFuelSystem(
+            GameObject vehicleRoot,
+            Transform bodyParent,
+            string tankName,
+            float capacityLiters,
+            float initialGasLiters,
+            float initialOil2TLiters,
+            Vector3 portLocalPos,
+            Vector3 portLocalEuler,
+            Vector3 exhaustLocalPos,
+            string flapMeshPath,
+            bool flapUsesDirectMesh,
+            Material matPaint,
+            Material matTrim,
+            Material matChrome)
+        {
+            FluidContainer tank = vehicleRoot.AddComponent<FluidContainer>();
+            tank.Configure(tankName, capacityLiters, initialGasLiters, 0f, initialOil2TLiters, 0f, 1.5f);
+
+            // Fuel port root oriented so local +Z points OUTWARD from the quarter panel (for helical cap unscrewing!).
+            GameObject portGo = new GameObject("FuelPort");
+            portGo.transform.SetParent(bodyParent, false);
+            portGo.transform.localPosition = portLocalPos;
+            portGo.transform.localRotation = Quaternion.Euler(portLocalEuler);
+
+            // Trigger collider so held cans detect open fuel port smoothly during aiming/pouring.
+            SphereCollider trigger = portGo.AddComponent<SphereCollider>();
+            trigger.isTrigger = true;
+            trigger.radius = 0.24f;
+
+            Transform neckAnchor = CreateAnchor(portGo.transform, "FillerNeckAnchor", new Vector3(0f, 0f, 0.01f));
+
+            // Recessed dark metal collar + outer hinged fuel flap.
+            GameObject neckRing = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            neckRing.name = "FillerNeckCollar";
+            neckRing.transform.SetParent(portGo.transform, false);
+            neckRing.transform.localPosition = new Vector3(0f, 0f, -0.01f);
+            neckRing.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            neckRing.transform.localScale = new Vector3(0.068f, 0.025f, 0.068f);
+            neckRing.GetComponent<Renderer>().sharedMaterial = matChrome;
+            Object.DestroyImmediate(neckRing.GetComponent<Collider>());
+
+            // Hinged flap pivot at the forward edge of the pocket (local -X when +Z faces right out of car).
+            GameObject flapPivot = new GameObject("FuelFlap_Pivot");
+            flapPivot.transform.SetParent(portGo.transform, false);
+            flapPivot.transform.localPosition = new Vector3(-0.082f, 0f, 0.018f);
+
+            GameObject flapMesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            flapMesh.name = "FuelFlap_Mesh";
+            flapMesh.transform.SetParent(flapPivot.transform, false);
+            flapMesh.transform.localPosition = new Vector3(0.082f, 0f, 0f);
+            flapMesh.transform.localScale = new Vector3(0.165f, 0.165f, 0.018f);
+            flapMesh.GetComponent<Renderer>().sharedMaterial = matPaint;
+            Collider flapCol = flapMesh.GetComponent<Collider>();
+
+            // Twist-off fuel cap tucked cleanly behind the closed flap, spinning & unscrewing outward along +Z!
+            GameObject capGo = CreateScultaMeshPart(
+                "FuelCap_Mesh",
+                portGo.transform,
+                $"{PropsModelsDir}/Prop_FuelCap.obj",
+                new Vector3(0f, 0f, -0.018f),
+                Quaternion.identity,
+                matTrim);
+            SphereCollider capCol = capGo.AddComponent<SphereCollider>();
+            capCol.radius = 0.055f;
+
+            FuelCapController capCtrl = portGo.AddComponent<FuelCapController>();
+            capCtrl.Configure(tank, flapPivot.transform, flapCol, capGo.transform, capCol, neckAnchor, Vector3.up, -100f);
+
+            // Subtle exhaust smoke ParticleSystem at rear tailpipe (blue-grey 2-stroke smoke scaled by oil ratio).
+            GameObject exhaustGo = new GameObject("ExhaustSmoke");
+            exhaustGo.transform.SetParent(bodyParent, false);
+            exhaustGo.transform.localPosition = exhaustLocalPos;
+            exhaustGo.transform.localRotation = Quaternion.Euler(10f, 180f, 0f);
+            ParticleSystem ps = exhaustGo.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.startLifetime = 1.6f;
+            main.startSpeed = 1.6f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.14f, 0.42f);
+            main.startColor = new Color(0.75f, 0.78f, 0.82f, 0.35f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 90;
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 12f;
+            shape.radius = 0.03f;
+            var psRenderer = ps.GetComponent<ParticleSystemRenderer>();
+            psRenderer.sharedMaterial = GetOrCreateParticleMaterial("M_ExhaustSmoke", new Color(0.76f, 0.78f, 0.82f, 0.38f));
+
+            VehicleFuelSystem fuelSys = vehicleRoot.AddComponent<VehicleFuelSystem>();
+            fuelSys.Configure(tank, capCtrl, ps);
+            return fuelSys;
+        }
+
+        private enum DialKind { Speed, Fuel, Rpm }
+
+        private static void BuildDashboardGaugeCluster(
+            Transform bodyParent,
+            ModularVehicle vehicle,
+            VehicleFuelSystem fuelSys,
+            Vector3 clusterLocalPos,
+            float maxSpeedKmh,
+            Material matSpeedoDial,
+            Material matFuelDial,
+            Material matRpmDial,
+            Material matBezel,
+            Material matChrome,
+            Material matNeedleOrange)
+        {
+            GameObject clusterGo = new GameObject("DashboardGaugeCluster");
+            clusterGo.transform.SetParent(bodyParent, false);
+            clusterGo.transform.localPosition = clusterLocalPos;
+            clusterGo.transform.localRotation = Quaternion.identity;
+
+            // Dark backing panel facing the driver (-Z).
+            CreateBox("BackingPlate", clusterGo.transform, new Vector3(0f, 0f, 0.014f), new Vector3(0.39f, 0.115f, 0.016f), matBezel);
+
+            Transform speedNeedle = CreateSingleDial("Speedometer", clusterGo.transform, new Vector3(0f, 0.002f, 0f), 0.095f, 0.038f, matSpeedoDial, matChrome, matNeedleOrange);
+            Transform fuelNeedle = CreateSingleDial("FuelGauge", clusterGo.transform, new Vector3(-0.118f, -0.004f, 0f), 0.064f, 0.025f, matFuelDial, matChrome, matNeedleOrange);
+            Transform rpmNeedle = CreateSingleDial("RpmGauge", clusterGo.transform, new Vector3(0.118f, -0.004f, 0f), 0.064f, 0.025f, matRpmDial, matChrome, matNeedleOrange);
+
+            // 3 indicator lamp domes across bottom edge of cluster.
+            MeshRenderer lowFuelLamp = CreateLampDome("Lamp_LowFuel", clusterGo.transform, new Vector3(-0.07f, -0.044f, 0.002f), matBezel);
+            MeshRenderer mixWarnLamp = CreateLampDome("Lamp_MixWarn", clusterGo.transform, new Vector3(0f, -0.044f, 0.002f), matBezel);
+            MeshRenderer ignLamp = CreateLampDome("Lamp_Ignition", clusterGo.transform, new Vector3(0.07f, -0.044f, 0.002f), matBezel);
+
+            DashboardGaugeCluster cluster = clusterGo.AddComponent<DashboardGaugeCluster>();
+            cluster.Configure(vehicle, fuelSys, speedNeedle, fuelNeedle, rpmNeedle, maxSpeedKmh, lowFuelLamp, mixWarnLamp, ignLamp);
+        }
+
+        private static Transform CreateSingleDial(
+            string dialName,
+            Transform parent,
+            Vector3 localPos,
+            float diameter,
+            float needleLength,
+            Material faceMat,
+            Material chromeMat,
+            Material needleMat)
+        {
+            GameObject dialGo = new GameObject(dialName);
+            dialGo.transform.SetParent(parent, false);
+            dialGo.transform.localPosition = localPos;
+
+            // Chrome ring bezel.
+            GameObject bezel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            bezel.name = "Bezel";
+            bezel.transform.SetParent(dialGo.transform, false);
+            bezel.transform.localPosition = new Vector3(0f, 0f, 0.004f);
+            bezel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            bezel.transform.localScale = new Vector3(diameter + 0.008f, 0.005f, diameter + 0.008f);
+            bezel.GetComponent<Renderer>().sharedMaterial = chromeMat;
+            Object.DestroyImmediate(bezel.GetComponent<Collider>());
+
+            // Textured dial quad facing -Z (toward driver!).
+            GameObject face = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            face.name = "Face";
+            face.transform.SetParent(dialGo.transform, false);
+            face.transform.localPosition = new Vector3(0f, 0f, -0.002f);
+            face.transform.localRotation = Quaternion.identity;
+            face.transform.localScale = new Vector3(diameter, diameter, 1f);
+            face.GetComponent<Renderer>().sharedMaterial = faceMat;
+            Object.DestroyImmediate(face.GetComponent<Collider>());
+
+            // Needle pivot at dial center, needle blade extends along +Y and rotates around local Z.
+            GameObject pivot = new GameObject("NeedlePivot");
+            pivot.transform.SetParent(dialGo.transform, false);
+            pivot.transform.localPosition = new Vector3(0f, 0f, -0.0055f);
+
+            GameObject blade = CreateBox("Needle", pivot.transform, new Vector3(0f, needleLength * 0.42f, 0f), new Vector3(0.0038f, needleLength, 0.0018f), needleMat);
+            blade.name = "NeedleBlade";
+
+            GameObject cap = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            cap.name = "NeedleCap";
+            cap.transform.SetParent(pivot.transform, false);
+            cap.transform.localPosition = new Vector3(0f, 0f, -0.001f);
+            cap.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            cap.transform.localScale = new Vector3(0.011f, 0.0025f, 0.011f);
+            cap.GetComponent<Renderer>().sharedMaterial = chromeMat;
+            Object.DestroyImmediate(cap.GetComponent<Collider>());
+
+            return pivot.transform;
+        }
+
+        private static MeshRenderer CreateLampDome(string name, Transform parent, Vector3 localPos, Material baseMat)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localScale = Vector3.one * 0.013f;
+            MeshRenderer mr = go.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = baseMat;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            return mr;
+        }
+
+        private static Material BuildDialMaterial(string matName, string pngPath, int maxValue, DialKind kind)
+        {
+            const int size = 256;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color32 bg = new Color32(18, 20, 22, 255);
+            Color32 ring = new Color32(215, 212, 198, 255);
+            Color32 redZone = new Color32(215, 58, 42, 255);
+            Color32 greenZone = new Color32(72, 198, 102, 255);
+
+            float cx = (size - 1) * 0.5f;
+            float cy = (size - 1) * 0.5f;
+            float outerR = size * 0.48f;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x - cx;
+                    float dy = y - cy;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (r > outerR)
+                    {
+                        tex.SetPixel(x, y, new Color32(10, 10, 12, 255));
+                    }
+                    else if (r > outerR - 5f)
+                    {
+                        tex.SetPixel(x, y, new Color32(95, 98, 102, 255));
+                    }
+                    else
+                    {
+                        tex.SetPixel(x, y, bg);
+                    }
+                }
+            }
+
+            float zeroDeg = kind == DialKind.Fuel ? 65f : (kind == DialKind.Rpm ? 110f : 125f);
+            float maxDeg = -zeroDeg;
+            int ticks = kind == DialKind.Fuel ? 8 : (kind == DialKind.Rpm ? 12 : 14);
+
+            for (int i = 0; i <= ticks; i++)
+            {
+                float t = i / (float)ticks;
+                // Map clockwise from +zeroDeg (left/bottom-left) to -zeroDeg (right/bottom-right) when viewed facing -Z!
+                float angleRad = (90f + Mathf.Lerp(zeroDeg, maxDeg, t)) * Mathf.Deg2Rad;
+                bool major = (i % 2 == 0);
+                float r0 = major ? outerR - 36f : outerR - 22f;
+                float r1 = outerR - 10f;
+                Color32 col = ring;
+                if (kind == DialKind.Rpm && t >= 0.78f) col = redZone;
+                if (kind == DialKind.Speed && t >= 0.85f) col = redZone;
+                if (kind == DialKind.Fuel) col = t <= 0.16f ? redZone : (t >= 0.75f ? greenZone : ring);
+                DrawThickLine(tex, cx + Mathf.Cos(angleRad) * r0, cy + Mathf.Sin(angleRad) * r0, cx + Mathf.Cos(angleRad) * r1, cy + Mathf.Sin(angleRad) * r1, major ? 3 : 2, col);
+            }
+
+            tex.Apply();
+            File.WriteAllBytes(pngPath, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(pngPath, ImportAssetOptions.ForceUpdate);
+
+            Texture2D imported = AssetDatabase.LoadAssetAtPath<Texture2D>(pngPath);
+            string matPath = $"{MaterialsDir}/{matName}.mat";
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Universal Render Pipeline/Lit");
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+
+            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", imported);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static void DrawThickLine(Texture2D tex, float x0, float y0, float x1, float y1, int thickness, Color32 col)
+        {
+            int steps = Mathf.CeilToInt(Vector2.Distance(new Vector2(x0, y0), new Vector2(x1, y1)) * 2f);
+            for (int s = 0; s <= steps; s++)
+            {
+                float t = steps > 0 ? s / (float)steps : 0f;
+                int px = Mathf.RoundToInt(Mathf.Lerp(x0, x1, t));
+                int py = Mathf.RoundToInt(Mathf.Lerp(y0, y1, t));
+                for (int oy = -thickness / 2; oy <= thickness / 2; oy++)
+                {
+                    for (int ox = -thickness / 2; ox <= thickness / 2; ox++)
+                    {
+                        int tx = Mathf.Clamp(px + ox, 0, tex.width - 1);
+                        int ty = Mathf.Clamp(py + oy, 0, tex.height - 1);
+                        tex.SetPixel(tx, ty, col);
+                    }
+                }
+            }
         }
 
         private static BoxCollider AddBoxCollider(GameObject target, Vector3 center, Vector3 size)
@@ -626,6 +1331,26 @@ namespace RoadTrip.Editor
             Material matRubber,
             Material matHubcap)
         {
+            return CreateWheelWithMeshes(
+                parent, name, localPos, isFront, isSteerable, isDriven, isLeft,
+                $"{VolksModelsDir}/Volks601_WheelTire.obj",
+                $"{VolksModelsDir}/Volks601_WheelRim.obj",
+                matRubber, matHubcap);
+        }
+
+        private static WheelSuspensionModule CreateWheelWithMeshes(
+            Transform parent,
+            string name,
+            Vector3 localPos,
+            bool isFront,
+            bool isSteerable,
+            bool isDriven,
+            bool isLeft,
+            string tireMeshPath,
+            string rimMeshPath,
+            Material matRubber,
+            Material matHubcap)
+        {
             GameObject socket = new GameObject(name);
             socket.transform.SetParent(parent, false);
             socket.transform.localPosition = localPos;
@@ -637,10 +1362,9 @@ namespace RoadTrip.Editor
             GameObject spinPivot = new GameObject("SpinPivot");
             spinPivot.transform.SetParent(steerPivot.transform, false);
 
-            // Sculta-modeled tire & stamped rim already have axle aligned with Unity X.
-            CreateScultaMeshPart("TireMesh", spinPivot.transform, $"{VolksModelsDir}/Volks601_WheelTire.obj", Vector3.zero, Quaternion.identity, matRubber);
+            CreateScultaMeshPart("TireMesh", spinPivot.transform, tireMeshPath, Vector3.zero, Quaternion.identity, matRubber);
             Quaternion rimRot = isLeft ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
-            CreateScultaMeshPart("RimMesh", spinPivot.transform, $"{VolksModelsDir}/Volks601_WheelRim.obj", Vector3.zero, rimRot, matHubcap);
+            CreateScultaMeshPart("RimMesh", spinPivot.transform, rimMeshPath, Vector3.zero, rimRot, matHubcap);
 
             WheelSuspensionModule module = socket.AddComponent<WheelSuspensionModule>();
             module.ConfigureRole(isFront, isSteerable, isDriven, isLeft, steerPivot.transform, spinPivot.transform);
@@ -789,12 +1513,20 @@ namespace RoadTrip.Editor
         private static void CreateGarageProps(
             Scene scene,
             Material matPropRed,
+            Material matOilBottleYellow,
+            Material matMixCanBlue,
+            Material matDieselCanGreen,
             Material matRubber,
             Material matHubcap,
             Material matCrate,
             GameObject prefab2Stroke)
         {
-            CreateGrabbableScultaProp("Prop_Jerrycan", $"{PropsModelsDir}/Prop_Jerrycan.obj", new Vector3(-2.6f, 0.35f, -9.2f), Quaternion.identity, matPropRed, "Fuel Jerrycan (20L)", 8f);
+            // Roadside fuel & 2-stroke oil mixing station right between the Volks-601 and 1972 Wartburg 353!
+            CreateFuelContainerProp("Prop_GasolineCan", $"{PropsModelsDir}/Prop_Jerrycan.obj", new Vector3(-2.1f, 0.25f, 4.3f), Quaternion.Euler(0f, 22f, 0f), matPropRed, "Gasoline Can (20L)", 2.2f, 20f, 16.0f, 0f, 0f, 1.8f);
+            CreateFuelContainerProp("Prop_TwoStrokeOilBottle", $"{PropsModelsDir}/Prop_OilBottle_2Stroke.obj", new Vector3(-1.55f, 0.16f, 4.55f), Quaternion.Euler(0f, -15f, 0f), matOilBottleYellow, "2-Stroke Oil Bottle (2L)", 0.35f, 2.0f, 0f, 0f, 2.0f, 0.35f);
+            CreateFuelContainerProp("Prop_EmptyMixingCan", $"{PropsModelsDir}/Prop_Jerrycan.obj", new Vector3(-2.65f, 0.25f, 4.55f), Quaternion.Euler(0f, 8f, 0f), matMixCanBlue, "Mixing Can (10L Empty)", 1.6f, 10f, 0f, 0f, 0f, 1.4f);
+            CreateFuelContainerProp("Prop_DieselCan", $"{PropsModelsDir}/Prop_Jerrycan.obj", new Vector3(-2.6f, 0.35f, -9.2f), Quaternion.identity, matDieselCanGreen, "Diesel Can (20L)", 2.2f, 20f, 0f, 15.0f, 0f, 1.8f);
+
             CreateGrabbableScultaProp("Prop_SupplyCrate", $"{PropsModelsDir}/Prop_SupplyCrate.obj", new Vector3(2.5f, 0.30f, -9.5f), Quaternion.identity, matCrate, "Supply Crate", 10f);
 
             // Spare swappable 2-stroke engine inside the starter garage.
@@ -841,6 +1573,27 @@ namespace RoadTrip.Editor
 
             go.AddComponent<Rigidbody>();
             go.AddComponent<GrabbableProp>().Configure(displayName, weightKg);
+            return go;
+        }
+
+        private static GameObject CreateFuelContainerProp(
+            string name,
+            string assetPath,
+            Vector3 worldPos,
+            Quaternion worldRot,
+            Material mat,
+            string displayName,
+            float emptyMassKg,
+            float capacityL,
+            float gasL,
+            float dieselL,
+            float oil2TL,
+            float pourRateLPS)
+        {
+            GameObject go = CreateGrabbableScultaProp(name, assetPath, worldPos, worldRot, mat, displayName, emptyMassKg);
+            Transform spout = CreateAnchor(go.transform, "PourSpout", new Vector3(0.08f, 0.24f, 0f));
+            FluidContainer fc = go.AddComponent<FluidContainer>();
+            fc.Configure(displayName, capacityL, gasL, dieselL, oil2TL, 0f, pourRateLPS, spout, syncRigidbodyMass: true, dryMassKg: emptyMassKg);
             return go;
         }
 

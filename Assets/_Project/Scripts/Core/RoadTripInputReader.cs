@@ -51,6 +51,9 @@ namespace RoadTrip.Core
         private InputAction _toggleCameraAction;
         private InputAction _drivingScrollZoomAction;
         private InputAction _drivingGrabAction;
+        private InputAction _seatHeightAction;
+        private InputAction _seatForeAftAction;
+        private InputAction _resetSeatAction;
 
         // Global actions
         private InputAction _toggleHudAction;
@@ -139,6 +142,9 @@ namespace RoadTrip.Core
             _toggleCameraAction = _drivingMap.FindAction("ToggleCamera", true);
             _drivingScrollZoomAction = _drivingMap.FindAction("ScrollZoom", throwIfNotFound: false);
             _drivingGrabAction = _drivingMap.FindAction("Grab", throwIfNotFound: false);
+            _seatHeightAction = _drivingMap.FindAction("SeatHeight", throwIfNotFound: false);
+            _seatForeAftAction = _drivingMap.FindAction("SeatForeAft", throwIfNotFound: false);
+            _resetSeatAction = _drivingMap.FindAction("ResetSeat", throwIfNotFound: false);
 
             _toggleHudAction = _globalMap.FindAction("ToggleHud", true);
             _toggleCursorAction = _globalMap.FindAction("ToggleCursor", true);
@@ -201,6 +207,9 @@ namespace RoadTrip.Core
                    (_onFootToggleCameraAction != null && _onFootToggleCameraAction.WasPressedThisFrame());
         }
         public float ReadDrivingScrollY() => _drivingScrollZoomAction != null ? _drivingScrollZoomAction.ReadValue<Vector2>().y : 0f;
+        public float ReadSeatHeight() => _seatHeightAction != null ? _seatHeightAction.ReadValue<float>() : 0f;
+        public float ReadSeatForeAft() => _seatForeAftAction != null ? _seatForeAftAction.ReadValue<float>() : 0f;
+        public bool WasResetSeatPressed() => _resetSeatAction != null && _resetSeatAction.WasPressedThisFrame();
         public bool IsHornHeld() => Keyboard.current != null && Keyboard.current.hKey.isPressed;
 
         // Global polling

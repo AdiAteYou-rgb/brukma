@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace RoadTrip.Vehicle
@@ -9,6 +10,18 @@ namespace RoadTrip.Vehicle
     [RequireComponent(typeof(Rigidbody))]
     public sealed class ModularVehicle : MonoBehaviour
     {
+        private static readonly List<ModularVehicle> s_allVehicles = new List<ModularVehicle>(8);
+        public static IReadOnlyList<ModularVehicle> AllVehicles => s_allVehicles;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticRegistry()
+        {
+            s_allVehicles.Clear();
+        }
+
+        [Header("Identity")]
+        [SerializeField] private string vehicleDisplayName = "Volks-601";
+
         [Header("Configuration")]
         [SerializeField] private VehiclePhysicsConfig physicsConfig;
         [SerializeField] private DrivetrainController drivetrain = new DrivetrainController();
@@ -43,6 +56,11 @@ namespace RoadTrip.Vehicle
         private float _steeringWheelRimRadius = 0.165f;
         private bool _hasSteeringWheelCache;
 
+        private DriverSeatController _driverSeat;
+        private VehicleFuelSystem _fuelSystem;
+        private DashboardGaugeCluster _gaugeCluster;
+
+        public string DisplayName => vehicleDisplayName;
         public VehiclePhysicsConfig PhysicsConfig => physicsConfig;
         public DrivetrainController Drivetrain => drivetrain;
         public WheelSuspensionModule[] Wheels => wheels;
@@ -53,6 +71,9 @@ namespace RoadTrip.Vehicle
         public Transform ExitDoorAnchor => exitDoorAnchor;
         public Transform ChaseCameraPivot => chaseCameraPivot;
         public Rigidbody Body => _rb;
+        public DriverSeatController DriverSeat => _driverSeat;
+        public VehicleFuelSystem FuelSystem => _fuelSystem;
+        public DashboardGaugeCluster GaugeCluster => _gaugeCluster;
 
         // Read-only telemetry for HUD and automated PlayMode verification.
         public float SpeedMs { get; private set; }
@@ -79,6 +100,19 @@ namespace RoadTrip.Vehicle
         public bool IsHandbrakeHeld => _handbrakeInput;
         public bool IsDriverSeated { get; set; }
 
+        private void OnEnable()
+        {
+            if (!s_allVehicles.Contains(this))
+            {
+                s_allVehicles.Add(this);
+            }
+        }
+
+        private void OnDisable()
+        {
+            s_allVehicles.Remove(this);
+        }
+
         private void Awake()
         {
             _rb = GetComponent<Rigidbody>();
@@ -86,6 +120,10 @@ namespace RoadTrip.Vehicle
             _rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             _rb.linearDamping = 0.03f;
             _rb.angularDamping = 0.12f;
+
+            _driverSeat = GetComponent<DriverSeatController>();
+            _fuelSystem = GetComponent<VehicleFuelSystem>();
+            _gaugeCluster = GetComponentInChildren<DashboardGaugeCluster>(true);
 
             ResolveSlotReferences();
             InitializeSlotsAndDrivetrain();
@@ -202,8 +240,16 @@ namespace RoadTrip.Vehicle
             Transform chasePivot,
             VehiclePartSlot engineSlotRef = null,
             VehiclePartSlot[] slots = null,
-            VehicleHingedPart hood = null)
+            VehicleHingedPart hood = null,
+            string displayName = null,
+            float columnTiltDeg = 19f)
         {
+            if (!string.IsNullOrEmpty(displayName))
+            {
+                vehicleDisplayName = displayName;
+            }
+
+            steeringColumnTiltDeg = columnTiltDeg;
             physicsConfig = config;
             drivetrain.Initialize(engineSpec);
             wheels = wheelModules;
@@ -431,7 +477,36 @@ namespace RoadTrip.Vehicle
             SetDriverInputs(0f, 0f, 0f, false);
         }
 
-        public bool TryStartEngine() => drivetrain.TryStartEngine();
+        public bool TryStartEngine()
+        {
+            if (_fuelSystem != null && !_fuelSystem.CanStartEngine(drivetrain.Spec, out string failReason))
+            {
+                drivetrain.DenyIgnition(failReason);
+                return false;
+            }
+
+            return drivetrain.TryStartEngine();
+        }
+
+        public void SetSeatTarget(float foreAftMeters, float heightMeters)
+        {
+            _driverSeat?.SetSeatTarget(foreAftMeters, heightMeters, immediate: true);
+        }
+
+        public void SetFuelCapOpen(bool open)
+        {
+            _fuelSystem?.SetFuelCapOpen(open);
+        }
+
+        public void SetTankFluids(float gasL, float dieselL, float oil2TL)
+        {
+            _fuelSystem?.SetTankFluids(gasL, dieselL, oil2TL);
+        }
+
+        public void DrainTank()
+        {
+            _fuelSystem?.DrainTank();
+        }
 
         public void SetHoodOpen(bool open)
         {
@@ -499,7 +574,17 @@ namespace RoadTrip.Vehicle
             return engineSlot.TryMount(target, ignoreAccessCheck: true);
         }
 
-        public void ToggleIgnition() => drivetrain.ToggleIgnition();
+        public void ToggleIgnition()
+        {
+            if (!drivetrain.IsEngineRunning && _fuelSystem != null &&
+                !_fuelSystem.CanStartEngine(drivetrain.Spec, out string failReason))
+            {
+                drivetrain.DenyIgnition(failReason);
+                return;
+            }
+
+            drivetrain.ToggleIgnition();
+        }
         public void ToggleTransmissionMode() => drivetrain.ToggleTransmissionMode();
         public void ShiftUp() => drivetrain.ShiftUp();
         public void ShiftDown() => drivetrain.ShiftDown();
@@ -531,6 +616,31 @@ namespace RoadTrip.Vehicle
 
             float avgDrivenAngVel = drivenCount > 0 ? drivenAngVelSum / drivenCount : 0f;
 
+            float fuelPowerMult = 1f;
+            if (_fuelSystem != null)
+            {
+                _fuelSystem.StepFuelConsumption(
+                    drivetrain.Spec,
+                    drivetrain.IsEngineRunning,
+                    drivetrain.CurrentRpm,
+                    _throttleInput,
+                    dt,
+                    out bool shouldStall,
+                    out string stallReason);
+
+                if (shouldStall && drivetrain.IsEngineRunning)
+                {
+                    drivetrain.ForceStall(stallReason);
+                }
+
+                fuelPowerMult = _fuelSystem.CurrentPowerMultiplier;
+                if (_fuelSystem.CurrentSputterIntensity > 0.01f && drivetrain.IsEngineRunning)
+                {
+                    float sputterWave = Mathf.Sin(Time.fixedTime * 19f) * 0.5f + 0.5f;
+                    fuelPowerMult *= Mathf.Lerp(1f, 0.55f, _fuelSystem.CurrentSputterIntensity * sputterWave);
+                }
+            }
+
             drivetrain.Step(
                 _throttleInput,
                 _brakeInput,
@@ -539,7 +649,8 @@ namespace RoadTrip.Vehicle
                 dt,
                 physicsConfig,
                 out float totalDriveTorqueNm,
-                out float serviceBrakeInput);
+                out float serviceBrakeInput,
+                fuelPowerMult);
 
             float perDrivenWheelTorque = drivenCount > 0 ? totalDriveTorqueNm / drivenCount : 0f;
 

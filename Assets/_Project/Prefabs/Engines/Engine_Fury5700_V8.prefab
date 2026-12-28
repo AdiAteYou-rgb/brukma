@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 879236719731876427}
   - component: {fileID: 4114897472837418441}
   - component: {fileID: 4209624487962407255}
-  - component: {fileID: 2842206910647178077}
+  - component: {fileID: 4304621861807589857}
   m_Layer: 0
   m_Name: Engine_Fury5700_V8
   m_TagString: Untagged
@@ -175,7 +175,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.GrabbableProp
   displayName: Fury-5700 Big-Block V8 (5.7L)
   weightKg: 185
---- !u!114 &2842206910647178077
+--- !u!114 &4304621861807589857
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

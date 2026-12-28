@@ -95,6 +95,7 @@ namespace RoadTrip.Interaction
         public bool IsThirdPerson => _isThirdPerson;
         public bool IsChaseCamera => _isThirdPerson;
         public bool CanEnterVehicle { get; private set; }
+        public ModularVehicle NearbyVehicle { get; private set; }
         public bool IsCursorLocked => _isCursorLocked;
         public float CurrentOrbitDistance => IsSeated ? _smoothedVehicleDistance : _smoothedOnFootDistance;
         public float CurrentPivotY => _currentPivotY;
@@ -370,14 +371,55 @@ namespace RoadTrip.Interaction
             Vector3 velocity = horizontalVel + Vector3.up * _verticalVelocity;
             _cc.Move(velocity * Time.deltaTime);
 
-            bool grabBlocksEnter = _grabController != null && (_grabController.IsHoldingAnything || _grabController.HasSlotInteractAction);
-            CanEnterVehicle = !grabBlocksEnter && activeVehicle != null &&
-                Vector3.Distance(transform.position, activeVehicle.transform.position) <= enterVehicleRange;
+            bool grabBlocksEnter = _grabController != null &&
+                (_grabController.IsHoldingAnything || _grabController.HasSlotInteractAction || _grabController.IsHoveringFuelCap);
+            NearbyVehicle = FindNearestEnterableVehicle();
+            CanEnterVehicle = !grabBlocksEnter && NearbyVehicle != null;
 
             if (CanEnterVehicle && inputReader.WasInteractPressed())
             {
                 EnterVehicle();
             }
+        }
+
+        private ModularVehicle FindNearestEnterableVehicle()
+        {
+            var vehicles = ModularVehicle.AllVehicles;
+            ModularVehicle best = null;
+            float bestDist = enterVehicleRange;
+            Vector3 playerPos = transform.position;
+
+            for (int i = 0; i < vehicles.Count; i++)
+            {
+                ModularVehicle v = vehicles[i];
+                if (v == null)
+                {
+                    continue;
+                }
+
+                float d = Vector3.Distance(playerPos, v.transform.position);
+                if (v.DriverSeatAnchor != null)
+                {
+                    d = Mathf.Min(d, Vector3.Distance(playerPos, v.DriverSeatAnchor.position));
+                }
+                if (v.ExitDoorAnchor != null)
+                {
+                    d = Mathf.Min(d, Vector3.Distance(playerPos, v.ExitDoorAnchor.position));
+                }
+
+                if (d <= bestDist)
+                {
+                    bestDist = d;
+                    best = v;
+                }
+            }
+
+            if (best == null && activeVehicle != null && Vector3.Distance(playerPos, activeVehicle.transform.position) <= enterVehicleRange)
+            {
+                return activeVehicle;
+            }
+
+            return best;
         }
 
         private void UpdateThirdPersonOnFootCamera()
@@ -546,11 +588,13 @@ namespace RoadTrip.Interaction
 
         public void EnterVehicle()
         {
-            if (activeVehicle == null)
+            ModularVehicle target = NearbyVehicle != null ? NearbyVehicle : activeVehicle;
+            if (target == null)
             {
                 return;
             }
 
+            activeVehicle = target;
             _grabController?.DropHeldObject();
 
             IsSeated = true;
@@ -583,6 +627,21 @@ namespace RoadTrip.Interaction
             {
                 floatingOrigin.TrackedTarget = activeVehicle.transform;
             }
+        }
+
+        public bool EnterVehicleByName(string vehicleName)
+        {
+            var vehicles = ModularVehicle.AllVehicles;
+            for (int i = 0; i < vehicles.Count; i++)
+            {
+                if (vehicles[i] != null && (vehicles[i].gameObject.name == vehicleName || vehicles[i].DisplayName == vehicleName))
+                {
+                    NearbyVehicle = vehicles[i];
+                    EnterVehicle();
+                    return true;
+                }
+            }
+            return false;
         }
 
         public void ExitVehicle()
