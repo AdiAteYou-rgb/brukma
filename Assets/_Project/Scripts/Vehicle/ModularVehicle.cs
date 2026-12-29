@@ -59,6 +59,7 @@ namespace RoadTrip.Vehicle
         private DriverSeatController _driverSeat;
         private VehicleFuelSystem _fuelSystem;
         private DashboardGaugeCluster _gaugeCluster;
+        private VehicleCockpitAnimator _cockpitAnimator;
 
         public string DisplayName => vehicleDisplayName;
         public VehiclePhysicsConfig PhysicsConfig => physicsConfig;
@@ -74,6 +75,7 @@ namespace RoadTrip.Vehicle
         public DriverSeatController DriverSeat => _driverSeat;
         public VehicleFuelSystem FuelSystem => _fuelSystem;
         public DashboardGaugeCluster GaugeCluster => _gaugeCluster;
+        public VehicleCockpitAnimator CockpitAnimator => _cockpitAnimator;
 
         // Read-only telemetry for HUD and automated PlayMode verification.
         public float SpeedMs { get; private set; }
@@ -98,6 +100,13 @@ namespace RoadTrip.Vehicle
         public float CurrentThrottle => _throttleInput;
         public float CurrentBrake => _brakeInput;
         public bool IsHandbrakeHeld => _handbrakeInput;
+        public float ThrottlePedalAngleDeg => _cockpitAnimator != null ? _cockpitAnimator.ThrottlePedalAngleDeg : 0f;
+        public float BrakePedalAngleDeg => _cockpitAnimator != null ? _cockpitAnimator.BrakePedalAngleDeg : 0f;
+        public float ClutchPedalAngleDeg => _cockpitAnimator != null ? _cockpitAnimator.ClutchPedalAngleDeg : 0f;
+        public float GearShifterGateDeg => _cockpitAnimator != null ? _cockpitAnimator.GearShifterGateDeg : 0f;
+        public float GearShifterEngageDeg => _cockpitAnimator != null ? _cockpitAnimator.GearShifterEngageDeg : 0f;
+        public float HandbrakeAngleDeg => _cockpitAnimator != null ? _cockpitAnimator.HandbrakeAngleDeg : 0f;
+        public bool IsShiftingGears => _cockpitAnimator != null && _cockpitAnimator.IsShiftingGears;
         public bool IsDriverSeated { get; set; }
 
         private void OnEnable()
@@ -124,6 +133,7 @@ namespace RoadTrip.Vehicle
             _driverSeat = GetComponent<DriverSeatController>();
             _fuelSystem = GetComponent<VehicleFuelSystem>();
             _gaugeCluster = GetComponentInChildren<DashboardGaugeCluster>(true);
+            _cockpitAnimator = GetComponent<VehicleCockpitAnimator>();
 
             ResolveSlotReferences();
             InitializeSlotsAndDrivetrain();
@@ -470,6 +480,16 @@ namespace RoadTrip.Vehicle
         public void ApplyTestThrottle(float value)
         {
             SetDriverInputs(value, 0f, 0f, false);
+        }
+
+        public void ApplyTestBrake(float value)
+        {
+            SetDriverInputs(0f, value, 0f, false);
+        }
+
+        public void ApplyTestHandbrake(bool held)
+        {
+            SetDriverInputs(0f, 0f, 0f, held);
         }
 
         public void ReleaseTestInputs()

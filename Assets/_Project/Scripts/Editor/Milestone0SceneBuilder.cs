@@ -181,6 +181,28 @@ namespace RoadTrip.Editor
             Material matFuelDial = BuildDialMaterial("M_FuelDial", $"{GaugesTexDir}/T_FuelDial.png", 100, DialKind.Fuel);
             Material matRpmDial = BuildDialMaterial("M_RpmDial", $"{GaugesTexDir}/T_RpmDial.png", 6, DialKind.Rpm);
 
+            // Authentic 1972 Wartburg 353 Blender 5.3 interior materials (100% URP Lit).
+            var interiorMats = new System.Collections.Generic.Dictionary<string, Material>
+            {
+                { "M_DashBlackVinyl", GetOrCreateLitMaterial("M_DashBlackVinyl", new Color(0.08f, 0.08f, 0.09f), 0.02f, 0.34f) },
+                { "M_DashLowerCream", matDashLowerCream },
+                { "M_DoorUpperCream", GetOrCreateLitMaterial("M_DoorUpperCream", new Color(0.89f, 0.88f, 0.82f), 0.08f, 0.64f) },
+                { "M_TrimChrome", matChrome },
+                { "M_BakeliteBlack", GetOrCreateLitMaterial("M_BakeliteBlack", new Color(0.06f, 0.06f, 0.07f), 0.05f, 0.66f) },
+                { "M_ParcelTrayBlack", GetOrCreateLitMaterial("M_ParcelTrayBlack", new Color(0.10f, 0.10f, 0.11f), 0.03f, 0.26f) },
+                { "M_SteeringIvory", matSteeringIvory },
+                { "M_SeatFabricBeige", matSeatBeige },
+                { "M_SeatVinylTan", GetOrCreateLitMaterial("M_SeatVinylTan", new Color(0.66f, 0.54f, 0.41f), 0.02f, 0.42f) },
+                { "M_DoorCardTan", GetOrCreateLitMaterial("M_DoorCardTan", new Color(0.65f, 0.53f, 0.40f), 0.02f, 0.38f) },
+                { "M_CarpetTan", GetOrCreateLitMaterial("M_CarpetTan", new Color(0.46f, 0.39f, 0.30f), 0.0f, 0.12f) },
+                { "M_RubberPedal", GetOrCreateLitMaterial("M_RubberPedal", new Color(0.08f, 0.08f, 0.09f), 0.0f, 0.24f) },
+                { "M_HeadlinerCream", GetOrCreateLitMaterial("M_HeadlinerCream", new Color(0.82f, 0.80f, 0.74f), 0.0f, 0.18f) },
+                { "M_MirrorGlass", GetOrCreateLitMaterial("M_MirrorGlass", new Color(0.88f, 0.92f, 0.94f), 0.95f, 0.96f) },
+                { "M_RadioFace", GetOrCreateLitMaterial("M_RadioFace", new Color(0.18f, 0.18f, 0.20f), 0.35f, 0.58f) },
+                { "M_RadioDialScale", GetOrCreateLitMaterial("M_RadioDialScale", new Color(0.84f, 0.78f, 0.56f), 0.05f, 0.62f) },
+                { "M_AccentRed", GetOrCreateLitMaterial("M_AccentRed", new Color(0.68f, 0.14f, 0.11f), 0.05f, 0.56f) }
+            };
+
             // Build 5 reusable swappable engine prefabs.
             GameObject prefab2Stroke = BuildEnginePrefab("Engine_Volks601_2Stroke", $"{EnginesModelsDir}/Engine_Volks601_2Stroke.obj", matEngineAlu, spec2Stroke);
             GameObject prefabWartburgI3 = BuildEnginePrefab("Engine_Wartburg353_2StrokeI3", $"{EnginesModelsDir}/Engine_Wartburg353_2StrokeI3.obj", matEngineWartburgTeal, specWartburg);
@@ -230,7 +252,8 @@ namespace RoadTrip.Editor
                 matSpeedo140,
                 matFuelDial,
                 matRpmDial,
-                matNeedleOrange);
+                matNeedleOrange,
+                interiorMats);
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -765,7 +788,8 @@ namespace RoadTrip.Editor
             Material matSpeedoDial,
             Material matFuelDial,
             Material matRpmDial,
-            Material matNeedleOrange)
+            Material matNeedleOrange,
+            System.Collections.Generic.Dictionary<string, Material> interiorMats)
         {
             GameObject root = new GameObject("Wartburg353_1972");
             Rigidbody rb = root.AddComponent<Rigidbody>();
@@ -807,6 +831,7 @@ namespace RoadTrip.Editor
                 massKg: 18f,
                 inertia: 3.1f);
             CreateScultaMeshPart("DoorLeft_Chrome", doorLeftHinge.transform, $"{WartburgModelsDir}/Wartburg353_DoorLeftChrome.obj", new Vector3(0.78f, -0.30f, -0.70f), Quaternion.identity, matChrome);
+            InstantiateBlenderFbxPart("DoorLeft_Interior", doorLeftHinge.transform, $"{WartburgModelsDir}/Wartburg353_DoorLeftInterior.fbx", new Vector3(0.78f, -0.30f, -0.70f), Quaternion.identity, interiorMats, matDashLower);
 
             VehicleHingedPart doorRightHinge = CreateHingedPanel(
                 "DoorRight_Hinge",
@@ -823,6 +848,7 @@ namespace RoadTrip.Editor
                 massKg: 18f,
                 inertia: 3.1f);
             CreateScultaMeshPart("DoorRight_Chrome", doorRightHinge.transform, $"{WartburgModelsDir}/Wartburg353_DoorRightChrome.obj", new Vector3(-0.78f, -0.30f, -0.70f), Quaternion.identity, matChrome);
+            InstantiateBlenderFbxPart("DoorRight_Interior", doorRightHinge.transform, $"{WartburgModelsDir}/Wartburg353_DoorRightInterior.fbx", new Vector3(-0.78f, -0.30f, -0.70f), Quaternion.identity, interiorMats, matDashLower);
 
             VehicleHingedPart hoodHinge = CreateHingedPanel(
                 "Hood_Hinge",
@@ -899,9 +925,18 @@ namespace RoadTrip.Editor
             CreateScultaMeshPart("TaillightsAmber", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_TaillightsAmber.obj", Vector3.zero, Quaternion.identity, matTurnSignalAmber);
             CreateScultaMeshPart("TaillightsWhite", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_TaillightsWhite.obj", Vector3.zero, Quaternion.identity, matReverseWhite);
             CreateScultaMeshPart("GlassPanes", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Glass.obj", Vector3.zero, Quaternion.identity, matGlass);
-            CreateScultaMeshPart("DashboardUpper", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_Dashboard.obj", Vector3.zero, Quaternion.identity, matDashUpper);
-            CreateScultaMeshPart("DashboardLower", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_DashboardLower.obj", Vector3.zero, Quaternion.identity, matDashLower);
-            CreateScultaMeshPart("SteeringWheel", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_SteeringWheel.obj", Vector3.zero, Quaternion.identity, matSteeringIvory);
+
+            // Museum-exact 1972 Wartburg 353 interior modeled in local Blender 5.3.1!
+            InstantiateBlenderFbxPart("InteriorCabin", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_InteriorCabin.fbx", Vector3.zero, Quaternion.identity, interiorMats, matDashUpper);
+            InstantiateBlenderFbxPart("SteeringWheel", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_BlenderSteeringWheel.fbx", Vector3.zero, Quaternion.identity, interiorMats, matSteeringIvory);
+
+            // 5 individually pivot-origined animated mechanical controls!
+            GameObject pedalClutch = InstantiateBlenderFbxPart("Pedal_Clutch", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_PedalClutch.fbx", new Vector3(-0.48f, 0.26f, 0.66f), Quaternion.identity, interiorMats, matTrim);
+            GameObject pedalBrake = InstantiateBlenderFbxPart("Pedal_Brake", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_PedalBrake.fbx", new Vector3(-0.36f, 0.26f, 0.66f), Quaternion.identity, interiorMats, matTrim);
+            GameObject pedalGas = InstantiateBlenderFbxPart("Pedal_Gas", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_PedalGas.fbx", new Vector3(-0.22f, -0.036f, 0.50f), Quaternion.identity, interiorMats, matTrim);
+            GameObject gearShifter = InstantiateBlenderFbxPart("GearShifter_Column", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_GearShifterColumn.fbx", new Vector3(-0.31f, 0.58f, 0.33f), Quaternion.identity, interiorMats, matChrome);
+            Transform shiftKnobGrip = CreateAnchor(gearShifter.transform, "ShiftKnobGrip", new Vector3(0.20f, 0.03f, -0.03f));
+            GameObject handbrakeLever = InstantiateBlenderFbxPart("Handbrake_Lever", bodyGroup.transform, $"{WartburgModelsDir}/Wartburg353_HandbrakeLever.fbx", new Vector3(0.00f, 0.00f, -0.02f), Quaternion.identity, interiorMats, matTrim);
 
             // Anchors (aligned cleanly to real-world low cabin height!).
             Transform seatAnchor = CreateAnchor(root.transform, "DriverSeatAnchor", new Vector3(-0.36f, 0.85f, -0.10f));
@@ -916,7 +951,9 @@ namespace RoadTrip.Editor
                 new Vector3(-0.36f, -0.04f, -0.08f),
                 new Vector3(0.36f, -0.04f, -0.08f),
                 matSeatBeige,
-                matTrim);
+                matTrim,
+                $"{WartburgModelsDir}/Wartburg353_BlenderDriverSeat.fbx",
+                interiorMats);
 
             // 4 modular SphereCast wheels (R = 0.31m, 24-slot radial rims + domed chrome hubcaps, planted stance!).
             WheelSuspensionModule[] wheelModules = new WheelSuspensionModule[4];
@@ -972,6 +1009,17 @@ namespace RoadTrip.Editor
                 matChrome,
                 matNeedleOrange);
 
+            // Wire live pedal pressing, handbrake & 3-stage Lenkradschaltung column gearshift animations!
+            VehicleCockpitAnimator cockpitAnimator = root.AddComponent<VehicleCockpitAnimator>();
+            cockpitAnimator.Configure(
+                vehicle,
+                pedalGas.transform,
+                pedalBrake.transform,
+                pedalClutch.transform,
+                gearShifter.transform,
+                shiftKnobGrip,
+                handbrakeLever.transform);
+
             GameObject savedPrefab = PrefabUtility.SaveAsPrefabAsset(root, WartburgPrefabPath);
             Object.DestroyImmediate(root);
             return savedPrefab;
@@ -984,27 +1032,38 @@ namespace RoadTrip.Editor
             Vector3 driverSeatBasePos,
             Vector3 passengerSeatBasePos,
             Material matSeatVinyl,
-            Material matTrim)
+            Material matTrim,
+            string blenderSeatFbxPath = null,
+            System.Collections.Generic.Dictionary<string, Material> interiorMats = null)
         {
             // Fixed floor slide rails beneath driver seat so fore/aft adjustment reads clearly.
             CreateBox("DriverRail_L", bodyParent, driverSeatBasePos + new Vector3(-0.16f, 0.01f, 0f), new Vector3(0.032f, 0.025f, 0.62f), matTrim);
             CreateBox("DriverRail_R", bodyParent, driverSeatBasePos + new Vector3(0.16f, 0.01f, 0f), new Vector3(0.032f, 0.025f, 0.62f), matTrim);
 
-            GameObject driverSeatGo = CreateScultaMeshPart(
-                "DriverSeat",
-                bodyParent,
-                $"{WartburgModelsDir}/Wartburg353_DriverSeat.obj",
-                driverSeatBasePos,
-                Quaternion.identity,
-                matSeatVinyl);
+            GameObject driverSeatGo;
+            if (!string.IsNullOrEmpty(blenderSeatFbxPath) && interiorMats != null)
+            {
+                driverSeatGo = InstantiateBlenderFbxPart("DriverSeat", bodyParent, blenderSeatFbxPath, driverSeatBasePos, Quaternion.identity, interiorMats, matSeatVinyl);
+                InstantiateBlenderFbxPart("PassengerSeat", bodyParent, blenderSeatFbxPath, passengerSeatBasePos, Quaternion.identity, interiorMats, matSeatVinyl);
+            }
+            else
+            {
+                driverSeatGo = CreateScultaMeshPart(
+                    "DriverSeat",
+                    bodyParent,
+                    $"{WartburgModelsDir}/Wartburg353_DriverSeat.obj",
+                    driverSeatBasePos,
+                    Quaternion.identity,
+                    matSeatVinyl);
 
-            CreateScultaMeshPart(
-                "PassengerSeat",
-                bodyParent,
-                $"{WartburgModelsDir}/Wartburg353_DriverSeat.obj",
-                passengerSeatBasePos,
-                Quaternion.identity,
-                matSeatVinyl);
+                CreateScultaMeshPart(
+                    "PassengerSeat",
+                    bodyParent,
+                    $"{WartburgModelsDir}/Wartburg353_DriverSeat.obj",
+                    passengerSeatBasePos,
+                    Quaternion.identity,
+                    matSeatVinyl);
+            }
 
             DriverSeatController ctrl = vehicleRoot.AddComponent<DriverSeatController>();
             ctrl.Configure(driverSeatGo.transform, seatAnchor, -0.16f, 0.14f, -0.07f, 0.10f);
@@ -1635,6 +1694,75 @@ namespace RoadTrip.Editor
             Transform spout = CreateAnchor(go.transform, "PourSpout", new Vector3(0.08f, 0.24f, 0f));
             FluidContainer fc = go.AddComponent<FluidContainer>();
             fc.Configure(displayName, capacityL, gasL, dieselL, oil2TL, 0f, pourRateLPS, spout, syncRigidbodyMass: true, dryMassKg: emptyMassKg);
+            return go;
+        }
+
+        private static GameObject InstantiateBlenderFbxPart(
+            string name,
+            Transform parent,
+            string fbxAssetPath,
+            Vector3 localPos,
+            Quaternion localRot,
+            System.Collections.Generic.Dictionary<string, Material> materialMap,
+            Material fallbackMat)
+        {
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(fbxAssetPath);
+            if (asset == null)
+            {
+                Debug.LogError($"[Milestone0] Failed to load Blender FBX at '{fbxAssetPath}'. Falling back to cube.");
+                return CreateBox(name, parent, localPos, Vector3.one * 0.15f, fallbackMat, localRot);
+            }
+
+            MeshFilter srcMf = asset.GetComponentInChildren<MeshFilter>(true);
+            MeshRenderer srcMr = asset.GetComponentInChildren<MeshRenderer>(true);
+            if (srcMf == null || srcMf.sharedMesh == null)
+            {
+                Debug.LogError($"[Milestone0] Blender FBX '{fbxAssetPath}' contains no MeshFilter.");
+                return CreateBox(name, parent, localPos, Vector3.one * 0.15f, fallbackMat, localRot);
+            }
+
+            GameObject go = new GameObject(name);
+            if (parent != null)
+            {
+                go.transform.SetParent(parent, false);
+            }
+
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot;
+
+            MeshFilter mf = go.AddComponent<MeshFilter>();
+            mf.sharedMesh = srcMf.sharedMesh;
+            MeshRenderer mr = go.AddComponent<MeshRenderer>();
+
+            Material[] srcMats = srcMr != null ? srcMr.sharedMaterials : new Material[0];
+            Material[] mapped = new Material[Mathf.Max(1, mf.sharedMesh.subMeshCount)];
+            for (int i = 0; i < mapped.Length; i++)
+            {
+                string slotName = (i < srcMats.Length && srcMats[i] != null) ? srcMats[i].name : string.Empty;
+                Material resolved = fallbackMat;
+                if (!string.IsNullOrEmpty(slotName) && materialMap != null)
+                {
+                    if (materialMap.TryGetValue(slotName, out Material exact))
+                    {
+                        resolved = exact;
+                    }
+                    else
+                    {
+                        foreach (var kv in materialMap)
+                        {
+                            if (slotName.StartsWith(kv.Key))
+                            {
+                                resolved = kv.Value;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                mapped[i] = resolved;
+            }
+
+            mr.sharedMaterials = mapped;
             return go;
         }
 

@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 3837284739477945398}
   - component: {fileID: 1262837021163290320}
   - component: {fileID: 4928310019163567855}
-  - component: {fileID: 220376460205346055}
+  - component: {fileID: 2224910671018142542}
   m_Layer: 0
   m_Name: Engine_Volks601_2Stroke
   m_TagString: Untagged
@@ -175,7 +175,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.GrabbableProp
   displayName: Volks-601 2-Stroke Twin (0.6L)
   weightKg: 42
---- !u!114 &220376460205346055
+--- !u!114 &2224910671018142542
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
