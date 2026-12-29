@@ -13,8 +13,8 @@ namespace RoadTrip.Editor
 {
     /// <summary>
     /// Idempotent builder for Milestone 0 + Engine Slot Swapping: creates stylized URP materials,
-    /// Vehicle/Engine ScriptableObjects (The Long Drive specs), 4 swappable Sculta Engine prefabs,
-    /// the modular Volks601_Prototype prefab with an EngineSlot, and the TestTrack.unity scene.
+    /// Vehicle/Engine ScriptableObjects (The Long Drive specs), 5 swappable Sculta Engine prefabs,
+    /// the modular Trabant601 prefab with an EngineSlot, and the TestTrack.unity scene.
     /// </summary>
     public static class Milestone0SceneBuilder
     {
@@ -24,13 +24,13 @@ namespace RoadTrip.Editor
         private const string VehiclePrefabsDir = "Assets/_Project/Prefabs/Vehicles";
         private const string EnginePrefabsDir = "Assets/_Project/Prefabs/Engines";
         private const string ScenesDir = "Assets/_Project/Scenes";
-        private const string VolksModelsDir = "Assets/_Project/Art/Models/Vehicles/Volks601";
+        private const string TrabantModelsDir = "Assets/_Project/Art/Models/Vehicles/Trabant601";
         private const string WartburgModelsDir = "Assets/_Project/Art/Models/Vehicles/Wartburg353";
         private const string EnginesModelsDir = "Assets/_Project/Art/Models/Engines";
         private const string PropsModelsDir = "Assets/_Project/Art/Models/Props";
         private const string InputActionsPath = "Assets/_Project/Data/Input/RoadTrip_InputActions.inputactions";
         private const string ScenePath = ScenesDir + "/TestTrack.unity";
-        private const string PrefabPath = VehiclePrefabsDir + "/Volks601_Prototype.prefab";
+        private const string PrefabPath = VehiclePrefabsDir + "/Trabant601.prefab";
         private const string WartburgPrefabPath = VehiclePrefabsDir + "/Wartburg353_1972.prefab";
 
         [MenuItem("Tools/RoadTrip/Build Milestone 0 TestTrack")]
@@ -60,8 +60,8 @@ namespace RoadTrip.Editor
                 engineBrakeNm: 24f,
                 BuildTwoStrokeTorqueCurve());
             EngineSpecConfig spec2Stroke = GetOrCreateEngineSpecAsset(
-                "Volks601_EngineSpec.asset",
-                "Volks-601 2-Stroke Twin (0.6L)",
+                "Trabant601_EngineSpec.asset",
+                "Trabant 601 2-Stroke Twin (0.6L)",
                 EngineFuelType.TwoStrokeMix,
                 EngineCoolingType.AirCooled,
                 displacementL: 0.6f,
@@ -132,7 +132,8 @@ namespace RoadTrip.Editor
                 BuildDieselTorqueCurve());
 
             // Create cohesive Jalopy-inspired low-poly palette + crisp car paint & engine materials.
-            Material matPaint = GetOrCreateLitMaterial("M_VolksPaint", new Color(0.47f, 0.62f, 0.72f), 0.08f, 0.78f);
+            Material matPaint = GetOrCreateLitMaterial("M_TrabantPaint", new Color(0.56f, 0.74f, 0.83f), 0.06f, 0.80f);
+            Material matTrabantGrilleAlu = GetOrCreateLitMaterial("M_TrabantGrilleAlu", new Color(0.82f, 0.84f, 0.86f), 0.78f, 0.62f);
             Material matTrim = GetOrCreateLitMaterial("M_TrimDark", new Color(0.15f, 0.16f, 0.18f), 0.1f, 0.28f);
             Material matChrome = GetOrCreateLitMaterial("M_Chrome", new Color(0.85f, 0.87f, 0.89f), 0.85f, 0.90f);
             Material matRubber = GetOrCreateLitMaterial("M_TireRubber", new Color(0.11f, 0.12f, 0.13f), 0.0f, 0.14f);
@@ -203,31 +204,55 @@ namespace RoadTrip.Editor
                 { "M_AccentRed", GetOrCreateLitMaterial("M_AccentRed", new Color(0.68f, 0.14f, 0.11f), 0.05f, 0.56f) }
             };
 
+            // Authentic Trabant 601 Blender 4.1 interior materials (100% URP Lit).
+            var trabantInteriorMats = new System.Collections.Generic.Dictionary<string, Material>
+            {
+                { "M_DashBlackVinyl", interiorMats["M_DashBlackVinyl"] },
+                { "M_TrabantPaint", matPaint },
+                { "M_TrimChrome", matChrome },
+                { "M_BakeliteBlack", interiorMats["M_BakeliteBlack"] },
+                { "M_ParcelTrayBlack", interiorMats["M_ParcelTrayBlack"] },
+                { "M_SteeringIvory", matSteeringIvory },
+                { "M_TrabantSeatFabric", GetOrCreateLitMaterial("M_TrabantSeatFabric", new Color(0.28f, 0.29f, 0.31f), 0.0f, 0.16f) },
+                { "M_TrabantSeatVinyl", GetOrCreateLitMaterial("M_TrabantSeatVinyl", new Color(0.14f, 0.145f, 0.155f), 0.02f, 0.42f) },
+                { "M_TrabantDoorCard", GetOrCreateLitMaterial("M_TrabantDoorCard", new Color(0.52f, 0.53f, 0.54f), 0.02f, 0.38f) },
+                { "M_TrabantDoorLower", GetOrCreateLitMaterial("M_TrabantDoorLower", new Color(0.18f, 0.19f, 0.20f), 0.02f, 0.36f) },
+                { "M_RubberPedal", interiorMats["M_RubberPedal"] },
+                { "M_TrabantHeadliner", GetOrCreateLitMaterial("M_TrabantHeadliner", new Color(0.78f, 0.79f, 0.76f), 0.0f, 0.18f) },
+                { "M_MirrorGlass", interiorMats["M_MirrorGlass"] },
+                { "M_AccentRed", interiorMats["M_AccentRed"] }
+            };
+
             // Build 5 reusable swappable engine prefabs.
-            GameObject prefab2Stroke = BuildEnginePrefab("Engine_Volks601_2Stroke", $"{EnginesModelsDir}/Engine_Volks601_2Stroke.obj", matEngineAlu, spec2Stroke);
+            GameObject prefab2Stroke = BuildEnginePrefab("Engine_Trabant601_2Stroke", $"{EnginesModelsDir}/Engine_Volks601_2Stroke.obj", matEngineAlu, spec2Stroke);
             GameObject prefabWartburgI3 = BuildEnginePrefab("Engine_Wartburg353_2StrokeI3", $"{EnginesModelsDir}/Engine_Wartburg353_2StrokeI3.obj", matEngineWartburgTeal, specWartburg);
             GameObject prefabGolf = BuildEnginePrefab("Engine_Golf1800_I4", $"{EnginesModelsDir}/Engine_Golf1800_I4.obj", matEngineSteel, specGolf);
             GameObject prefabV8 = BuildEnginePrefab("Engine_Fury5700_V8", $"{EnginesModelsDir}/Engine_Fury5700_V8.obj", matEngineV8Red, specV8);
             GameObject prefabDiesel = BuildEnginePrefab("Engine_Ikarus10300_Diesel", $"{EnginesModelsDir}/Engine_Ikarus10300_Diesel.obj", matEngineDieselOlive, specDiesel);
 
-            GameObject vehiclePrefab = BuildVehiclePrefab(
+            GameObject vehiclePrefab = BuildTrabant601Prefab(
                 physicsConfig,
                 spec2Stroke,
                 prefab2Stroke,
                 matPaint,
+                matTrabantGrilleAlu,
                 matTrim,
                 matChrome,
                 matRubber,
+                matRubberBlack,
                 matHubcap,
                 matGlass,
                 matHeadlight,
-                matTaillight,
-                matInterior,
+                matGrilleBlack,
+                matTurnSignalAmber,
+                matTaillightRed,
+                matReverseWhite,
                 matSeatVinyl,
                 matSpeedo120,
                 matFuelDial,
                 matRpmDial,
-                matNeedleOrange);
+                matNeedleOrange,
+                trabantInteriorMats);
 
             GameObject wartburgPrefab = BuildWartburg353Prefab(
                 wartburgPhysicsConfig,
@@ -263,10 +288,10 @@ namespace RoadTrip.Editor
             // World geometry & surface tests.
             BuildTestTrackWorld(matDesert, matAsphalt, matRoadLine, matMud, matGarage, matBrick, matPost);
 
-            // Spawn Volks-601 at origin facing +Z.
+            // Spawn Trabant 601 at origin facing +Z (exact planted stance!).
             GameObject vehicleInstance = (GameObject)PrefabUtility.InstantiatePrefab(vehiclePrefab, scene);
-            vehicleInstance.name = "Volks601_Prototype";
-            vehicleInstance.transform.SetPositionAndRotation(new Vector3(0f, 0.45f, 0f), Quaternion.identity);
+            vehicleInstance.name = "Trabant601";
+            vehicleInstance.transform.SetPositionAndRotation(new Vector3(0f, 0.36f, 0f), Quaternion.identity);
             ModularVehicle vehicle = vehicleInstance.GetComponent<ModularVehicle>();
 
             // Spawn 1972 Wartburg 353 nearby on the roadside shoulder — exact planted ride height!
@@ -293,7 +318,7 @@ namespace RoadTrip.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log("[Milestone0] Built TestTrack.unity, 5 Sculta Engine prefabs, Volks601_Prototype.prefab, and Wartburg353_1972.prefab successfully.");
+            Debug.Log("[Milestone0] Built TestTrack.unity, 5 Sculta Engine prefabs, Trabant601.prefab, and Wartburg353_1972.prefab successfully.");
         }
 
         private static void EnsureFolders()
@@ -319,7 +344,7 @@ namespace RoadTrip.Editor
 
         private static VehiclePhysicsConfig GetOrCreatePhysicsConfig()
         {
-            string path = VehiclesDataDir + "/Volks601_PhysicsConfig.asset";
+            string path = VehiclesDataDir + "/Trabant601_PhysicsConfig.asset";
             VehiclePhysicsConfig cfg = AssetDatabase.LoadAssetAtPath<VehiclePhysicsConfig>(path);
             if (cfg == null)
             {
@@ -328,7 +353,18 @@ namespace RoadTrip.Editor
                 AssetDatabase.CreateAsset(cfg, path);
             }
 
-            cfg.ConfigureTransmission(new[] { 3.9f, 2.35f, 1.52f, 0.92f }, -3.6f, 3.7f, 0.88f);
+            cfg.ConfigureTransmission(new[] { 4.08f, 2.32f, 1.52f, 1.03f }, -3.8f, 3.95f, 0.88f);
+            cfg.ConfigureChassisAndSuspension(
+                massKg: 615f,
+                comOffset: new Vector3(0f, 0.24f, 0.08f),
+                spring: 18500f,
+                damper: 1800f,
+                antiRoll: 5200f,
+                maxForce: 18000f,
+                restLen: 0.30f,
+                travel: 0.20f,
+                radius: 0.29f,
+                width: 0.17f);
             EditorUtility.SetDirty(cfg);
             return cfg;
         }
@@ -547,125 +583,133 @@ namespace RoadTrip.Editor
             return saved;
         }
 
-        private static GameObject BuildVehiclePrefab(
+        private static GameObject BuildTrabant601Prefab(
             VehiclePhysicsConfig physicsConfig,
             EngineSpecConfig stockEngineSpec,
             GameObject stockEnginePrefab,
             Material matPaint,
+            Material matGrilleAlu,
             Material matTrim,
             Material matChrome,
             Material matRubber,
+            Material matRubberBlack,
             Material matHubcap,
             Material matGlass,
             Material matHeadlight,
-            Material matTaillight,
-            Material matInterior,
+            Material matGrilleBlack,
+            Material matTurnSignalAmber,
+            Material matTaillightRed,
+            Material matReverseWhite,
             Material matSeatVinyl,
             Material matSpeedoDial,
             Material matFuelDial,
             Material matRpmDial,
-            Material matNeedleOrange)
+            Material matNeedleOrange,
+            System.Collections.Generic.Dictionary<string, Material> interiorMats)
         {
-            GameObject root = new GameObject("Volks601_Prototype");
+            GameObject root = new GameObject("Trabant601");
             Rigidbody rb = root.AddComponent<Rigidbody>();
             rb.mass = physicsConfig.ChassisMassKg;
 
-            // Compound chassis colliders leave doorways, engine bay, and trunk cavity genuinely open.
-            AddBoxCollider(root, new Vector3(0f, 0.16f, 0f), new Vector3(1.48f, 0.12f, 3.64f));          // FloorPan
-            AddBoxCollider(root, new Vector3(0f, 0.44f, 1.74f), new Vector3(1.52f, 0.44f, 0.18f));       // FrontNose
-            AddBoxCollider(root, new Vector3(0f, 0.44f, -1.76f), new Vector3(1.52f, 0.44f, 0.12f));      // RearTail
-            AddBoxCollider(root, new Vector3(0f, 0.48f, 0.79f), new Vector3(1.48f, 0.56f, 0.24f));       // Firewall
-            AddBoxCollider(root, new Vector3(0f, 0.48f, -1.035f), new Vector3(1.48f, 0.54f, 0.29f));     // RearBulkhead
-            AddBoxCollider(root, new Vector3(-0.675f, 0.44f, 1.28f), new Vector3(0.17f, 0.44f, 0.80f));  // FrontFender_L
-            AddBoxCollider(root, new Vector3(0.675f, 0.44f, 1.28f), new Vector3(0.17f, 0.44f, 0.80f));   // FrontFender_R
-            AddBoxCollider(root, new Vector3(-0.67f, 0.46f, -1.44f), new Vector3(0.18f, 0.46f, 0.60f));  // RearFender_L
-            AddBoxCollider(root, new Vector3(0.67f, 0.46f, -1.44f), new Vector3(0.18f, 0.46f, 0.60f));   // RearFender_R
-            AddBoxCollider(root, new Vector3(-0.695f, 0.48f, -0.52f), new Vector3(0.13f, 0.54f, 0.76f)); // RearQuarter_L
-            AddBoxCollider(root, new Vector3(0.695f, 0.48f, -0.52f), new Vector3(0.13f, 0.54f, 0.76f));  // RearQuarter_R
-            AddBoxCollider(root, new Vector3(0f, 1.28f, -0.11f), new Vector3(1.46f, 0.08f, 1.38f));      // Roof
+            // Compound chassis colliders aligned to photo-faithful Trabant 601 stance (Y=-0.10..+1.15, Z=-1.78..+1.76),
+            // leaving wide 2-door portals, engine bay, trunk cavity, and rear-right fuel port open.
+            AddBoxCollider(root, new Vector3(0f, -0.05f, -0.02f), new Vector3(1.38f, 0.10f, 3.36f));       // FloorPan
+            AddBoxCollider(root, new Vector3(0f, 0.24f, 1.66f), new Vector3(1.42f, 0.42f, 0.18f));         // FrontNose
+            AddBoxCollider(root, new Vector3(0f, 0.26f, -1.70f), new Vector3(1.42f, 0.42f, 0.14f));        // RearTail
+            AddBoxCollider(root, new Vector3(0f, 0.26f, 0.64f), new Vector3(1.38f, 0.50f, 0.16f));         // Firewall
+            AddBoxCollider(root, new Vector3(0f, 0.28f, -1.10f), new Vector3(1.38f, 0.48f, 0.18f));        // RearBulkhead
+            AddBoxCollider(root, new Vector3(-0.66f, 0.24f, 1.15f), new Vector3(0.16f, 0.44f, 0.86f));     // FrontFender_L
+            AddBoxCollider(root, new Vector3(0.66f, 0.24f, 1.15f), new Vector3(0.16f, 0.44f, 0.86f));      // FrontFender_R
+            AddBoxCollider(root, new Vector3(-0.66f, 0.24f, -1.42f), new Vector3(0.16f, 0.44f, 0.64f));    // RearFender_L
+            AddBoxCollider(root, new Vector3(0.66f, 0.12f, -1.42f), new Vector3(0.16f, 0.20f, 0.64f));     // RearFender_R_Lower (fuel port clear!)
+            AddBoxCollider(root, new Vector3(-0.68f, 0.28f, -0.60f), new Vector3(0.12f, 0.52f, 0.72f));    // RearQuarter_L
+            AddBoxCollider(root, new Vector3(0.68f, 0.28f, -0.60f), new Vector3(0.12f, 0.52f, 0.72f));     // RearQuarter_R
+            AddBoxCollider(root, new Vector3(0f, 1.10f, -0.26f), new Vector3(1.18f, 0.08f, 1.32f));        // Roof
 
-            // Watertight Sculta-modeled Eastern-Bloc sedan (Volks-601 / Laika 601 inspired).
             GameObject bodyGroup = new GameObject("BodyVisuals");
             bodyGroup.transform.SetParent(root.transform, false);
 
-            CreateScultaMeshPart("ChassisShell", bodyGroup.transform, $"{VolksModelsDir}/Volks601_ChassisShell.obj", Vector3.zero, Quaternion.identity, matPaint);
+            CreateScultaMeshPart("ChassisShell", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_ChassisShell.obj", Vector3.zero, Quaternion.identity, matPaint);
 
-            // Hinged doors, hood, and trunk lid (grab & drag with LMB just like loose props).
-            CreateHingedPanel(
+            // Hinged 2-door sedan front doors with exterior black handles/seals & multi-material Blender door cards!
+            VehicleHingedPart doorLeftHinge = CreateHingedPanel(
                 "DoorLeft_Hinge",
                 "DoorLeft_Mesh",
                 bodyGroup.transform,
-                $"{VolksModelsDir}/Volks601_DoorLeft.obj",
-                new Vector3(-0.74f, 0.50f, 0.595f),
+                $"{TrabantModelsDir}/Trabant601_DoorLeft.obj",
+                new Vector3(-0.74f, 0.26f, 0.56f),
                 matPaint,
                 "Driver Door",
                 HingedPanelKind.Door,
                 Vector3.up,
-                72f,
-                new Vector3(0f, 0f, -0.36f),
-                massKg: 16f,
-                inertia: 2.8f);
+                74f,
+                new Vector3(0f, 0f, -0.39f),
+                massKg: 14f,
+                inertia: 2.5f);
+            CreateScultaMeshPart("DoorLeft_Trim", doorLeftHinge.transform, $"{TrabantModelsDir}/Trabant601_DoorLeftTrim.obj", new Vector3(0.74f, -0.26f, -0.56f), Quaternion.identity, matRubberBlack);
+            InstantiateBlenderFbxPart("DoorLeft_Interior", doorLeftHinge.transform, $"{TrabantModelsDir}/Trabant601_DoorLeftInterior.fbx", new Vector3(0.74f, -0.26f, -0.56f), Quaternion.identity, interiorMats, matTrim);
 
-            CreateHingedPanel(
+            VehicleHingedPart doorRightHinge = CreateHingedPanel(
                 "DoorRight_Hinge",
                 "DoorRight_Mesh",
                 bodyGroup.transform,
-                $"{VolksModelsDir}/Volks601_DoorRight.obj",
-                new Vector3(0.74f, 0.50f, 0.595f),
+                $"{TrabantModelsDir}/Trabant601_DoorRight.obj",
+                new Vector3(0.74f, 0.26f, 0.56f),
                 matPaint,
                 "Passenger Door",
                 HingedPanelKind.Door,
                 Vector3.up,
-                -72f,
-                new Vector3(0f, 0f, -0.36f),
-                massKg: 16f,
-                inertia: 2.8f);
+                -74f,
+                new Vector3(0f, 0f, -0.39f),
+                massKg: 14f,
+                inertia: 2.5f);
+            CreateScultaMeshPart("DoorRight_Trim", doorRightHinge.transform, $"{TrabantModelsDir}/Trabant601_DoorRightTrim.obj", new Vector3(-0.74f, -0.26f, -0.56f), Quaternion.identity, matRubberBlack);
+            InstantiateBlenderFbxPart("DoorRight_Interior", doorRightHinge.transform, $"{TrabantModelsDir}/Trabant601_DoorRightInterior.fbx", new Vector3(-0.74f, -0.26f, -0.56f), Quaternion.identity, interiorMats, matTrim);
 
             VehicleHingedPart hoodHinge = CreateHingedPanel(
                 "Hood_Hinge",
                 "Hood_Mesh",
                 bodyGroup.transform,
-                $"{VolksModelsDir}/Volks601_Hood.obj",
-                new Vector3(0f, 0.755f, 0.84f),
+                $"{TrabantModelsDir}/Trabant601_Hood.obj",
+                new Vector3(0f, 0.57f, 0.64f),
                 matPaint,
                 "Hood",
                 HingedPanelKind.Hood,
                 Vector3.right,
                 -62f,
-                new Vector3(0f, -0.05f, 0.44f),
-                massKg: 13f,
-                inertia: 2.4f);
+                new Vector3(0f, -0.04f, 0.48f),
+                massKg: 10f,
+                inertia: 1.9f);
+            CreateScultaMeshPart("Hood_Emblem", hoodHinge.transform, $"{TrabantModelsDir}/Trabant601_HoodEmblem.obj", new Vector3(0f, -0.57f, -0.64f), Quaternion.identity, matChrome);
 
             CreateHingedPanel(
                 "TrunkLid_Hinge",
                 "TrunkLid_Mesh",
                 bodyGroup.transform,
-                $"{VolksModelsDir}/Volks601_TrunkLid.obj",
-                new Vector3(0f, 0.745f, -1.14f),
+                $"{TrabantModelsDir}/Trabant601_TrunkLid.obj",
+                new Vector3(0f, 0.58f, -1.16f),
                 matPaint,
                 "Trunk Lid",
                 HingedPanelKind.Trunk,
                 Vector3.right,
                 68f,
-                new Vector3(0f, -0.04f, -0.31f),
-                massKg: 11f,
-                inertia: 1.9f);
+                new Vector3(0f, -0.04f, -0.28f),
+                massKg: 9f,
+                inertia: 1.5f);
 
-            // Keep the front radiator inside the bay; engines mount dynamically in EngineSlot.
-            CreateBox("EngineRadiator", bodyGroup.transform, new Vector3(0f, 0.42f, 1.56f), new Vector3(0.56f, 0.26f, 0.06f), matTrim);
+            // Small front shroud inside engine bay; engines mount dynamically in EngineSlot.
+            CreateBox("EngineRadiator", bodyGroup.transform, new Vector3(0f, 0.28f, 1.50f), new Vector3(0.50f, 0.24f, 0.06f), matTrim);
 
-            // Engine mount slot with trigger box so players can aim or drag engines into the open bay.
             GameObject engineSlotGo = new GameObject("EngineSlot");
             engineSlotGo.transform.SetParent(root.transform, false);
-            engineSlotGo.transform.localPosition = new Vector3(0f, 0.24f, 1.22f);
+            engineSlotGo.transform.localPosition = new Vector3(0f, 0.04f, 1.14f);
             BoxCollider slotTrigger = engineSlotGo.AddComponent<BoxCollider>();
             slotTrigger.isTrigger = true;
             slotTrigger.center = new Vector3(0f, 0.22f, 0f);
-            slotTrigger.size = new Vector3(0.76f, 0.48f, 0.62f);
+            slotTrigger.size = new Vector3(0.72f, 0.46f, 0.60f);
 
-            // Pre-mount the stock 2-stroke engine inside EngineSlot (strip Rigidbody for single compound body).
             GameObject stockEngineInstance = (GameObject)PrefabUtility.InstantiatePrefab(stockEnginePrefab);
-            stockEngineInstance.name = "Engine_Volks601_2Stroke";
+            stockEngineInstance.name = "Engine_Trabant601_2Stroke";
             stockEngineInstance.transform.SetParent(engineSlotGo.transform, false);
             stockEngineInstance.transform.localPosition = Vector3.zero;
             stockEngineInstance.transform.localRotation = Quaternion.identity;
@@ -685,35 +729,53 @@ namespace RoadTrip.Editor
                 new Vector3(0f, 0.26f, 0f),
                 stockEnginePart);
 
-            CreateScultaMeshPart("Bumper_Front", bodyGroup.transform, $"{VolksModelsDir}/Volks601_Bumper.obj", new Vector3(0f, 0.23f, 1.87f), Quaternion.identity, matChrome);
-            CreateScultaMeshPart("Bumper_Rear", bodyGroup.transform, $"{VolksModelsDir}/Volks601_Bumper.obj", new Vector3(0f, 0.23f, -1.87f), Quaternion.Euler(0f, 180f, 0f), matChrome);
-            CreateScultaMeshPart("FrontGrille", bodyGroup.transform, $"{VolksModelsDir}/Volks601_Grille.obj", Vector3.zero, Quaternion.identity, matChrome);
-            CreateScultaMeshPart("Headlights", bodyGroup.transform, $"{VolksModelsDir}/Volks601_Headlights.obj", Vector3.zero, Quaternion.identity, matHeadlight);
-            CreateScultaMeshPart("Taillights", bodyGroup.transform, $"{VolksModelsDir}/Volks601_Taillights.obj", Vector3.zero, Quaternion.identity, matTaillight);
-            CreateScultaMeshPart("GlassPanes", bodyGroup.transform, $"{VolksModelsDir}/Volks601_Glass.obj", Vector3.zero, Quaternion.identity, matGlass);
-            CreateScultaMeshPart("Dashboard", bodyGroup.transform, $"{VolksModelsDir}/Volks601_Dashboard.obj", Vector3.zero, Quaternion.identity, matInterior);
-            CreateScultaMeshPart("SteeringWheel", bodyGroup.transform, $"{VolksModelsDir}/Volks601_SteeringWheel.obj", Vector3.zero, Quaternion.identity, matTrim);
+            // Photo-faithful multi-material Trabant 601 exterior layers!
+            CreateScultaMeshPart("Bumper_Front", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_BumperFront.obj", Vector3.zero, Quaternion.identity, matPaint);
+            CreateScultaMeshPart("Bumper_Rear", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_BumperRear.obj", Vector3.zero, Quaternion.identity, matPaint);
+            CreateScultaMeshPart("GrilleBlack", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_GrilleBlack.obj", Vector3.zero, Quaternion.identity, matGrilleBlack);
+            CreateScultaMeshPart("GrilleMesh", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_GrilleMesh.obj", Vector3.zero, Quaternion.identity, matGrilleAlu);
+            CreateScultaMeshPart("ChromeTrim", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_ChromeTrim.obj", Vector3.zero, Quaternion.identity, matChrome);
+            CreateScultaMeshPart("RubberTrim", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_RubberTrim.obj", Vector3.zero, Quaternion.identity, matRubberBlack);
+            CreateScultaMeshPart("FrontSignals", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_FrontSignals.obj", Vector3.zero, Quaternion.identity, matTurnSignalAmber);
+            CreateScultaMeshPart("TaillightsAmber", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_TaillightsAmber.obj", Vector3.zero, Quaternion.identity, matTurnSignalAmber);
+            CreateScultaMeshPart("TaillightsRed", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_TaillightsRed.obj", Vector3.zero, Quaternion.identity, matTaillightRed);
+            CreateScultaMeshPart("TaillightsWhite", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_TaillightsWhite.obj", Vector3.zero, Quaternion.identity, matReverseWhite);
+            CreateScultaMeshPart("GlassPanes", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_Glass.obj", Vector3.zero, Quaternion.identity, matGlass);
 
-            // Adjustable sculpted driver seat + fixed passenger seat on floor slide rails.
-            Transform seatAnchor = CreateAnchor(root.transform, "DriverSeatAnchor", new Vector3(-0.34f, 1.04f, -0.05f));
-            Transform exitAnchor = CreateAnchor(root.transform, "ExitDoorAnchor", new Vector3(-1.75f, 0.15f, -0.05f));
-            Transform chasePivot = CreateAnchor(root.transform, "ChaseCameraPivot", new Vector3(0f, 0.90f, 0f));
+            // Wartburg-grade multi-material Trabant 601 interior modeled in Blender 4.1!
+            InstantiateBlenderFbxPart("InteriorCabin", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_InteriorCabin.fbx", Vector3.zero, Quaternion.identity, interiorMats, matTrim);
+            InstantiateBlenderFbxPart("SteeringWheel", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_SteeringWheel.fbx", new Vector3(-0.340f, 0.596f, 0.268f), Quaternion.Euler(28f, 0f, 0f), interiorMats, matTrim);
 
-            DriverSeatController seatCtrl = BuildAdjustableDriverSeat(
+            // 5 individually pivot-origined animated mechanical controls (including Krückstock shifter!)
+            GameObject pedalClutch = InstantiateBlenderFbxPart("Pedal_Clutch", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_PedalClutch.fbx", new Vector3(-0.46f, 0.24f, 0.58f), Quaternion.identity, interiorMats, matTrim);
+            GameObject pedalBrake = InstantiateBlenderFbxPart("Pedal_Brake", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_PedalBrake.fbx", new Vector3(-0.34f, 0.24f, 0.58f), Quaternion.identity, interiorMats, matTrim);
+            GameObject pedalGas = InstantiateBlenderFbxPart("Pedal_Gas", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_PedalGas.fbx", new Vector3(-0.21f, -0.05f, 0.46f), Quaternion.identity, interiorMats, matTrim);
+            GameObject gearShifter = InstantiateBlenderFbxPart("GearShifter_Column", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_GearShifterColumn.fbx", new Vector3(-0.27f, 0.55f, 0.34f), Quaternion.identity, interiorMats, matChrome);
+            Transform shiftKnobGrip = CreateAnchor(gearShifter.transform, "ShiftKnobGrip", new Vector3(0.13f, -0.02f, -0.16f));
+            GameObject handbrakeLever = InstantiateBlenderFbxPart("Handbrake_Lever", bodyGroup.transform, $"{TrabantModelsDir}/Trabant601_HandbrakeLever.fbx", new Vector3(0.00f, -0.04f, -0.08f), Quaternion.identity, interiorMats, matTrim);
+
+            // Anchors (aligned to Trabant 601 low cabin height!).
+            Transform seatAnchor = CreateAnchor(root.transform, "DriverSeatAnchor", new Vector3(-0.34f, 0.86f, -0.18f));
+            Transform exitAnchor = CreateAnchor(root.transform, "ExitDoorAnchor", new Vector3(-1.72f, 0.08f, -0.08f));
+            Transform chasePivot = CreateAnchor(root.transform, "ChaseCameraPivot", new Vector3(0f, 0.72f, 0f));
+
+            BuildAdjustableDriverSeat(
                 root,
                 bodyGroup.transform,
                 seatAnchor,
-                new Vector3(-0.34f, 0.22f, -0.10f),
-                new Vector3(0.34f, 0.22f, -0.10f),
+                new Vector3(-0.34f, -0.05f, -0.16f),
+                new Vector3(0.34f, -0.05f, -0.16f),
                 matSeatVinyl,
-                matTrim);
+                matTrim,
+                $"{TrabantModelsDir}/Trabant601_DriverSeat.fbx",
+                interiorMats);
 
-            // 4 modular SphereCast wheels (tucked inside Sculta wheel arches at X = +/-0.72m).
+            // 4 modular SphereCast wheels (R = 0.29m, skinny 13" radial tires + 8-slot silver rims + black center caps!)
             WheelSuspensionModule[] wheelModules = new WheelSuspensionModule[4];
-            wheelModules[0] = CreateWheel(root.transform, "Wheel_FL", new Vector3(-0.72f, 0.22f, 1.26f), true, true, true, true, matRubber, matHubcap);
-            wheelModules[1] = CreateWheel(root.transform, "Wheel_FR", new Vector3(0.72f, 0.22f, 1.26f), true, true, true, false, matRubber, matHubcap);
-            wheelModules[2] = CreateWheel(root.transform, "Wheel_RL", new Vector3(-0.72f, 0.22f, -1.24f), false, false, false, true, matRubber, matHubcap);
-            wheelModules[3] = CreateWheel(root.transform, "Wheel_RR", new Vector3(0.72f, 0.22f, -1.24f), false, false, false, false, matRubber, matHubcap);
+            wheelModules[0] = CreateWheelWithMeshes(root.transform, "Wheel_FL", new Vector3(-0.665f, 0.24f, 1.08f), true, true, true, true, $"{TrabantModelsDir}/Trabant601_WheelTire.obj", $"{TrabantModelsDir}/Trabant601_WheelRim.obj", matRubber, matHubcap, null, matChrome, -0.24f);
+            wheelModules[1] = CreateWheelWithMeshes(root.transform, "Wheel_FR", new Vector3(0.665f, 0.24f, 1.08f), true, true, true, false, $"{TrabantModelsDir}/Trabant601_WheelTire.obj", $"{TrabantModelsDir}/Trabant601_WheelRim.obj", matRubber, matHubcap, null, matChrome, -0.24f);
+            wheelModules[2] = CreateWheelWithMeshes(root.transform, "Wheel_RL", new Vector3(-0.665f, 0.24f, -1.04f), false, false, false, true, $"{TrabantModelsDir}/Trabant601_WheelTire.obj", $"{TrabantModelsDir}/Trabant601_WheelRim.obj", matRubber, matHubcap, null, matChrome, -0.24f);
+            wheelModules[3] = CreateWheelWithMeshes(root.transform, "Wheel_RR", new Vector3(0.665f, 0.24f, -1.04f), false, false, false, false, $"{TrabantModelsDir}/Trabant601_WheelTire.obj", $"{TrabantModelsDir}/Trabant601_WheelRim.obj", matRubber, matHubcap, null, matChrome, -0.24f);
 
             ModularVehicle vehicle = root.AddComponent<ModularVehicle>();
             vehicle.ConfigureReferences(
@@ -726,32 +788,34 @@ namespace RoadTrip.Editor
                 engineSlot,
                 new[] { engineSlot },
                 hoodHinge,
-                displayName: "Volks-601",
-                columnTiltDeg: 19f);
+                displayName: "Trabant 601",
+                columnTiltDeg: 28f);
 
             // Rear-right quarter-panel fuel tank + animated flap & helical twist-off fuel cap (26 L, optimal 2-stroke mix).
             VehicleFuelSystem fuelSys = BuildVehicleFuelSystem(
                 root,
                 bodyGroup.transform,
-                "Volks-601 Fuel Tank",
+                "Trabant 601 Fuel Tank",
                 capacityLiters: 26f,
                 initialGasLiters: 14.0f,
                 initialOil2TLiters: 0.42f,
-                portLocalPos: new Vector3(0.76f, 0.50f, -1.42f),
+                portLocalPos: new Vector3(0.745f, 0.34f, -1.42f),
                 portLocalEuler: new Vector3(0f, 90f, 0f),
-                exhaustLocalPos: new Vector3(-0.46f, 0.20f, -1.86f),
+                exhaustLocalPos: new Vector3(-0.44f, -0.085f, -1.90f),
                 flapMeshPath: $"{WartburgModelsDir}/Wartburg353_FuelFlap.obj",
                 flapUsesDirectMesh: false,
                 matPaint: matPaint,
                 matTrim: matTrim,
-                matChrome: matChrome);
+                matChrome: matChrome,
+                flapWidth: 0.140f,
+                flapHeight: 0.100f);
 
-            // Live 3D dashboard speedometer, fuel gauge & RPM cluster.
+            // Live 3D dashboard speedometer, fuel gauge, RPM dial & warning lamps inside binnacle opening!
             BuildDashboardGaugeCluster(
                 bodyGroup.transform,
                 vehicle,
                 fuelSys,
-                clusterLocalPos: new Vector3(-0.34f, 0.84f, 0.415f),
+                clusterLocalPos: new Vector3(-0.34f, 0.606f, 0.445f),
                 maxSpeedKmh: 120f,
                 matSpeedoDial,
                 matFuelDial,
@@ -759,6 +823,18 @@ namespace RoadTrip.Editor
                 matTrim,
                 matChrome,
                 matNeedleOrange);
+
+            // Wire live pedal pressing, handbrake & Krückstock shifter animations!
+            VehicleCockpitAnimator cockpitAnimator = root.AddComponent<VehicleCockpitAnimator>();
+            cockpitAnimator.Configure(
+                vehicle,
+                pedalGas.transform,
+                pedalBrake.transform,
+                pedalClutch.transform,
+                gearShifter.transform,
+                shiftKnobGrip,
+                handbrakeLever.transform,
+                floorShifter: false);
 
             GameObject savedPrefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
@@ -1195,13 +1271,16 @@ namespace RoadTrip.Editor
             Transform fuelNeedle = CreateSingleDial("FuelGauge", clusterGo.transform, new Vector3(-0.118f, -0.004f, 0f), 0.064f, 0.025f, matFuelDial, matChrome, matNeedleOrange);
             Transform rpmNeedle = CreateSingleDial("RpmGauge", clusterGo.transform, new Vector3(0.118f, -0.004f, 0f), 0.064f, 0.025f, matRpmDial, matChrome, matNeedleOrange);
 
-            // 3 indicator lamp domes across bottom edge of cluster.
-            MeshRenderer lowFuelLamp = CreateLampDome("Lamp_LowFuel", clusterGo.transform, new Vector3(-0.07f, -0.044f, 0.002f), matBezel);
-            MeshRenderer mixWarnLamp = CreateLampDome("Lamp_MixWarn", clusterGo.transform, new Vector3(0f, -0.044f, 0.002f), matBezel);
-            MeshRenderer ignLamp = CreateLampDome("Lamp_Ignition", clusterGo.transform, new Vector3(0.07f, -0.044f, 0.002f), matBezel);
+            // 5 indicator lamp domes across bottom edge of cluster (incl. low/high beam lamps!).
+            MeshRenderer lowFuelLamp = CreateLampDome("Lamp_LowFuel", clusterGo.transform, new Vector3(-0.08f, -0.044f, 0.002f), matBezel);
+            MeshRenderer mixWarnLamp = CreateLampDome("Lamp_MixWarn", clusterGo.transform, new Vector3(-0.04f, -0.044f, 0.002f), matBezel);
+            MeshRenderer ignLamp = CreateLampDome("Lamp_Ignition", clusterGo.transform, new Vector3(0f, -0.044f, 0.002f), matBezel);
+            MeshRenderer lowBeamLamp = CreateLampDome("Lamp_LowBeam", clusterGo.transform, new Vector3(0.04f, -0.044f, 0.002f), matBezel);
+            MeshRenderer highBeamLamp = CreateLampDome("Lamp_HighBeam", clusterGo.transform, new Vector3(0.08f, -0.044f, 0.002f), matBezel);
 
             DashboardGaugeCluster cluster = clusterGo.AddComponent<DashboardGaugeCluster>();
             cluster.Configure(vehicle, fuelSys, speedNeedle, fuelNeedle, rpmNeedle, maxSpeedKmh, lowFuelLamp, mixWarnLamp, ignLamp);
+            cluster.ConfigureLightLamps(lowBeamLamp, highBeamLamp);
         }
 
         private static Transform CreateSingleDial(
@@ -1426,8 +1505,8 @@ namespace RoadTrip.Editor
         {
             return CreateWheelWithMeshes(
                 parent, name, localPos, isFront, isSteerable, isDriven, isLeft,
-                $"{VolksModelsDir}/Volks601_WheelTire.obj",
-                $"{VolksModelsDir}/Volks601_WheelRim.obj",
+                $"{TrabantModelsDir}/Trabant601_WheelTire.obj",
+                $"{TrabantModelsDir}/Trabant601_WheelRim.obj",
                 matRubber, matHubcap);
         }
 
@@ -1621,7 +1700,7 @@ namespace RoadTrip.Editor
             Material matCrate,
             GameObject prefab2Stroke)
         {
-            // Roadside fuel & 2-stroke oil mixing station right between the Volks-601 and 1972 Wartburg 353!
+            // Roadside fuel & 2-stroke oil mixing station right between the Trabant 601 and 1972 Wartburg 353!
             CreateFuelContainerProp("Prop_GasolineCan", $"{PropsModelsDir}/Prop_Jerrycan.obj", new Vector3(-2.1f, 0.25f, 4.3f), Quaternion.Euler(0f, 22f, 0f), matPropRed, "Gasoline Can (20L)", 2.2f, 20f, 16.0f, 0f, 0f, 1.8f);
             CreateFuelContainerProp("Prop_TwoStrokeOilBottle", $"{PropsModelsDir}/Prop_OilBottle_2Stroke.obj", new Vector3(-1.55f, 0.16f, 4.55f), Quaternion.Euler(0f, -15f, 0f), matOilBottleYellow, "2-Stroke Oil Bottle (2L)", 0.35f, 2.0f, 0f, 0f, 2.0f, 0.35f);
             CreateFuelContainerProp("Prop_EmptyMixingCan", $"{PropsModelsDir}/Prop_Jerrycan.obj", new Vector3(-2.65f, 0.25f, 4.55f), Quaternion.Euler(0f, 8f, 0f), matMixCanBlue, "Mixing Can (10L Empty)", 1.6f, 10f, 0f, 0f, 0f, 1.4f);
@@ -1630,14 +1709,14 @@ namespace RoadTrip.Editor
             CreateGrabbableScultaProp("Prop_SupplyCrate", $"{PropsModelsDir}/Prop_SupplyCrate.obj", new Vector3(2.5f, 0.30f, -9.5f), Quaternion.identity, matCrate, "Supply Crate", 10f);
 
             // Spare swappable 2-stroke engine inside the starter garage.
-            InstantiateEngineOnSurface(scene, prefab2Stroke, "Engine_Volks601_Spare", new Vector3(2.4f, 0.16f, -11.4f), Quaternion.Euler(0f, -35f, 0f));
+            InstantiateEngineOnSurface(scene, prefab2Stroke, "Engine_Trabant601_Spare", new Vector3(2.4f, 0.16f, -11.4f), Quaternion.Euler(0f, -35f, 0f));
 
             // Spare wheel composed of Sculta tire + rim lying flat on garage floor.
-            Mesh tireMesh = LoadObjMesh($"{VolksModelsDir}/Volks601_WheelTire.obj");
+            Mesh tireMesh = LoadObjMesh($"{TrabantModelsDir}/Trabant601_WheelTire.obj");
             GameObject spare = new GameObject("Prop_SpareTire");
             spare.transform.SetPositionAndRotation(new Vector3(-2.5f, 0.22f, -11.5f), Quaternion.Euler(0f, 0f, 90f));
-            CreateScultaMeshPart("TireMesh", spare.transform, $"{VolksModelsDir}/Volks601_WheelTire.obj", Vector3.zero, Quaternion.identity, matRubber);
-            CreateScultaMeshPart("RimMesh", spare.transform, $"{VolksModelsDir}/Volks601_WheelRim.obj", Vector3.zero, Quaternion.identity, matHubcap);
+            CreateScultaMeshPart("TireMesh", spare.transform, $"{TrabantModelsDir}/Trabant601_WheelTire.obj", Vector3.zero, Quaternion.identity, matRubber);
+            CreateScultaMeshPart("RimMesh", spare.transform, $"{TrabantModelsDir}/Trabant601_WheelRim.obj", Vector3.zero, Quaternion.identity, matHubcap);
             BoxCollider tireCol = spare.AddComponent<BoxCollider>();
             if (tireMesh != null)
             {

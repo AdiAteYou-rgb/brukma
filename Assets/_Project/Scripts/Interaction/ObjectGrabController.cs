@@ -10,6 +10,7 @@ namespace RoadTrip.Interaction
     /// Props/Parts: LMB Pick up/Detach/Mount/Drop | F/E Mount when snapped | Scroll Push/Pull | MMB/R Rotate.
     /// Doors/Hood/Trunk: LMB Hold &amp; Drag (or quick tap) | Scroll Push/Pull.
     /// </summary>
+    [DefaultExecutionOrder(150)]
     public sealed class ObjectGrabController : MonoBehaviour
     {
         [Header("References")]
@@ -343,7 +344,7 @@ namespace RoadTrip.Interaction
             }
         }
 
-        private void Update()
+        private void LateUpdate()
         {
             if (inputReader == null || playerCamera == null)
             {
@@ -1084,64 +1085,62 @@ namespace RoadTrip.Interaction
                 ? reachDistance + fpsController.CurrentOrbitDistance + 0.75f
                 : reachDistance;
 
-            Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
-            int hitCount = Physics.RaycastNonAlloc(ray, _hoverHitBuffer, rayLength, ~0, QueryTriggerInteraction.Collide);
-
-            float closestDist = float.MaxValue;
+            Vector3 camPos = playerCamera.transform.position;
+            Vector3 camFwd = playerCamera.transform.forward;
             RaycastHit closestHit = default;
             bool found = false;
+            float closestDist = float.MaxValue;
+            Vector3 resolvedHitPoint = Vector3.zero;
+            Vector3 resolvedHitNormal = Vector3.up;
 
-            float closestSolidDist = float.MaxValue;
-            float closestMirrorDist = float.MaxValue;
-            RaycastHit closestMirrorHit = default;
-            bool hasMirrorHit = false;
+            ModularVehicle activeVeh = isSeated && fpsController != null ? fpsController.ActiveVehicle : null;
+            Rigidbody vehRb = activeVeh != null ? activeVeh.Body : null;
 
-            for (int i = 0; i < hitCount; i++)
+            if (activeVeh != null && vehRb != null)
             {
-                RaycastHit hit = _hoverHitBuffer[i];
-                if (hit.collider == null)
-                {
-                    continue;
-                }
+                // 1. Cast against active vehicle colliders in PhysX Rigidbody space so interpolated
+                //    visual meshes & camera always align 1:1 with colliders at high speed.
+                Vector3 localOrig = activeVeh.transform.InverseTransformPoint(camPos);
+                Vector3 localDir = activeVeh.transform.InverseTransformDirection(camFwd);
+                Vector3 physOrig = vehRb.position + vehRb.rotation * localOrig;
+                Vector3 physDir = (vehRb.rotation * localDir).normalized;
 
-                // Ignore trigger volumes EXCEPT mounted wheel parts (rim/tire/hubcap) and collision-free
-                // interactive windows/cranks so SphereCast suspension carries all weight and glass never collides.
-                if (hit.collider.isTrigger)
+                int vehHitCount = Physics.RaycastNonAlloc(new Ray(physOrig, physDir), _hoverHitBuffer, rayLength, ~0, QueryTriggerInteraction.Collide);
+                if (TryPickBestHoverHit(_hoverHitBuffer, vehHitCount, allowPanels, activeVeh.transform, onlyMatchingRoot: true, out RaycastHit vehHit))
                 {
-                    if (hit.collider.GetComponent<VehiclePartSlot>() != null ||
-                        (hit.collider.GetComponentInParent<WheelTirePart>() == null &&
-                         hit.collider.GetComponentInParent<WheelRimPart>() == null &&
-                         hit.collider.GetComponentInParent<HubcapPart>() == null &&
-                         hit.collider.GetComponentInParent<VehicleWindowController>() == null))
-                    {
-                        continue;
-                    }
-                }
-
-                if (fpsController != null && (hit.collider.transform == fpsController.transform || hit.collider.transform.IsChildOf(fpsController.transform)))
-                {
-                    continue;
-                }
-
-                if (!hit.collider.isTrigger && hit.distance < closestSolidDist)
-                {
-                    closestSolidDist = hit.distance;
-                }
-
-                if (allowPanels && !hit.collider.isTrigger &&
-                    hit.collider.GetComponentInParent<SideMirrorPart>() != null &&
-                    hit.distance < closestMirrorDist)
-                {
-                    closestMirrorDist = hit.distance;
-                    closestMirrorHit = hit;
-                    hasMirrorHit = true;
-                }
-
-                if (hit.distance < closestDist)
-                {
-                    closestDist = hit.distance;
-                    closestHit = hit;
+                    closestHit = vehHit;
+                    closestDist = vehHit.distance;
                     found = true;
+
+                    Quaternion invRbRot = Quaternion.Inverse(vehRb.rotation);
+                    Vector3 hitLocalPos = invRbRot * (vehHit.point - vehRb.position);
+                    Vector3 hitLocalNorm = invRbRot * vehHit.normal;
+                    resolvedHitPoint = activeVeh.transform.TransformPoint(hitLocalPos);
+                    resolvedHitNormal = activeVeh.transform.TransformDirection(hitLocalNorm).normalized;
+                }
+
+                // 2. Cast in visual space for non-vehicle world colliders and take whichever is closer.
+                int worldHitCount = Physics.RaycastNonAlloc(new Ray(camPos, camFwd), _hoverHitBuffer, rayLength, ~0, QueryTriggerInteraction.Collide);
+                if (TryPickBestHoverHit(_hoverHitBuffer, worldHitCount, allowPanels, activeVeh.transform, onlyMatchingRoot: false, out RaycastHit worldHit) &&
+                    worldHit.distance < closestDist)
+                {
+                    closestHit = worldHit;
+                    closestDist = worldHit.distance;
+                    found = true;
+                    resolvedHitPoint = worldHit.point;
+                    resolvedHitNormal = worldHit.normal;
+                }
+            }
+            else
+            {
+                int hitCount = Physics.RaycastNonAlloc(new Ray(camPos, camFwd), _hoverHitBuffer, rayLength, ~0, QueryTriggerInteraction.Collide);
+                if (TryPickBestHoverHit(_hoverHitBuffer, hitCount, allowPanels, filterRoot: null, onlyMatchingRoot: false, out RaycastHit stdHit))
+                {
+                    closestHit = stdHit;
+                    closestDist = stdHit.distance;
+                    found = true;
+                    resolvedHitPoint = stdHit.point;
+                    resolvedHitNormal = stdHit.normal;
                 }
             }
 
@@ -1150,22 +1149,13 @@ namespace RoadTrip.Interaction
                 return;
             }
 
-            // Allow aiming directly at a side mirror through a closed trigger window (e.g. Barkas sliding glass),
-            // while solid door frames/panels/pillars still block clicking through opaque metal.
-            if (closestHit.collider.isTrigger &&
-                closestHit.collider.GetComponentInParent<VehicleWindowController>() != null &&
-                hasMirrorHit && closestMirrorDist <= closestSolidDist + 0.001f)
-            {
-                closestHit = closestMirrorHit;
-            }
-
-            if (!isSeated && isThirdPerson && Vector3.Distance(GetHoldAnchorPosition(), closestHit.point) > reachDistance + 0.5f)
+            if (!isSeated && isThirdPerson && Vector3.Distance(GetHoldAnchorPosition(), resolvedHitPoint) > reachDistance + 0.5f)
             {
                 return;
             }
 
-            _hoveredHitPoint = closestHit.point;
-            _hoveredHitNormal = closestHit.normal;
+            _hoveredHitPoint = resolvedHitPoint;
+            _hoveredHitNormal = resolvedHitNormal;
             Collider hitCol = closestHit.collider;
 
             if (allowPanels)
@@ -1263,6 +1253,98 @@ namespace RoadTrip.Interaction
                     }
                 }
             }
+        }
+
+        private bool TryPickBestHoverHit(
+            RaycastHit[] hits,
+            int hitCount,
+            bool allowPanels,
+            Transform filterRoot,
+            bool onlyMatchingRoot,
+            out RaycastHit bestHit)
+        {
+            float closestDist = float.MaxValue;
+            bestHit = default;
+            bool found = false;
+
+            float closestSolidDist = float.MaxValue;
+            float closestMirrorDist = float.MaxValue;
+            RaycastHit closestMirrorHit = default;
+            bool hasMirrorHit = false;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                RaycastHit hit = hits[i];
+                if (hit.collider == null)
+                {
+                    continue;
+                }
+
+                if (filterRoot != null)
+                {
+                    bool underRoot = hit.collider.transform == filterRoot || hit.collider.transform.IsChildOf(filterRoot);
+                    if (onlyMatchingRoot != underRoot)
+                    {
+                        continue;
+                    }
+                }
+
+                // Ignore trigger volumes EXCEPT mounted wheel parts (rim/tire/hubcap) and collision-free
+                // interactive windows/cranks so SphereCast suspension carries all weight and glass never collides.
+                if (hit.collider.isTrigger)
+                {
+                    if (hit.collider.GetComponent<VehiclePartSlot>() != null ||
+                        (hit.collider.GetComponentInParent<WheelTirePart>() == null &&
+                         hit.collider.GetComponentInParent<WheelRimPart>() == null &&
+                         hit.collider.GetComponentInParent<HubcapPart>() == null &&
+                         hit.collider.GetComponentInParent<VehicleWindowController>() == null))
+                    {
+                        continue;
+                    }
+                }
+
+                if (fpsController != null && (hit.collider.transform == fpsController.transform || hit.collider.transform.IsChildOf(fpsController.transform)))
+                {
+                    continue;
+                }
+
+                if (!hit.collider.isTrigger && hit.distance < closestSolidDist)
+                {
+                    closestSolidDist = hit.distance;
+                }
+
+                if (allowPanels && !hit.collider.isTrigger &&
+                    hit.collider.GetComponentInParent<SideMirrorPart>() != null &&
+                    hit.distance < closestMirrorDist)
+                {
+                    closestMirrorDist = hit.distance;
+                    closestMirrorHit = hit;
+                    hasMirrorHit = true;
+                }
+
+                if (hit.distance < closestDist)
+                {
+                    closestDist = hit.distance;
+                    bestHit = hit;
+                    found = true;
+                }
+            }
+
+            if (!found)
+            {
+                return false;
+            }
+
+            // Allow aiming directly at a side mirror through a closed trigger window (e.g. Barkas sliding glass),
+            // while solid door frames/panels/pillars still block clicking through opaque metal.
+            if (bestHit.collider.isTrigger &&
+                bestHit.collider.GetComponentInParent<VehicleWindowController>() != null &&
+                hasMirrorHit && closestMirrorDist <= closestSolidDist + 0.001f)
+            {
+                bestHit = closestMirrorHit;
+            }
+
+            return true;
         }
 
         private void TryPickUpSpecificPart(VehiclePart part)

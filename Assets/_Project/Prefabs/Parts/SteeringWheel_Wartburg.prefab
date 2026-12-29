@@ -75,6 +75,7 @@ MonoBehaviour:
   mountLocalPositionOffset: {x: 0, y: 0, z: 0}
   mountLocalEulerOffset: {x: 0, y: 0, z: 0}
   rimRadius: 0.18
+  rimLocalZ: 0
 --- !u!54 &1754152250368298994
 Rigidbody:
   m_ObjectHideFlags: 0

@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 2479803088800492242}
   - component: {fileID: 9052680103630530393}
   - component: {fileID: 2306571949338468383}
-  - component: {fileID: 2308807020760859398}
+  - component: {fileID: 4859309270641639491}
   m_Layer: 0
   m_Name: Engine_BarkasB1000_I3
   m_TagString: Untagged
@@ -175,7 +175,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.GrabbableProp
   displayName: Barkas B1000 2-Stroke I3 (1.0L)
   weightKg: 74
---- !u!114 &2308807020760859398
+--- !u!114 &4859309270641639491
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

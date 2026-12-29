@@ -10,7 +10,7 @@ namespace RoadTrip.Vehicle
 
     /// <summary>
     /// Interactive door window controller supporting both Barkas-style horizontal sliding split glass
-    /// and classic Wartburg/Volks rotating crank handles that roll glass down into the door panel.
+    /// and classic Wartburg/Trabant rotating crank handles that roll glass down into the door panel.
     /// </summary>
     public sealed class VehicleWindowController : MonoBehaviour
     {

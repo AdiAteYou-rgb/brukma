@@ -9,6 +9,7 @@ namespace RoadTrip.Interaction
     /// Handles OnFoot CharacterController movement, cursor lock management, vehicle mounting/dismounting,
     /// first-person &amp; orbital third-person cameras (both on foot and driving), and camera collision avoidance.
     /// </summary>
+    [DefaultExecutionOrder(100)]
     [RequireComponent(typeof(CharacterController))]
     public sealed class FirstPersonController : MonoBehaviour
     {
@@ -90,6 +91,7 @@ namespace RoadTrip.Interaction
         private bool _isThirdPerson;
         private SeatRole _currentSeatRole = SeatRole.Driver;
         private Vector3 _lastVehicleVelocity;
+        private Vector3 _targetCameraGForceOffset;
         private Vector3 _cameraGForceOffset;
 
         public bool IsSeated { get; private set; }
@@ -187,6 +189,31 @@ namespace RoadTrip.Interaction
             {
                 UpdateOnFoot();
             }
+        }
+
+        private void FixedUpdate()
+        {
+            if (!IsSeated || activeVehicle == null || activeVehicle.Body == null)
+            {
+                _targetCameraGForceOffset = Vector3.zero;
+                return;
+            }
+
+            float dt = Time.fixedDeltaTime;
+            if (dt <= 0.0001f)
+            {
+                return;
+            }
+
+            Vector3 currentVel = activeVehicle.Body.linearVelocity;
+            Vector3 worldAccel = (currentVel - _lastVehicleVelocity) / dt;
+            _lastVehicleVelocity = currentVel;
+
+            Vector3 localAccel = activeVehicle.transform.InverseTransformDirection(worldAccel);
+            _targetCameraGForceOffset = new Vector3(
+                Mathf.Clamp(-localAccel.x * 0.006f, -0.06f, 0.06f),
+                Mathf.Clamp(-localAccel.y * 0.003f, -0.04f, 0.04f),
+                Mathf.Clamp(-localAccel.z * 0.005f, -0.06f, 0.06f));
         }
 
         private void LateUpdate()
@@ -514,18 +541,8 @@ namespace RoadTrip.Interaction
                 ? activeVehicle.PassengerSeatAnchor
                 : (activeVehicle.DriverSeatAnchor != null ? activeVehicle.DriverSeatAnchor : activeVehicle.transform);
 
-            // Compute subtle G-force head sway inside the cabin.
-            Vector3 currentVel = activeVehicle.Body != null ? activeVehicle.Body.linearVelocity : Vector3.zero;
-            Vector3 worldAccel = (currentVel - _lastVehicleVelocity) / Mathf.Max(0.005f, Time.deltaTime);
-            _lastVehicleVelocity = currentVel;
-
-            Vector3 localAccel = activeVehicle.transform.InverseTransformDirection(worldAccel);
-            Vector3 targetOffset = new Vector3(
-                Mathf.Clamp(-localAccel.x * 0.006f, -0.06f, 0.06f),
-                Mathf.Clamp(-localAccel.y * 0.003f, -0.04f, 0.04f),
-                Mathf.Clamp(-localAccel.z * 0.005f, -0.06f, 0.06f));
-
-            _cameraGForceOffset = Vector3.Lerp(_cameraGForceOffset, targetOffset, Time.deltaTime * 8f);
+            // Smoothly follow G-force head sway computed in FixedUpdate (eliminates render/physics step jitter).
+            _cameraGForceOffset = Vector3.Lerp(_cameraGForceOffset, _targetCameraGForceOffset, 1f - Mathf.Exp(-10f * Time.deltaTime));
             playerCamera.transform.position = seat.TransformPoint(_cameraGForceOffset);
             playerCamera.transform.rotation = seat.rotation * Quaternion.Euler(_cockpitPitch, _cockpitYaw, 0f);
         }
@@ -615,6 +632,7 @@ namespace RoadTrip.Interaction
             _smoothedVehicleYaw = activeVehicle.transform.eulerAngles.y;
             _smoothedVehicleDistance = _vehicleOrbitDistance;
             _lastVehicleVelocity = activeVehicle.Body != null ? activeVehicle.Body.linearVelocity : Vector3.zero;
+            _targetCameraGForceOffset = Vector3.zero;
             _cameraGForceOffset = Vector3.zero;
 
             _cc.enabled = false;
@@ -704,6 +722,9 @@ namespace RoadTrip.Interaction
             _orbitPitch = onFootDefaultPitch;
             _smoothedOnFootDistance = _onFootOrbitDistance;
             _verticalVelocity = 0f;
+            _lastVehicleVelocity = Vector3.zero;
+            _targetCameraGForceOffset = Vector3.zero;
+            _cameraGForceOffset = Vector3.zero;
             _cc.enabled = true;
 
             if (playerCamera != null)

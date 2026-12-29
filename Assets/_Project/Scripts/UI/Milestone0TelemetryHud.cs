@@ -1,6 +1,7 @@
 using RoadTrip.Core;
 using RoadTrip.Interaction;
 using RoadTrip.Vehicle;
+using RoadTrip.World;
 using UnityEngine;
 
 namespace RoadTrip.UI
@@ -17,6 +18,7 @@ namespace RoadTrip.UI
         [SerializeField] private ObjectGrabController grabController;
         [SerializeField] private ModularVehicle vehicle;
         [SerializeField] private FloatingOriginManager floatingOrigin;
+        [SerializeField] private InfiniteRoadManager roadManager;
 
         private bool _visible = true;
         private GUIStyle _panelStyle;
@@ -43,6 +45,14 @@ namespace RoadTrip.UI
         private void Awake()
         {
             _whiteTex = Texture2D.whiteTexture;
+        }
+
+        private void Start()
+        {
+            if (roadManager == null)
+            {
+                roadManager = FindAnyObjectByType<InfiniteRoadManager>();
+            }
         }
 
         private void Update()
@@ -142,7 +152,7 @@ namespace RoadTrip.UI
             }
 
             const float width = 492f;
-            const float height = 294f;
+            float height = roadManager != null ? 312f : 294f;
             Rect panel = new Rect(14f, Screen.height - height - 14f, width, height);
             GUI.Box(panel, GUIContent.none, _panelStyle);
 
@@ -234,6 +244,16 @@ namespace RoadTrip.UI
                 GUI.Label(
                     new Rect(x, y, innerW, 16f),
                     $"ODO: {floatingOrigin.TotalTrackedDistanceKm:0.00} km  |  Origin Shifts: {floatingOrigin.ShiftCount}  |  Z: {active.transform.position.z:0.0} m",
+                    _smallStyle);
+                y += 16f;
+            }
+
+            // Infinite highway seed, chunk & grade telemetry
+            if (roadManager != null)
+            {
+                GUI.Label(
+                    new Rect(x, y, innerW, 16f),
+                    $"SEED: {roadManager.ActiveSeed}  |  CHUNK: {roadManager.CurrentChunkIndex} ({roadManager.MinLoadedChunkIndex}..{roadManager.MaxLoadedChunkIndex})  |  GRADE: {roadManager.CurrentRoadGradePercent:+0.0;-0.0;0.0}%  |  ELEV: {roadManager.CurrentRoadElevation:0.0} m",
                     _smallStyle);
                 y += 16f;
             }

@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 3362583046394645848}
   - component: {fileID: 7560279830295992903}
   - component: {fileID: 7771763979687750215}
-  - component: {fileID: 226872136116310264}
+  - component: {fileID: 4252828158794899523}
   m_Layer: 0
   m_Name: Engine_Wartburg353_2StrokeI3
   m_TagString: Untagged
@@ -175,7 +175,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.GrabbableProp
   displayName: Wartburg-353 2-Stroke I3 (1.0L)
   weightKg: 70
---- !u!114 &226872136116310264
+--- !u!114 &4252828158794899523
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

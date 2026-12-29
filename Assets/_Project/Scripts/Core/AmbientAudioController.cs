@@ -11,6 +11,7 @@ namespace RoadTrip.Core
         public static AmbientAudioController Instance { get; private set; }
 
         [Header("Ambience Loops")]
+        [SerializeField] private bool enableDesertAmbience = false;
         [SerializeField] private AudioClip desertAmbienceClip;
         [SerializeField] private AudioClip garageRoomToneClip;
         [SerializeField, Range(0f, 1f)] private float desertVolume = 0.28f;
@@ -43,7 +44,7 @@ namespace RoadTrip.Core
             _garageSource = CreateLoopSource("Ambience_Garage", garageRoomToneClip);
             _uiSource = Create2DOneShotSource("Audio_UI");
 
-            if (_desertSource != null && _desertSource.clip != null)
+            if (enableDesertAmbience && _desertSource != null && _desertSource.clip != null)
             {
                 _desertSource.volume = desertVolume;
                 _desertSource.Play();
@@ -111,7 +112,23 @@ namespace RoadTrip.Core
 
             if (_desertSource != null)
             {
-                _desertSource.volume = Mathf.Lerp(desertVolume, desertVolume * 0.25f, _indoorBlend);
+                if (!enableDesertAmbience)
+                {
+                    _desertSource.volume = 0f;
+                    if (_desertSource.isPlaying)
+                    {
+                        _desertSource.Stop();
+                    }
+                }
+                else if (_desertSource.clip != null)
+                {
+                    if (!_desertSource.isPlaying)
+                    {
+                        _desertSource.Play();
+                    }
+
+                    _desertSource.volume = Mathf.Lerp(desertVolume, desertVolume * 0.25f, _indoorBlend);
+                }
             }
 
             if (_garageSource != null)

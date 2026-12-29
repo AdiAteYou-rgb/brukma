@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 8371316792276833346}
   - component: {fileID: 8436965746361398180}
   - component: {fileID: 2711096487718854993}
-  - component: {fileID: 8601382064696765294}
+  - component: {fileID: 5191140267717463469}
   m_Layer: 0
   m_Name: Engine_Ikarus10300_Diesel
   m_TagString: Untagged
@@ -175,7 +175,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.GrabbableProp
   displayName: Ikarus-10300 Bus Diesel (10.3L)
   weightKg: 240
---- !u!114 &8601382064696765294
+--- !u!114 &5191140267717463469
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

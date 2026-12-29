@@ -75,6 +75,7 @@ MonoBehaviour:
   mountLocalPositionOffset: {x: 0, y: 0, z: 0}
   mountLocalEulerOffset: {x: 0, y: 0, z: 0}
   rimRadius: 0.205
+  rimLocalZ: -0.032
 --- !u!54 &4483243984234725372
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -156,7 +157,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6095007113923382684}
-  m_Mesh: {fileID: -2432090755550338912, guid: c392354224facd14c8a3858df8129b0d, type: 3}
+  m_Mesh: {fileID: -95074595914320292, guid: 15072a5a7d27a1348b0c715828032b93, type: 3}
 --- !u!23 &4548317613476059681
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -182,7 +183,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d5c0400a13016e54b8892255613518a4, type: 2}
+  - {fileID: 2100000, guid: 633b042d96424f64193517f54e79a0f9, type: 2}
+  - {fileID: 2100000, guid: cbaf178670452754a89c5cdaf5f3218e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

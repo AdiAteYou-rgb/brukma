@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 7060818119330026331}
   - component: {fileID: 6350469746720198844}
   - component: {fileID: 3129566457625493025}
-  - component: {fileID: 8415510763953113539}
+  - component: {fileID: 6933048354221174701}
   m_Layer: 0
   m_Name: Engine_Golf1800_I4
   m_TagString: Untagged
@@ -175,7 +175,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.GrabbableProp
   displayName: Golf-1800 Inline-4 (1.8L)
   weightKg: 95
---- !u!114 &8415510763953113539
+--- !u!114 &6933048354221174701
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

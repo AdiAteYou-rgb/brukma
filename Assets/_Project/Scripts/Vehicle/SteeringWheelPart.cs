@@ -9,13 +9,16 @@ namespace RoadTrip.Vehicle
     public sealed class SteeringWheelPart : VehiclePart
     {
         [SerializeField, Min(0.10f)] private float rimRadius = 0.17f;
+        [SerializeField] private float rimLocalZ = 0f;
 
         public float RimRadius => rimRadius;
+        public float RimLocalZ => rimLocalZ;
 
-        public void ConfigureSteeringWheel(string displayName, float massKg, float radius)
+        public void ConfigureSteeringWheel(string displayName, float massKg, float radius, float rimZ = 0f)
         {
             ConfigurePart(VehiclePartType.SteeringWheel, displayName, massKg);
             rimRadius = Mathf.Max(0.10f, radius);
+            rimLocalZ = rimZ;
         }
 
         public override string GetSpecsSummary()

@@ -217,6 +217,70 @@ wartburg_door_left_chrome_handle = _w_handle_proto | rot(0, 0, 180) | move(-0.82
 volks_door_glass = volks_door_glass_l
 wartburg_door_glass = wartburg_door_glass_l
 
+# ---- 4b. TRABANT 601 PHOTO-FAITHFUL MODULAR PARTS ----
+# Late-model matte-black rectangular door mirror on short dual-post bracket (matches user photo!)
+side_mirror_trabant_arm = box(0.022, 0.044, 0.056, at=(0, 0, 0))
+  | add(tube([(0.008, 0, 0.018), (0.068, -0.008, 0.036), (0.098, -0.008, 0.036)], r=0.0065, segs=10))
+  | add(tube([(0.008, 0, -0.018), (0.068, -0.008, -0.008), (0.098, -0.008, -0.008)], r=0.0065, segs=10))
+  | smooth(28)
+  | mat("mirror_black", color=(0.08, 0.08, 0.09), metallic=0.12, roughness=0.48)
+
+side_mirror_trabant_head = box(0.132, 0.034, 0.096, at=(0, 0.008, 0))
+  | bevel(sharp, 0.010, segs=2)
+  | cut(box(0.118, 0.024, 0.082, at=(0, -0.008, 0)))
+  | smooth(32)
+  | mat("mirror_black", color=(0.08, 0.08, 0.09), metallic=0.10, roughness=0.46)
+
+side_mirror_trabant_glass = box(0.116, 0.004, 0.080, at=(0, -0.010, 0))
+  | bevel(sharp, 0.003, segs=1)
+  | mat("mirror_glass", color=(0.92, 0.96, 0.98), metallic=0.95, roughness=0.04)
+
+# Round chrome-bezel sealed beam headlight (R=0.095m) seated inside protruding blue Trabant nacelles
+headlight_trabant = cyl(0.096, 0.062, segs=26, axis=y, at=(0, 0.012, 0))
+  | add(pipe(0.101, 0.086, 0.026, segs=26, axis=y, at=(0, 0.046, 0)) | bevel(sharp, 0.005, segs=1))
+  | smooth(34)
+  | mat("chrome", color=(0.88, 0.90, 0.92), metallic=0.90, roughness=0.14)
+
+headlight_lens_trabant = cyl(0.085, 0.018, segs=26, axis=y, at=(0, 0.048, 0)) | smooth(36)
+
+# Authentic matte-black central hub cap dome matching photo wheels!
+_tcap_prof = [
+    (0.00, 0.072),
+    (0.028, 0.070),
+    (0.042, 0.062),
+    (0.046, 0.044),
+    (0.056, 0.036),
+    (0.056, 0.022),
+    (0.00, 0.022),
+]
+trabant_wheel_hubcap = revolve(_tcap_prof, segs=24)
+  | rot(0, 90, 0)
+  | smooth(36)
+  | mat("cap_black", color=(0.08, 0.08, 0.09), metallic=0.18, roughness=0.40)
+
+# Trabant 601 door glass panes in door-hinge-local space (hinge (-0.74, 0.56, 0.26) in Sculta)
+# Window cutout Y_local=-0.74..-0.07, Z_local=0.35..0.748, top front corner (-0.26, 0.748), tilt 9.13 deg
+_tg_poly = [
+    (-0.745, -0.015),
+    (-0.065, -0.015),
+    (-0.260, 0.404),
+    (-0.745, 0.404),
+]
+trabant_door_glass_l = extrude2d(_tg_poly, -0.004, 0.004) | rot(90, 0, 90)
+  | rot(0, 9.13, 0) | move(0.056, 0, 0.350)
+  | mat("glass", color=(0.62, 0.76, 0.84), metallic=0.0, roughness=0.06, alpha=0.38)
+trabant_door_glass_r = extrude2d(_tg_poly, -0.004, 0.004) | rot(90, 0, 90)
+  | rot(0, -9.13, 0) | move(-0.056, 0, 0.350)
+  | mat("glass", color=(0.62, 0.76, 0.84), metallic=0.0, roughness=0.06, alpha=0.38)
+
+# Period GDR RFT Trabant car radio (faceplate facing -Y_sculta / -Z_unity)
+radio_trabant = box(0.176, 0.130, 0.054, at=(0, 0, 0))
+  | add(cyl(0.011, 0.020, segs=12, axis=y, at=(-0.064, -0.072, 0)))
+  | add(cyl(0.011, 0.020, segs=12, axis=y, at=(0.064, -0.072, 0)))
+  | add(box(0.014, 0.014, 0.009, at=[(-0.028 + i * 0.019, -0.071, -0.013) for i in range(4)]))
+  | bevel(sharp, 0.004, segs=1)
+  | mat("radio_dark", color=(0.13, 0.13, 0.14), metallic=0.30, roughness=0.42)
+
 # ---- 5. CAR RADIOS (3 Variants, faceplate facing -Y_sculta / -Z_unity) ----
 radio_barkas = box(0.184, 0.140, 0.056, at=(0, 0, 0))
   | add(cyl(0.011, 0.020, segs=12, axis=y, at=(-0.068, -0.078, 0)))

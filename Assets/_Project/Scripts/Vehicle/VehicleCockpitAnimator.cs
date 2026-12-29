@@ -31,7 +31,8 @@ namespace RoadTrip.Vehicle
         [SerializeField] private float handbrakePulledDeg = -32f;
         [SerializeField] private float handbrakeSpeed = 12f;
 
-        [Header("Column Shifter Tuning")]
+        [Header("Column / Floor Shifter Tuning")]
+        [SerializeField] private bool isFloorShifter;
         [SerializeField] private float shiftDurationSeconds = 0.30f;
         [SerializeField] private float handHoldTailSeconds = 0.14f;
 
@@ -66,7 +67,8 @@ namespace RoadTrip.Vehicle
             Transform clutchPivot,
             Transform shifterPivot,
             Transform knobGrip,
-            Transform handbrakeLeverPivot)
+            Transform handbrakeLeverPivot,
+            bool floorShifter = false)
         {
             vehicle = targetVehicle;
             throttlePedalPivot = throttlePivot;
@@ -75,6 +77,7 @@ namespace RoadTrip.Vehicle
             gearShifterPivot = shifterPivot;
             shiftKnobGripAnchor = knobGrip;
             handbrakePivot = handbrakeLeverPivot;
+            isFloorShifter = floorShifter;
             CacheRestRotations();
         }
 
@@ -305,10 +308,20 @@ namespace RoadTrip.Vehicle
                 return;
             }
 
-            gearShifterPivot.localRotation =
-                _shifterRestRot *
-                Quaternion.AngleAxis(GearShifterGateDeg, Vector3.forward) *
-                Quaternion.AngleAxis(GearShifterEngageDeg, Vector3.up);
+            if (isFloorShifter)
+            {
+                gearShifterPivot.localRotation =
+                    _shifterRestRot *
+                    Quaternion.AngleAxis(GearShifterGateDeg, Vector3.forward) *
+                    Quaternion.AngleAxis(GearShifterEngageDeg, Vector3.right);
+            }
+            else
+            {
+                gearShifterPivot.localRotation =
+                    _shifterRestRot *
+                    Quaternion.AngleAxis(GearShifterGateDeg, Vector3.forward) *
+                    Quaternion.AngleAxis(GearShifterEngageDeg, Vector3.up);
+            }
         }
 
         public bool TryGetShiftKnobGripPose(out Vector3 worldPos, out Vector3 worldForward, out Vector3 worldUp)

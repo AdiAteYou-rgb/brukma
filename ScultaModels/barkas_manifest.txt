@@ -25,4 +25,6 @@ seat_barkas=d:/UnityGames/brukma/Assets/_Project/Art/Models/Vehicles/BarkasB1000
 handbrake_lever_local=d:/UnityGames/brukma/Assets/_Project/Art/Models/Vehicles/BarkasB1000/BarkasB1000_HandbrakeLever.obj
 gear_shifter_local=d:/UnityGames/brukma/Assets/_Project/Art/Models/Vehicles/BarkasB1000/BarkasB1000_GearShifter.obj
 steering_wheel_barkas_local=d:/UnityGames/brukma/Assets/_Project/Art/Models/Vehicles/BarkasB1000/BarkasB1000_SteeringWheel.obj
+chrome_trim=d:/UnityGames/brukma/Assets/_Project/Art/Models/Vehicles/BarkasB1000/BarkasB1000_ChromeTrim.obj
+rubber_trim=d:/UnityGames/brukma/Assets/_Project/Art/Models/Vehicles/BarkasB1000/BarkasB1000_RubberTrim.obj
 engine_barkas_i3=d:/UnityGames/brukma/Assets/_Project/Art/Models/Engines/Engine_BarkasB1000_I3.obj

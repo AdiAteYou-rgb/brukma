@@ -419,3 +419,90 @@ wheels_preview = inst(_prev_tire, at=[
     (-0.78, rear_axle_y, wheel_z),
     (0.78, rear_axle_y, wheel_z),
 ])
+
+# ---- 8. Rich Exterior Chrome & Steel Trim Package (matches Wartburg detail level!) ----
+# Front grille chrome surround frame + horizontal center spear + "BARKAS" badge bar
+_bk_grille_surr = box(0.735, 0.024, 0.395, at=(0, 2.162, 0.32))
+  | cut(box(0.688, 0.060, 0.348, at=(0, 2.162, 0.32)))
+  | bevel(sharp, 0.008, segs=1)
+_bk_nose_bar = box(0.86, 0.024, 0.026, at=(0, 2.166, 0.56)) | bevel(sharp, 0.006, segs=1)
+_bk_badge = box(0.26, 0.018, 0.034, at=(0, 2.168, 0.62)) | bevel(sharp, 0.005, segs=1)
+
+# Twin parked chrome windshield wipers
+_bk_wiper = box(0.42, 0.014, 0.012) | rot(0, 0, -5) | rot(14, 0, 0)
+_bk_wiper_arm_l = cyl(0.007, 0.032, segs=10, axis=y, at=(-0.44, 2.115, 0.72))
+_bk_wiper_arm_r = cyl(0.007, 0.032, segs=10, axis=y, at=(0.08, 2.115, 0.72))
+_bk_wipers = (_bk_wiper | move(-0.24, 2.13, 0.76))
+  | add(_bk_wiper | move(0.28, 2.13, 0.76))
+  | add(_bk_wiper_arm_l)
+  | add(_bk_wiper_arm_r)
+
+# Rear taillight chrome bezels
+_bk_tl_bez_l = box(0.258, 0.032, 0.112, at=(-0.71, -2.258, 0.22))
+  | cut(box(0.236, 0.060, 0.090, at=(-0.71, -2.258, 0.22)))
+_bk_tl_bez_r = _bk_tl_bez_l | mirror(x)
+
+# Exhaust muffler & rear-left tailpipe beneath flatbed
+_bk_muffler = cyl(0.068, 0.52, segs=16, axis=y, at=(-0.38, -0.78, 0.09))
+_bk_pipe_mid = tube([(-0.38, 0.45, 0.09), (-0.38, -0.52, 0.09)], r=0.024, segs=10)
+_bk_pipe_rear = tube([(-0.38, -1.04, 0.09), (-0.54, -1.65, 0.09), (-0.54, -2.28, 0.08)], r=0.024, segs=12)
+
+chrome_trim = _bk_grille_surr
+  | add(_bk_nose_bar)
+  | add(_bk_badge)
+  | add(_bk_wipers)
+  | add(_bk_tl_bez_l)
+  | add(_bk_tl_bez_r)
+  | add(_bk_muffler)
+  | add(_bk_pipe_mid)
+  | add(_bk_pipe_rear)
+  | smooth(30)
+  | mat("chrome", color=(0.88, 0.90, 0.92), metallic=0.90, roughness=0.14)
+
+# ---- 9. Matte-Black Rubber & Iron Utility Trim Package ----
+# Rear cab window rubber gaskets (center + left + right)
+_rw_seal_c = box(0.76, 0.042, 0.40, at=(0, 0.35, 1.06))
+  | cut(box(0.69, 0.080, 0.33, at=(0, 0.35, 1.06)))
+_rw_seal_l = box(0.30, 0.042, 0.40, at=(-0.54, 0.35, 1.06))
+  | cut(box(0.23, 0.080, 0.33, at=(-0.54, 0.35, 1.06)))
+_rw_seal_r = _rw_seal_l | mirror(x)
+
+# Heavy black rubber rear mudflaps behind rear wheels
+_bk_mud_l = box(0.24, 0.016, 0.28) | rot(6, 0, 0) | move(-0.78, -1.62, 0.06)
+_bk_mud_r = _bk_mud_l | mirror(x)
+
+# Front & rear license plate frames
+_bk_plate_f = box(0.50, 0.020, 0.115, at=(0, 2.252, 0.045))
+_bk_plate_r = box(0.50, 0.020, 0.115, at=(0, -2.275, 0.22))
+
+# Flatbed iron drop-side hinge brackets & corner clasp latches
+_bk_hinge_l = box(0.036, 0.056, 0.11, at=[(-0.892, -1.96 + i * 0.65, 0.39) for i in range(4)])
+_bk_hinge_r = box(0.036, 0.056, 0.11, at=[(0.892, -1.96 + i * 0.65, 0.39) for i in range(4)])
+_bk_hinge_tg = box(0.056, 0.036, 0.11, at=[(-0.62 + i * 0.413, -2.255, 0.39) for i in range(4)])
+_bk_latch_fl = box(0.042, 0.068, 0.085, at=(-0.902, 0.25, 0.72))
+_bk_latch_fr = _bk_latch_fl | mirror(x)
+_bk_latch_rl = box(0.042, 0.068, 0.085, at=(-0.902, -2.22, 0.72))
+_bk_latch_rr = _bk_latch_rl | mirror(x)
+
+# Cab front lower rubber tow/step pads (tucked neatly beneath front sill ahead of wheel arch)
+_bk_step_l = box(0.06, 0.22, 0.022, at=(-0.82, 1.72, -0.02))
+_bk_step_r = _bk_step_l | mirror(x)
+
+rubber_trim = _rw_seal_c
+  | add(_rw_seal_l)
+  | add(_rw_seal_r)
+  | add(_bk_mud_l)
+  | add(_bk_mud_r)
+  | add(_bk_plate_f)
+  | add(_bk_plate_r)
+  | add(_bk_hinge_l)
+  | add(_bk_hinge_r)
+  | add(_bk_hinge_tg)
+  | add(_bk_latch_fl)
+  | add(_bk_latch_fr)
+  | add(_bk_latch_rl)
+  | add(_bk_latch_rr)
+  | add(_bk_step_l)
+  | add(_bk_step_r)
+  | smooth(24)
+  | mat("rubber_black", color=(0.08, 0.08, 0.09), metallic=0.10, roughness=0.74)

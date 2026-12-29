@@ -20,6 +20,7 @@ Shader "RoadTrip/URP_DesertSplat"
 
         _TurbulenceMap ("Turbulence Noise (RGBA)", 2D) = "gray" {}
 
+        [Toggle] _UseVertexRoadMask ("Use Vertex B Road Shoulder & A RelHeight", Float) = 0.0
         _TileScale ("World UV Scale (pow2 of 64)", Float) = 0.0625
         _SlopeThreshold ("Rock Slope Threshold", Range(0.2, 0.98)) = 0.80
         _SlopeSoftness ("Rock Slope Softness", Range(0.02, 0.4)) = 0.16
@@ -47,6 +48,7 @@ Shader "RoadTrip/URP_DesertSplat"
             float4 _RockColor;
             float4 _MossColor;
             float4 _MudColor;
+            float _UseVertexRoadMask;
             float _TileScale;
             float _SlopeThreshold;
             float _SlopeSoftness;
@@ -132,6 +134,12 @@ Shader "RoadTrip/URP_DesertSplat"
                 return output;
             }
 
+            float3 SafeNormalize(float3 v, float3 fallback)
+            {
+                float lenSq = dot(v, v);
+                return (lenSq > 1e-8) ? v * rsqrt(lenSq) : fallback;
+            }
+
             float3 SampleTriplanarNormal(TEXTURE2D_PARAM(tex, samp), float3 p, float3 w, float3 nRef, float scale)
             {
                 float3 nx = UnpackNormalScale(SAMPLE_TEXTURE2D(tex, samp, p.zy), scale);
@@ -140,16 +148,16 @@ Shader "RoadTrip/URP_DesertSplat"
                 float3 ax = float3(nRef.x * nx.z, nx.y + nRef.y, nx.x + nRef.z);
                 float3 ay = float3(ny.x + nRef.x, nRef.y * ny.z, ny.y + nRef.z);
                 float3 az = float3(nz.x + nRef.x, nz.y + nRef.y, nRef.z * nz.z);
-                return normalize(ax * w.x + ay * w.y + az * w.z);
+                return SafeNormalize(ax * w.x + ay * w.y + az * w.z, nRef);
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                float3 nWS = normalize(input.normalWS);
+                float3 nWS = SafeNormalize(input.normalWS, float3(0, 1, 0));
                 float3 pWS = input.positionWS;
                 float3 pSample = pWS * _TileScale;
-                float3 tw = pow(abs(nWS), 4.0);
+                float3 tw = pow(abs(nWS) + 1e-5, 4.0);
                 tw /= max(tw.x + tw.y + tw.z, 1e-5);
 
                 // Dual-scale sampling eliminates tiling repetition over vast desert expanses.
@@ -165,7 +173,7 @@ Shader "RoadTrip/URP_DesertSplat"
                     SAMPLE_TEXTURE2D(_SandMap, sampler_SandMap, uvFar + float2(0.37, 0.19)).rgb,
                     0.42) * _SandColor.rgb;
                 float3 sandNormTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_SandNormal, sampler_SandNormal, uvNear), _BumpScale * 0.75);
-                float3 sandNormWS = normalize(float3(nWS.x + sandNormTS.x, nWS.y * sandNormTS.z, nWS.z + sandNormTS.y));
+                float3 sandNormWS = SafeNormalize(float3(nWS.x + sandNormTS.x, nWS.y * sandNormTS.z, nWS.z + sandNormTS.y), nWS);
 
                 // 2) Stratified Sandstone Rock layer (triplanar for cliffs/mesas).
                 float3 rockSampleX = SAMPLE_TEXTURE2D(_RockMap, sampler_RockMap, pSample.zy * float2(1.0, 1.5)).rgb;
@@ -178,24 +186,28 @@ Shader "RoadTrip/URP_DesertSplat"
                 // 3) Desert Moss / Dry Lichen layer (turbulence-splatted into rock bases & crevices).
                 float3 mossCol = SAMPLE_TEXTURE2D(_MossMap, sampler_MossMap, uvNear * 1.5).rgb * _MossColor.rgb;
                 float3 mossNormTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_MossNormal, sampler_MossNormal, uvNear * 1.5), _BumpScale);
-                float3 mossNormWS = normalize(float3(nWS.x + mossNormTS.x, nWS.y * mossNormTS.z, nWS.z + mossNormTS.y));
+                float3 mossNormWS = SafeNormalize(float3(nWS.x + mossNormTS.x, nWS.y * mossNormTS.z, nWS.z + mossNormTS.y), nWS);
 
                 // 4) Wet Mud / Gravel Shoulder layer.
                 float3 mudCol = SAMPLE_TEXTURE2D(_MudMap, sampler_MudMap, uvNear * 1.25).rgb * _MudColor.rgb;
                 float3 mudNormTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_MudNormal, sampler_MudNormal, uvNear * 1.25), _BumpScale);
-                float3 mudNormWS = normalize(float3(nWS.x + mudNormTS.x, nWS.y * mudNormTS.z, nWS.z + mudNormTS.y));
+                float3 mudNormWS = SafeNormalize(float3(nWS.x + mudNormTS.x, nWS.y * mudNormTS.z, nWS.z + mudNormTS.y), nWS);
 
                 // Texture splatting weights: slope + height + noise + road/mud proximity.
+                float useMask = step(0.5, _UseVertexRoadMask);
                 float rockWeight = 1.0 - smoothstep(_SlopeThreshold - _SlopeSoftness, _SlopeThreshold + _SlopeSoftness, nWS.y + (turb.g - 0.5) * 0.14);
-                float highRock = smoothstep(5.5, 16.0, pWS.y + (turb.r - 0.5) * 5.0);
+                float relY = lerp(pWS.y, input.color.a * 25.0, useMask);
+                float highRock = smoothstep(5.5, 16.0, relY + (turb.r - 0.5) * 5.0);
                 rockWeight = saturate(max(rockWeight, highRock * 0.72));
 
                 float mossWeight = smoothstep(0.46, 0.74, turb.b * 0.7 + turbFine.r * 0.45) * (1.0 - rockWeight * 0.55);
                 // Boost moss near lower cliff transition and shaded hollows.
                 mossWeight = saturate(mossWeight + (1.0 - input.color.g) * 0.45);
 
-                // Road shoulder gravel/dirt blend using object-space X (aligned with highway, invariant under origin Z shifts).
-                float roadShoulder = 1.0 - smoothstep(6.2, 13.5, abs(input.positionOS.x) + (turbFine.g - 0.5) * 2.2);
+                // Road shoulder gravel/dirt blend (legacy straight-X mask or curved-chunk vertex B mask).
+                float legacyShoulder = 1.0 - smoothstep(6.2, 13.5, abs(input.positionOS.x) + (turbFine.g - 0.5) * 2.2);
+                float vertexShoulder = saturate(input.color.b + (turbFine.g - 0.5) * 0.28 * input.color.b);
+                float roadShoulder = lerp(legacyShoulder, vertexShoulder, useMask);
                 // Mud bank halo around right shoulder mud pit (uses vertex color R baked for mud zone!).
                 float mudWeight = saturate(max(roadShoulder * 0.35, input.color.r));
 
@@ -214,7 +226,7 @@ Shader "RoadTrip/URP_DesertSplat"
                 // Macro dune/desert variation so distant hills read organically.
                 albedo *= lerp(0.86, 1.12, turb.r);
                 float ao = lerp(0.55, 1.0, input.color.g);
-                finalNormWS = normalize(finalNormWS);
+                finalNormWS = SafeNormalize(finalNormWS, nWS);
 
                 InputData inputData = (InputData)0;
                 inputData.positionWS = pWS;
@@ -236,6 +248,7 @@ Shader "RoadTrip/URP_DesertSplat"
                 surfaceData.alpha = 1.0;
 
                 half4 col = UniversalFragmentPBR(inputData, surfaceData);
+                col.rgb = (any(isnan(col.rgb)) || any(isinf(col.rgb))) ? half3(0, 0, 0) : clamp(col.rgb, 0.0, 6.0);
                 col.rgb = MixFog(col.rgb, inputData.fogCoord);
                 return col;
             }

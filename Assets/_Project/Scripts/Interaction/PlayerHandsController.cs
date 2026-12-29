@@ -43,6 +43,9 @@ namespace RoadTrip.Interaction
             public float Weight;
             public float CurrentCurl;
             public bool PoseInitialized;
+            public Transform ReferenceFrame;
+            public Vector3 CurrentWristLocalPos;
+            public Quaternion CurrentWristLocalRot = Quaternion.identity;
             public Vector3 CurrentWristPos;
             public Quaternion CurrentWristRot = Quaternion.identity;
             public Vector3 LastTargetGrabPos;
@@ -217,12 +220,14 @@ namespace RoadTrip.Interaction
             Vector3 refUp;
             Vector3 refForward;
             ModularVehicle vehicle = fpsController != null ? fpsController.ActiveVehicle : null;
+            Transform refFrame;
 
             if (isSeated)
             {
-                Transform seat = (vehicle != null && vehicle.DriverSeatAnchor != null)
-                    ? vehicle.DriverSeatAnchor
-                    : playerCamera.transform;
+                Transform seat = (vehicle != null && fpsController.IsPassengerSeat && vehicle.PassengerSeatAnchor != null)
+                    ? vehicle.PassengerSeatAnchor
+                    : ((vehicle != null && vehicle.DriverSeatAnchor != null) ? vehicle.DriverSeatAnchor : playerCamera.transform);
+                refFrame = seat;
                 leftShoulder = seat.TransformPoint(-seatedShoulderOffset.x, seatedShoulderOffset.y, seatedShoulderOffset.z);
                 rightShoulder = seat.TransformPoint(seatedShoulderOffset.x, seatedShoulderOffset.y, seatedShoulderOffset.z);
                 refRight = seat.right;
@@ -231,6 +236,7 @@ namespace RoadTrip.Interaction
             }
             else if (isThirdPerson)
             {
+                refFrame = transform;
                 float crouchNorm = fpsController != null ? fpsController.CrouchHeightNormalized : 1f;
                 float crouchScale = Mathf.Lerp(0.66f, 1f, crouchNorm);
                 leftShoulder = transform.TransformPoint(-tpShoulderOffset.x, tpShoulderOffset.y * crouchScale, tpShoulderOffset.z);
@@ -242,6 +248,7 @@ namespace RoadTrip.Interaction
             else
             {
                 Transform camT = playerCamera.transform;
+                refFrame = camT;
                 leftShoulder = camT.TransformPoint(-fpShoulderOffset.x, fpShoulderOffset.y, fpShoulderOffset.z);
                 rightShoulder = camT.TransformPoint(fpShoulderOffset.x, fpShoulderOffset.y, fpShoulderOffset.z);
                 refRight = camT.right;
@@ -520,6 +527,7 @@ namespace RoadTrip.Interaction
 
             UpdateArm(
                 _leftArm,
+                refFrame,
                 isThirdPerson && !isSeated,
                 leftActive,
                 leftShoulder,
@@ -536,6 +544,7 @@ namespace RoadTrip.Interaction
 
             UpdateArm(
                 _rightArm,
+                refFrame,
                 isThirdPerson && !isSeated,
                 rightActive,
                 rightShoulder,
@@ -599,6 +608,7 @@ namespace RoadTrip.Interaction
 
         private void UpdateArm(
             ArmRig arm,
+            Transform refFrame,
             bool alwaysVisibleIdle,
             bool hasTarget,
             Vector3 shoulderPos,
@@ -623,6 +633,7 @@ namespace RoadTrip.Interaction
             if (!shouldShow)
             {
                 arm.PoseInitialized = false;
+                arm.ReferenceFrame = refFrame;
                 arm.CurrentCurl = targetCurl;
                 SetArmActive(arm, false);
                 return;
@@ -634,23 +645,45 @@ namespace RoadTrip.Interaction
                 SetArmActive(arm, true);
             }
 
+            if (arm.ReferenceFrame != refFrame)
+            {
+                if (!wasInactive && arm.PoseInitialized && refFrame != null)
+                {
+                    arm.CurrentWristLocalPos = refFrame.InverseTransformPoint(arm.CurrentWristPos);
+                    arm.CurrentWristLocalRot = Quaternion.Inverse(refFrame.rotation) * arm.CurrentWristRot;
+                }
+                else
+                {
+                    arm.PoseInitialized = false;
+                }
+                arm.ReferenceFrame = refFrame;
+            }
+
+            Vector3 restLocalPos = refFrame != null ? refFrame.InverseTransformPoint(restWristPos) : restWristPos;
+            Quaternion restLocalRot = refFrame != null ? Quaternion.Inverse(refFrame.rotation) * restWristRot : restWristRot;
+            Vector3 targetLocalPos = refFrame != null ? refFrame.InverseTransformPoint(targetWristPos) : targetWristPos;
+            Quaternion targetLocalRot = refFrame != null ? Quaternion.Inverse(refFrame.rotation) * targetWristRot : targetWristRot;
+
             if (wasInactive || !arm.PoseInitialized)
             {
-                // Start cleanly at the hidden/rest pose so the arm reaches smoothly into view
-                // instead of snapping from a stale world position.
-                arm.CurrentWristPos = restWristPos;
-                arm.CurrentWristRot = restWristRot;
+                // Start cleanly at the hidden/rest pose in the active reference frame so hands
+                // never trail behind moving vehicles when smoothed.
+                arm.CurrentWristLocalPos = restLocalPos;
+                arm.CurrentWristLocalRot = restLocalRot;
                 arm.CurrentCurl = targetCurl * 0.5f;
                 arm.PoseInitialized = true;
             }
 
             float smoothT = Mathf.SmoothStep(0f, 1f, arm.Weight);
-            Vector3 desiredWristPos = Vector3.Lerp(restWristPos, targetWristPos, smoothT);
-            Quaternion desiredWristRot = Quaternion.Slerp(restWristRot, targetWristRot, smoothT);
+            Vector3 desiredLocalPos = Vector3.Lerp(restLocalPos, targetLocalPos, smoothT);
+            Quaternion desiredLocalRot = Quaternion.Slerp(restLocalRot, targetLocalRot, smoothT);
 
             float wristLerp = 1f - Mathf.Exp(-wristSmoothSpeed * dt);
-            arm.CurrentWristPos = Vector3.Lerp(arm.CurrentWristPos, desiredWristPos, wristLerp);
-            arm.CurrentWristRot = Quaternion.Slerp(arm.CurrentWristRot, desiredWristRot, wristLerp);
+            arm.CurrentWristLocalPos = Vector3.Lerp(arm.CurrentWristLocalPos, desiredLocalPos, wristLerp);
+            arm.CurrentWristLocalRot = Quaternion.Slerp(arm.CurrentWristLocalRot, desiredLocalRot, wristLerp);
+
+            arm.CurrentWristPos = refFrame != null ? refFrame.TransformPoint(arm.CurrentWristLocalPos) : arm.CurrentWristLocalPos;
+            arm.CurrentWristRot = refFrame != null ? refFrame.rotation * arm.CurrentWristLocalRot : arm.CurrentWristLocalRot;
 
             float curlLerp = 1f - Mathf.Exp(-fingerCurlSpeed * dt);
             arm.CurrentCurl = Mathf.Lerp(arm.CurrentCurl, targetCurl, curlLerp);

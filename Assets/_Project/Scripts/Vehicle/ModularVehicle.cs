@@ -20,7 +20,7 @@ namespace RoadTrip.Vehicle
         }
 
         [Header("Identity")]
-        [SerializeField] private string vehicleDisplayName = "Volks-601";
+        [SerializeField] private string vehicleDisplayName = "Trabant 601";
 
         [Header("Configuration")]
         [SerializeField] private VehiclePhysicsConfig physicsConfig;
@@ -238,14 +238,30 @@ namespace RoadTrip.Vehicle
                 }
 
                 Transform swT = steeringWheelSlot.MountPoint;
+                Transform swParent = swT.parent;
                 float r = swPart.RimRadius;
+                float rimZ = swPart.RimLocalZ;
                 float baseDeg = isLeftHand ? 165f : 15f;
                 float clampedTurn = Mathf.Clamp(_smoothedSteerAngleDeg * steeringWheelTurnRatio, -75f, 75f);
                 float rad = (baseDeg - clampedTurn) * Mathf.Deg2Rad;
                 Vector3 radialLocal = new Vector3(Mathf.Cos(rad), Mathf.Sin(rad), 0f);
-                worldPos = swT.TransformPoint(radialLocal * r);
-                worldUp = swT.TransformDirection((radialLocal * 0.72f - Vector3.forward * 0.68f).normalized).normalized;
-                worldForward = swT.TransformDirection(Vector3.forward).normalized;
+                Vector3 restLocalPos = radialLocal * r + new Vector3(0f, 0f, rimZ);
+                Vector3 restLocalUp = (radialLocal * 0.72f - Vector3.forward * 0.68f).normalized;
+                if (swParent != null)
+                {
+                    Vector3 inParentPos = _steeringWheelRestLocalPos + _steeringWheelRestLocalRot * restLocalPos;
+                    Vector3 inParentUp = _steeringWheelRestLocalRot * restLocalUp;
+                    Vector3 inParentFwd = _steeringWheelRestLocalRot * Vector3.forward;
+                    worldPos = swParent.TransformPoint(inParentPos);
+                    worldUp = swParent.TransformDirection(inParentUp).normalized;
+                    worldForward = swParent.TransformDirection(inParentFwd).normalized;
+                }
+                else
+                {
+                    worldPos = swT.TransformPoint(restLocalPos);
+                    worldUp = swT.TransformDirection(restLocalUp).normalized;
+                    worldForward = swT.TransformDirection(Vector3.forward).normalized;
+                }
                 return true;
             }
 

@@ -16,7 +16,7 @@ namespace RoadTrip.Editor
     ///     Headlight, WheelRim, WheelTire, Hubcap, Radio, SteeringWheel) + Barkas B1000 Engine prefab
     ///   - BarkasB1000_Truck.prefab (Sculta cab-over truck with sliding windows, hinged/dismountable
     ///     wooden flatbed drop-sides, engine doghouse hatch, fuel cap, live gauges, all modular slots)
-    ///   - Upgrades Volks601_Prototype.prefab and Wartburg353_1972.prefab with ALL modular systems
+    ///   - Upgrades Trabant601.prefab and Wartburg353_1972.prefab with ALL modular systems
     ///     (rotating working mirrors, crank-handle windows, replaceable 3-state headlights, separate
     ///     rims/tires-with-wear/hubcaps, working radios, interactive non-driving controls, passenger seats)
     ///   - Populates TestTrack.unity with BarkasB1000_Truck in StarterGarage, garage wall light switch
@@ -33,24 +33,24 @@ namespace RoadTrip.Editor
 
         private const string BarkasModelsDir = "Assets/_Project/Art/Models/Vehicles/BarkasB1000";
         private const string ModularModelsDir = "Assets/_Project/Art/Models/ModularParts";
-        private const string VolksModelsDir = "Assets/_Project/Art/Models/Vehicles/Volks601";
+        private const string TrabantModelsDir = "Assets/_Project/Art/Models/Vehicles/Trabant601";
         private const string WartburgModelsDir = "Assets/_Project/Art/Models/Vehicles/Wartburg353";
         private const string EnginesModelsDir = "Assets/_Project/Art/Models/Engines";
         private const string PropsModelsDir = "Assets/_Project/Art/Models/Props";
 
         private const string BarkasPrefabPath = VehiclePrefabsDir + "/BarkasB1000_Truck.prefab";
-        private const string VolksPrefabPath = VehiclePrefabsDir + "/Volks601_Prototype.prefab";
+        private const string TrabantPrefabPath = VehiclePrefabsDir + "/Trabant601.prefab";
         private const string WartburgPrefabPath = VehiclePrefabsDir + "/Wartburg353_1972.prefab";
 
         private sealed class PartPrefabSet
         {
-            public GameObject MirrorBarkas, MirrorWartburg, MirrorVolks;
-            public GameObject HeadlightBarkas, HeadlightWartburg, HeadlightVolks;
-            public GameObject TireBarkas, TireWartburg, TireVolks;
-            public GameObject HubcapBarkas, HubcapWartburg, HubcapVolks;
-            public GameObject RimBarkas, RimWartburg, RimVolks;
-            public GameObject RadioBarkas, RadioWartburg, RadioVolks;
-            public GameObject SteeringBarkas, SteeringWartburg, SteeringVolks;
+            public GameObject MirrorBarkas, MirrorWartburg, MirrorTrabant;
+            public GameObject HeadlightBarkas, HeadlightWartburg, HeadlightTrabant;
+            public GameObject TireBarkas, TireWartburg, TireTrabant;
+            public GameObject HubcapBarkas, HubcapWartburg, HubcapTrabant;
+            public GameObject RimBarkas, RimWartburg, RimTrabant;
+            public GameObject RadioBarkas, RadioWartburg, RadioTrabant;
+            public GameObject SteeringBarkas, SteeringWartburg, SteeringTrabant;
             public GameObject EngineBarkas;
         }
 
@@ -59,7 +59,8 @@ namespace RoadTrip.Editor
             public Material BarkasPaint, BarkasWood, BarkasWoodDark, BarkasMaroon, BarkasSeat, DarkSteel, IronDrum;
             public Material Chrome, Trim, TireRubber, Hubcap, Glass, HeadlightLens, GrilleBlack, Amber, TaillightRed, ReverseWhite;
             public Material DashBlack, SteeringIvory, RadioDark, RadioChrome, RadioBakelite, RadioAmberDial, SwitchWhite;
-            public Material VolksPaint, WartburgPaint, EngineBarkas, NeedleOrange, Speedo120, FuelDial, RpmDial, OilRed;
+            public Material TrabantPaint, WartburgPaint, EngineBarkas, NeedleOrange, Speedo120, FuelDial, RpmDial, OilRed;
+            public Dictionary<string, Material> InteriorMats;
         }
 
         [MenuItem("Tools/RoadTrip/Build Barkas & Modular Systems")]
@@ -78,14 +79,14 @@ namespace RoadTrip.Editor
             PartPrefabSet parts = BuildAllPartPrefabs(mats, barkasEngSpec);
             GameObject barkasPrefab = BuildBarkasPrefab(barkasPhys, barkasEngSpec, parts, mats);
 
-            UpgradeVolksPrefab(parts, mats);
+            UpgradeTrabantPrefab(parts, mats);
             UpgradeWartburgPrefab(parts, mats);
 
             UpdateTestTrackScene(barkasPrefab, parts, mats);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[RoadTripModularBuilder] Built all 21 modular part prefabs, BarkasB1000_Truck, upgraded Volks601 & Wartburg353, and updated TestTrack.unity!");
+            Debug.Log("[RoadTripModularBuilder] Built all 21 modular part prefabs, upgraded BarkasB1000_Truck, Trabant601 & Wartburg353, and updated TestTrack.unity!");
         }
 
         private static void EnsureDir(string dir)
@@ -121,7 +122,7 @@ namespace RoadTrip.Editor
 
         private static MatPalette BuildMaterials()
         {
-            return new MatPalette
+            var pal = new MatPalette
             {
                 BarkasPaint = GetOrCreateMat("M_BarkasPaint", new Color(0.56f, 0.52f, 0.49f), 0.06f, 0.46f),
                 BarkasWood = GetOrCreateMat("M_BarkasWood", new Color(0.35f, 0.22f, 0.13f), 0.0f, 0.24f),
@@ -147,7 +148,7 @@ namespace RoadTrip.Editor
                 RadioBakelite = GetOrCreateMat("M_RadioBakelite", new Color(0.20f, 0.16f, 0.12f), 0.10f, 0.58f),
                 RadioAmberDial = GetOrCreateEmissiveMat("M_RadioAmberDial", new Color(0.26f, 0.20f, 0.10f), Color.black, 0.70f),
                 SwitchWhite = GetOrCreateMat("M_SwitchWhite", new Color(0.86f, 0.85f, 0.82f), 0f, 0.45f),
-                VolksPaint = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_VolksPaint.mat"),
+                TrabantPaint = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_TrabantPaint.mat") ?? GetOrCreateMat("M_TrabantPaint", new Color(0.56f, 0.74f, 0.83f), 0.06f, 0.80f),
                 WartburgPaint = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_WartburgPaint.mat"),
                 EngineBarkas = GetOrCreateMat("M_EngineBarkasTeal", new Color(0.28f, 0.40f, 0.38f), 0.52f, 0.52f),
                 NeedleOrange = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_GaugeNeedle.mat") ?? GetOrCreateEmissiveMat("M_GaugeNeedle", new Color(1f, 0.35f, 0.1f), new Color(1f, 0.3f, 0.08f) * 0.65f),
@@ -156,6 +157,30 @@ namespace RoadTrip.Editor
                 RpmDial = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_RpmDial.mat"),
                 OilRed = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_PropRed.mat") ?? GetOrCreateMat("M_PropRed", new Color(0.72f, 0.20f, 0.15f), 0.15f, 0.52f)
             };
+            pal.InteriorMats = new Dictionary<string, Material>
+            {
+                { "M_DashBlackVinyl", pal.DashBlack },
+                { "M_BarkasPaint", pal.BarkasPaint },
+                { "M_BarkasMaroon", pal.BarkasMaroon },
+                { "M_BarkasMaroonDark", GetOrCreateMat("M_BarkasMaroonDark", new Color(0.24f, 0.07f, 0.07f), 0.02f, 0.32f) },
+                { "M_BarkasSeat", pal.BarkasSeat },
+                { "M_BarkasDoghouse", GetOrCreateMat("M_BarkasDoghouse", new Color(0.14f, 0.13f, 0.12f), 0.02f, 0.34f) },
+                { "M_BarkasHeadliner", GetOrCreateMat("M_BarkasHeadliner", new Color(0.74f, 0.72f, 0.68f), 0.0f, 0.18f) },
+                { "M_TrabantPaint", pal.TrabantPaint },
+                { "M_TrabantSeatFabric", AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_TrabantSeatFabric.mat") ?? GetOrCreateMat("M_TrabantSeatFabric", new Color(0.28f, 0.29f, 0.31f), 0.0f, 0.16f) },
+                { "M_TrabantSeatVinyl", AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_TrabantSeatVinyl.mat") ?? GetOrCreateMat("M_TrabantSeatVinyl", new Color(0.14f, 0.145f, 0.155f), 0.02f, 0.42f) },
+                { "M_TrabantDoorCard", AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_TrabantDoorCard.mat") ?? GetOrCreateMat("M_TrabantDoorCard", new Color(0.52f, 0.53f, 0.54f), 0.02f, 0.38f) },
+                { "M_TrabantDoorLower", AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_TrabantDoorLower.mat") ?? GetOrCreateMat("M_TrabantDoorLower", new Color(0.18f, 0.19f, 0.20f), 0.02f, 0.36f) },
+                { "M_TrabantHeadliner", AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_TrabantHeadliner.mat") ?? GetOrCreateMat("M_TrabantHeadliner", new Color(0.78f, 0.79f, 0.76f), 0.0f, 0.18f) },
+                { "M_TrimChrome", pal.Chrome },
+                { "M_BakeliteBlack", AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_BakeliteBlack.mat") ?? GetOrCreateMat("M_BakeliteBlack", new Color(0.06f, 0.06f, 0.07f), 0.05f, 0.66f) },
+                { "M_ParcelTrayBlack", AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_ParcelTrayBlack.mat") ?? GetOrCreateMat("M_ParcelTrayBlack", new Color(0.10f, 0.10f, 0.11f), 0.03f, 0.26f) },
+                { "M_SteeringIvory", pal.SteeringIvory },
+                { "M_RubberPedal", AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_RubberPedal.mat") ?? GetOrCreateMat("M_RubberPedal", new Color(0.08f, 0.08f, 0.09f), 0.0f, 0.24f) },
+                { "M_MirrorGlass", AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_MirrorGlass.mat") ?? GetOrCreateMat("M_MirrorGlass", new Color(0.88f, 0.92f, 0.94f), 0.95f, 0.96f) },
+                { "M_AccentRed", AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_AccentRed.mat") ?? GetOrCreateMat("M_AccentRed", new Color(0.68f, 0.14f, 0.11f), 0.05f, 0.56f) }
+            };
+            return pal;
         }
 
         private static EngineSpecConfig GetOrCreateBarkasEngineSpec()
@@ -223,7 +248,7 @@ namespace RoadTrip.Editor
         {
             var s = new PartPrefabSet();
 
-            // 1. Side Mirrors (3 variants: Barkas, Wartburg, Volks) with exact shaped Sculta glass inserts!
+            // 1. Side Mirrors (3 variants: Barkas, Wartburg, Trabant 601) with exact shaped Sculta glass inserts!
             s.MirrorBarkas = SaveMirrorPrefab("SideMirror_Barkas", "Barkas Truck Mirror", 1.8f,
                 $"{ModularModelsDir}/SideMirror_Barkas_Arm.obj", $"{ModularModelsDir}/SideMirror_Barkas_Head.obj",
                 $"{ModularModelsDir}/SideMirror_Barkas_Glass.obj",
@@ -232,58 +257,58 @@ namespace RoadTrip.Editor
                 $"{ModularModelsDir}/SideMirror_Wartburg_Arm.obj", $"{ModularModelsDir}/SideMirror_Wartburg_Head.obj",
                 $"{ModularModelsDir}/SideMirror_Wartburg_Glass.obj",
                 new Vector3(0.135f, 0.075f, -0.01f), new Vector2(0.120f, 0.068f), m.Chrome, m.Chrome, 256);
-            s.MirrorVolks = SaveMirrorPrefab("SideMirror_Volks", "Volks Round Mirror", 0.9f,
-                $"{ModularModelsDir}/SideMirror_Volks_Arm.obj", $"{ModularModelsDir}/SideMirror_Volks_Head.obj",
-                $"{ModularModelsDir}/SideMirror_Volks_Glass.obj",
-                new Vector3(0.115f, 0.072f, -0.01f), new Vector2(0.092f, 0.092f), m.Chrome, m.Chrome, 256);
+            s.MirrorTrabant = SaveMirrorPrefab("SideMirror_Trabant", "Trabant 601 Side Mirror", 0.9f,
+                $"{ModularModelsDir}/SideMirror_Trabant_Arm.obj", $"{ModularModelsDir}/SideMirror_Trabant_Head.obj",
+                $"{ModularModelsDir}/SideMirror_Trabant_Glass.obj",
+                new Vector3(0.10f, 0.014f, -0.008f), new Vector2(0.116f, 0.080f), m.DashBlack, m.DashBlack, 256);
 
             // 2. Headlights (3 variants)
             s.HeadlightBarkas = SaveHeadlightPrefab("Headlight_Barkas", "Barkas Round Headlight", 2.2f,
                 $"{ModularModelsDir}/Headlight_Barkas.obj", $"{ModularModelsDir}/Headlight_Lens_Barkas.obj", m.Chrome, m.HeadlightLens);
             s.HeadlightWartburg = SaveHeadlightPrefab("Headlight_Wartburg", "Wartburg Rectangular Headlight", 2.4f,
                 $"{ModularModelsDir}/Headlight_Wartburg.obj", $"{ModularModelsDir}/Headlight_Lens_Wartburg.obj", m.Chrome, m.HeadlightLens);
-            s.HeadlightVolks = SaveHeadlightPrefab("Headlight_Volks", "Volks Hooded Headlight", 1.9f,
-                $"{ModularModelsDir}/Headlight_Volks.obj", $"{ModularModelsDir}/Headlight_Lens_Volks.obj", m.Chrome, m.HeadlightLens);
+            s.HeadlightTrabant = SaveHeadlightPrefab("Headlight_Trabant", "Trabant 601 Round Headlight", 1.8f,
+                $"{ModularModelsDir}/Headlight_Trabant.obj", $"{ModularModelsDir}/Headlight_Lens_Trabant.obj", m.Chrome, m.HeadlightLens);
 
             // 3. Tires (3 variants with ring colliders leaving inner rim opening clear!)
             s.TireBarkas = SaveTirePrefab("WheelTire_Barkas", "Barkas 14\" Truck Tire", 9.5f, 0.34f, 0.21f, 1.02f, 0.85f,
                 $"{ModularModelsDir}/BarkasB1000_WheelTire.obj", m.TireRubber);
             s.TireWartburg = SaveTirePrefab("WheelTire_Wartburg", "Wartburg 165 R13 Tire", 7.2f, 0.31f, 0.18f, 1.06f, 1.0f,
                 $"{WartburgModelsDir}/Wartburg353_WheelTire.obj", m.TireRubber);
-            s.TireVolks = SaveTirePrefab("WheelTire_Volks", "Volks 13\" Tire", 6.4f, 0.30f, 0.19f, 1.04f, 1.08f,
-                $"{VolksModelsDir}/Volks601_WheelTire.obj", m.TireRubber);
+            s.TireTrabant = SaveTirePrefab("WheelTire_Trabant", "Trabant 13\" Radial Tire", 5.8f, 0.29f, 0.165f, 1.04f, 1.08f,
+                $"{TrabantModelsDir}/Trabant601_WheelTire.obj", m.TireRubber);
 
-            // 4. Hubcaps (3 variants)
+            // 4. Hubcaps (3 variants — Trabant uses authentic matte-black center hubcap matching photo!)
             s.HubcapBarkas = SaveHubcapPrefab("Hubcap_Barkas", "Barkas Truck Hubcap", 1.1f,
                 $"{ModularModelsDir}/BarkasB1000_WheelHubcap.obj", m.Chrome);
             s.HubcapWartburg = SaveHubcapPrefab("Hubcap_Wartburg", "Wartburg Domed Hubcap", 0.9f,
                 $"{WartburgModelsDir}/Wartburg353_WheelHubcap.obj", m.Chrome);
-            s.HubcapVolks = SaveHubcapPrefab("Hubcap_Volks", "Volks Small Hubcap", 0.7f,
-                $"{ModularModelsDir}/Volks601_WheelHubcap.obj", m.Chrome);
+            s.HubcapTrabant = SaveHubcapPrefab("Hubcap_Trabant", "Trabant Center Hub Cap", 0.5f,
+                $"{ModularModelsDir}/Trabant601_WheelHubcap.obj", m.DashBlack);
 
             // 5. Wheel Rims (3 variants, each housing nested TireSlot & HubcapSlot!)
             s.RimBarkas = SaveRimPrefab("WheelRim_Barkas", "Barkas 14\" Steel Rim", 8.8f, 0.19f,
                 $"{ModularModelsDir}/BarkasB1000_WheelRim.obj", m.Hubcap);
             s.RimWartburg = SaveRimPrefab("WheelRim_Wartburg", "Wartburg 24-Slot Rim", 6.8f, 0.185f,
                 $"{WartburgModelsDir}/Wartburg353_WheelRim.obj", m.Hubcap);
-            s.RimVolks = SaveRimPrefab("WheelRim_Volks", "Volks 8-Hole Rim", 6.0f, 0.18f,
-                $"{VolksModelsDir}/Volks601_WheelRim.obj", m.Hubcap);
+            s.RimTrabant = SaveRimPrefab("WheelRim_Trabant", "Trabant 8-Slot Steel Rim", 5.6f, 0.175f,
+                $"{TrabantModelsDir}/Trabant601_WheelRim.obj", m.Hubcap);
 
             // 6. Car Radios (3 variants)
             s.RadioBarkas = SaveRadioPrefab("Radio_Barkas", "Barkas Truck Radio", 1.8f,
                 $"{ModularModelsDir}/Radio_Barkas.obj", m.RadioDark, m.RadioAmberDial);
             s.RadioWartburg = SaveRadioPrefab("Radio_Wartburg", "Wartburg RFT Tournee Radio", 1.6f,
                 $"{ModularModelsDir}/Radio_Wartburg.obj", m.RadioChrome, m.RadioAmberDial);
-            s.RadioVolks = SaveRadioPrefab("Radio_Volks", "Volks Bakelite Radio", 1.3f,
-                $"{ModularModelsDir}/Radio_Volks.obj", m.RadioBakelite, m.RadioAmberDial);
+            s.RadioTrabant = SaveRadioPrefab("Radio_Trabant", "Trabant RFT Radio", 1.3f,
+                $"{ModularModelsDir}/Radio_Trabant.obj", m.RadioDark, m.RadioAmberDial);
 
-            // 7. Steering Wheels (3 variants, origin-centered!)
-            s.SteeringBarkas = SaveSteeringPrefab("SteeringWheel_Barkas", "Barkas Truck Steering Wheel", 2.4f, 0.205f,
-                $"{BarkasModelsDir}/BarkasB1000_SteeringWheel.obj", m.DashBlack);
+            // 7. Steering Wheels (3 variants, origin-centered multi-material Blender FBXs for Barkas & Trabant!)
+            s.SteeringBarkas = SaveSteeringFbxPrefab("SteeringWheel_Barkas", "Barkas Truck Steering Wheel", 2.4f, 0.205f,
+                $"{BarkasModelsDir}/BarkasB1000_SteeringWheel.fbx", m.InteriorMats, m.DashBlack, -0.032f);
             s.SteeringWartburg = SaveSteeringPrefab("SteeringWheel_Wartburg", "Wartburg Ivory Steering Wheel", 1.8f, 0.180f,
                 $"{ModularModelsDir}/SteeringWheel_Wartburg.obj", m.SteeringIvory);
-            s.SteeringVolks = SaveSteeringPrefab("SteeringWheel_Volks", "Volks 2-Spoke Steering Wheel", 1.6f, 0.165f,
-                $"{ModularModelsDir}/SteeringWheel_Volks.obj", m.Trim);
+            s.SteeringTrabant = SaveSteeringFbxPrefab("SteeringWheel_Trabant", "Trabant 601 Steering Wheel", 1.6f, 0.172f,
+                $"{TrabantModelsDir}/Trabant601_SteeringWheel.fbx", m.InteriorMats, m.DashBlack, -0.028f);
 
             // 8. Barkas Engine Prefab
             s.EngineBarkas = SaveBarkasEnginePrefab(barkasSpec, m.EngineBarkas);
@@ -568,12 +593,16 @@ namespace RoadTrip.Editor
             CreateMeshChild("CabGlass", body.transform, $"{BarkasModelsDir}/BarkasB1000_CabGlass.obj", Vector3.zero, Quaternion.identity, m.Glass);
             CreateMeshChild("FlatbedFrame", body.transform, $"{BarkasModelsDir}/BarkasB1000_FlatbedFrame.obj", Vector3.zero, Quaternion.identity, m.DarkSteel);
             CreateMeshChild("FlatbedFloor", body.transform, $"{BarkasModelsDir}/BarkasB1000_FlatbedFloor.obj", Vector3.zero, Quaternion.identity, m.BarkasWoodDark);
-            CreateMeshChild("Dashboard", body.transform, $"{BarkasModelsDir}/BarkasB1000_Dashboard.obj", Vector3.zero, Quaternion.identity, m.DashBlack);
+            CreateMeshChild("ChromeTrim", body.transform, $"{BarkasModelsDir}/BarkasB1000_ChromeTrim.obj", Vector3.zero, Quaternion.identity, m.Chrome);
+            CreateMeshChild("RubberTrim", body.transform, $"{BarkasModelsDir}/BarkasB1000_RubberTrim.obj", Vector3.zero, Quaternion.identity, m.Trim);
+
+            // Wartburg-grade multi-material Barkas B1000 cab interior modeled in Blender 4.1!
+            CreateFbxChild("InteriorCabin", body.transform, $"{BarkasModelsDir}/BarkasB1000_InteriorCabin.fbx", Vector3.zero, Quaternion.identity, m.InteriorMats, m.DashBlack);
 
             var allSlots = new List<VehiclePartSlot>(20);
 
-            // Hinged cab engine doghouse hatch covering EngineSlot
-            GameObject hatch = CreateMeshChild("EngineHatch_Hinge", body.transform, $"{BarkasModelsDir}/BarkasB1000_EngineHatch.obj", new Vector3(0f, 0.32f, 0.88f), Quaternion.identity, m.DashBlack);
+            // Hinged quilted cab engine doghouse hatch covering EngineSlot
+            GameObject hatch = CreateFbxChild("EngineHatch_Hinge", body.transform, $"{BarkasModelsDir}/BarkasB1000_EngineHatch.fbx", new Vector3(0f, 0.32f, 0.88f), Quaternion.identity, m.InteriorMats, m.DashBlack);
             BoxCollider hatchCol = hatch.AddComponent<BoxCollider>();
             hatchCol.center = new Vector3(0f, 0.09f, 0.34f);
             hatchCol.size = new Vector3(0.46f, 0.18f, 0.68f);
@@ -581,20 +610,20 @@ namespace RoadTrip.Editor
             hatchHinge.Configure("Engine Hatch", HingedPanelKind.Hood, Vector3.right, -72f, new Vector3(0f, 0.05f, 0.34f), 8f, 1.2f);
 
             VehiclePartSlot engineSlot = CreateMountedSlot(root.transform, "EngineSlot", "Engine Bay", VehiclePartType.Engine,
-                new Vector3(0f, 0.06f, 1.24f), Quaternion.identity, new Vector3(0.44f, 0.48f, 0.64f), 0.75f,
+                new Vector3(0f, -0.04f, 1.24f), Quaternion.identity, new Vector3(0.44f, 0.48f, 0.64f), 0.75f,
                 new Vector3(0f, 0.45f, 0f), hatchHinge, parts.EngineBarkas, false);
             allSlots.Add(engineSlot);
 
-            // Seats (Driver & Passenger)
-            GameObject seatL = CreateMeshChild("DriverSeat", body.transform, $"{BarkasModelsDir}/BarkasB1000_Seat.obj", new Vector3(-0.46f, 0.06f, 1.04f), Quaternion.identity, m.BarkasSeat);
+            // Sculpted multi-material commercial seats (Driver & Passenger)
+            GameObject seatL = CreateFbxChild("DriverSeat", body.transform, $"{BarkasModelsDir}/BarkasB1000_DriverSeat.fbx", new Vector3(-0.46f, 0.06f, 1.04f), Quaternion.identity, m.InteriorMats, m.BarkasSeat);
             BoxCollider seatLCol = seatL.AddComponent<BoxCollider>();
-            seatLCol.center = new Vector3(0f, 0.32f, 0f);
-            seatLCol.size = new Vector3(0.48f, 0.56f, 0.46f);
+            seatLCol.center = new Vector3(0f, 0.44f, -0.04f);
+            seatLCol.size = new Vector3(0.48f, 0.78f, 0.48f);
 
-            GameObject seatR = CreateMeshChild("PassengerSeat", body.transform, $"{BarkasModelsDir}/BarkasB1000_Seat.obj", new Vector3(0.46f, 0.06f, 1.04f), Quaternion.identity, m.BarkasSeat);
+            GameObject seatR = CreateFbxChild("PassengerSeat", body.transform, $"{BarkasModelsDir}/BarkasB1000_DriverSeat.fbx", new Vector3(0.46f, 0.06f, 1.04f), Quaternion.identity, m.InteriorMats, m.BarkasSeat);
             BoxCollider seatRCol = seatR.AddComponent<BoxCollider>();
-            seatRCol.center = new Vector3(0f, 0.32f, 0f);
-            seatRCol.size = new Vector3(0.48f, 0.56f, 0.46f);
+            seatRCol.center = new Vector3(0f, 0.44f, -0.04f);
+            seatRCol.size = new Vector3(0.48f, 0.78f, 0.48f);
 
             Transform driverAnchor = CreateAnchor(root.transform, "DriverSeatAnchor", new Vector3(-0.46f, 1.12f, 1.02f), Quaternion.identity);
             Transform passAnchor = CreateAnchor(root.transform, "PassengerSeatAnchor", new Vector3(0.46f, 1.12f, 1.02f), Quaternion.identity);
@@ -632,9 +661,9 @@ namespace RoadTrip.Editor
             allSlots.Add(hlL);
             allSlots.Add(hlR);
 
-            // Steering wheel slot & Radio slot
+            // Steering wheel slot & Radio slot (positive X Euler tilts top forward to match steering column shaft!)
             VehiclePartSlot swSlot = CreateMountedSlot(body.transform, "SteeringWheelSlot", "Steering Wheel", VehiclePartType.SteeringWheel,
-                new Vector3(-0.46f, 0.78f, 1.56f), Quaternion.Euler(-22f, 0f, 0f), new Vector3(0.42f, 0.42f, 0.12f), 0.42f,
+                new Vector3(-0.460f, 0.766f, 1.565f), Quaternion.Euler(30f, 0f, 0f), new Vector3(0.42f, 0.42f, 0.12f), 0.42f,
                 new Vector3(0f, 0f, -0.25f), null, parts.SteeringBarkas, false);
             VehiclePartSlot radioSlot = CreateMountedSlot(body.transform, "RadioSlot", "Radio Bay", VehiclePartType.Radio,
                 new Vector3(0f, 0.56f, 1.72f), Quaternion.identity, new Vector3(0.22f, 0.08f, 0.18f), 0.34f,
@@ -650,20 +679,25 @@ namespace RoadTrip.Editor
             wheels[3] = CreateModularWheel(root.transform, "Wheel_RR", new Vector3(0.78f, 0.24f, -1.18f), false, false, false, false, -0.34f, parts.RimBarkas, parts.TireBarkas, parts.HubcapBarkas, m.IronDrum, out var h3);
             allSlots.AddRange(new[] { h0, h1, h2, h3 });
 
-            // Handbrake lever & floor gear shifter
-            GameObject hb = CreateMeshChild("Handbrake_Lever", body.transform, $"{BarkasModelsDir}/BarkasB1000_HandbrakeLever.obj", new Vector3(-0.20f, 0.08f, 1.28f), Quaternion.identity, m.DarkSteel);
+            // 5 individually pivot-origined animated mechanical controls (pedals, floor shifter, handbrake!)
+            GameObject pedalClutch = CreateFbxChild("Pedal_Clutch", body.transform, $"{BarkasModelsDir}/BarkasB1000_PedalClutch.fbx", new Vector3(-0.58f, 0.42f, 1.84f), Quaternion.identity, m.InteriorMats, m.DarkSteel);
+            GameObject pedalBrake = CreateFbxChild("Pedal_Brake", body.transform, $"{BarkasModelsDir}/BarkasB1000_PedalBrake.fbx", new Vector3(-0.45f, 0.42f, 1.84f), Quaternion.identity, m.InteriorMats, m.DarkSteel);
+            GameObject pedalGas = CreateFbxChild("Pedal_Gas", body.transform, $"{BarkasModelsDir}/BarkasB1000_PedalGas.fbx", new Vector3(-0.31f, 0.06f, 1.66f), Quaternion.identity, m.InteriorMats, m.DarkSteel);
+
+            GameObject hb = CreateFbxChild("Handbrake_Lever", body.transform, $"{BarkasModelsDir}/BarkasB1000_HandbrakeLever.fbx", new Vector3(-0.20f, 0.08f, 1.28f), Quaternion.identity, m.InteriorMats, m.DarkSteel);
             BoxCollider hbCol = hb.AddComponent<BoxCollider>();
-            hbCol.center = new Vector3(0f, 0.22f, 0.22f);
+            hbCol.center = new Vector3(0f, 0.16f, 0.18f);
             hbCol.size = new Vector3(0.08f, 0.24f, 0.36f);
 
-            GameObject gs = CreateMeshChild("GearShifter", body.transform, $"{BarkasModelsDir}/BarkasB1000_GearShifter.obj", new Vector3(0.08f, 0.08f, 1.56f), Quaternion.identity, m.DarkSteel);
+            GameObject gs = CreateFbxChild("GearShifter", body.transform, $"{BarkasModelsDir}/BarkasB1000_GearShifter.fbx", new Vector3(0.06f, 0.06f, 1.64f), Quaternion.identity, m.InteriorMats, m.Chrome);
+            Transform shiftKnobGrip = CreateAnchor(gs.transform, "ShiftKnobGrip", new Vector3(-0.048f, 0.62f, -0.135f), Quaternion.identity);
             BoxCollider gsCol = gs.AddComponent<BoxCollider>();
-            gsCol.center = new Vector3(0f, 0.34f, 0.04f);
-            gsCol.size = new Vector3(0.09f, 0.42f, 0.12f);
+            gsCol.center = new Vector3(-0.02f, 0.34f, -0.06f);
+            gsCol.size = new Vector3(0.09f, 0.56f, 0.16f);
 
             ModularVehicle vehicle = root.AddComponent<ModularVehicle>();
             vehicle.ConfigureReferences(physicsConfig, engSpec, wheels, driverAnchor, exitAnchor, chasePivot,
-                engineSlot, allSlots.ToArray(), hatchHinge, "Barkas B1000 Truck", 22f);
+                engineSlot, allSlots.ToArray(), hatchHinge, "Barkas B1000 Truck", 30f);
 
             VehicleLightingController lighting = root.AddComponent<VehicleLightingController>();
             lighting.Configure(new[] { hlL, hlR }, new[] { tlRed });
@@ -672,9 +706,14 @@ namespace RoadTrip.Editor
             // Wire Interactive Controls (works without driving!)
             hb.AddComponent<VehicleInteractiveControl>().ConfigureVehicleControl(VehicleControlKind.Handbrake, vehicle);
             gs.AddComponent<VehicleInteractiveControl>().ConfigureVehicleControl(VehicleControlKind.GearShiftUp, vehicle);
-            CreateDashSwitch(body.transform, "IgnitionSwitch", new Vector3(-0.26f, 0.65f, 1.67f), VehicleControlKind.Ignition, vehicle, m.Chrome);
-            CreateDashSwitch(body.transform, "HeadlightSwitch", new Vector3(-0.66f, 0.65f, 1.67f), VehicleControlKind.HeadlightSwitch, vehicle, m.Amber);
-            CreateDashSwitch(body.transform, "HornButton", new Vector3(-0.46f, 0.78f, 1.52f), VehicleControlKind.Horn, vehicle, m.Trim, 0.07f);
+            CreateDashSwitch(body.transform, "IgnitionSwitch", new Vector3(-0.26f, 0.65f, 1.64f), VehicleControlKind.Ignition, vehicle, m.Chrome);
+            CreateDashSwitch(body.transform, "HeadlightSwitch", new Vector3(-0.66f, 0.65f, 1.64f), VehicleControlKind.HeadlightSwitch, vehicle, m.Amber);
+            CreateDashSwitch(swSlot.MountPoint, "HornButton", new Vector3(0f, 0f, -0.036f), VehicleControlKind.Horn, vehicle, m.Trim, 0.07f, hideVisual: true);
+
+            // Non-colliding dark rubber door jamb weatherstrip seals for Barkas cab openings.
+            GameObject seamRoot = new GameObject("SeamWeatherstrips");
+            seamRoot.transform.SetParent(body.transform, false);
+            AddBarkasSeamSeals(seamRoot.transform, m.DashBlack);
 
             seatL.AddComponent<VehicleSeatSpot>().Configure(SeatRole.Driver, vehicle, driverAnchor);
             seatR.AddComponent<VehicleSeatSpot>().Configure(SeatRole.Passenger, vehicle, passAnchor);
@@ -683,14 +722,14 @@ namespace RoadTrip.Editor
             seatCtrl.Configure(seatL.transform, driverAnchor, -0.14f, 0.12f, -0.06f, 0.09f);
 
             VehicleCockpitAnimator anim = root.AddComponent<VehicleCockpitAnimator>();
-            anim.Configure(vehicle, null, null, null, gs.transform, null, hb.transform);
+            anim.Configure(vehicle, pedalGas.transform, pedalBrake.transform, pedalClutch.transform, gs.transform, shiftKnobGrip, hb.transform, floorShifter: true);
 
             // Fuel system (42L tank on right frame rail!)
             VehicleFuelSystem fuelSys = BuildFuelPort(root, body.transform, "Barkas B1000 Fuel Tank", 42f, 16f, 0.48f,
                 new Vector3(0.84f, 0.18f, -0.32f), new Vector3(0f, 90f, 0f), m.DarkSteel, m.Trim, m.Chrome);
 
-            // Live 3D Gauge Cluster with high/low beam lamps! (pulled clear of dash binnacle toward driver)
-            BuildSimpleGaugeCluster(body.transform, vehicle, fuelSys, new Vector3(-0.46f, 0.78f, 1.63f), 120f, m);
+            // Live 3D Gauge Cluster with chrome bezels & high/low beam lamps seated inside the open Barkas binnacle!
+            BuildSimpleGaugeCluster(body.transform, vehicle, fuelSys, new Vector3(-0.46f, 0.78f, 1.675f), 120f, m);
 
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, BarkasPrefabPath);
             Object.DestroyImmediate(root);
@@ -710,11 +749,11 @@ namespace RoadTrip.Editor
             trig.size = new Vector3(0.26f, 1.25f, 1.04f);
 
             string doorMeshPath = isLeft ? $"{BarkasModelsDir}/BarkasB1000_DoorLeft.obj" : $"{BarkasModelsDir}/BarkasB1000_DoorRight.obj";
-            string cardMeshPath = isLeft ? $"{BarkasModelsDir}/BarkasB1000_DoorLeftCard.obj" : $"{BarkasModelsDir}/BarkasB1000_DoorRightCard.obj";
+            string doorIntFbxPath = isLeft ? $"{BarkasModelsDir}/BarkasB1000_DoorLeftInterior.fbx" : $"{BarkasModelsDir}/BarkasB1000_DoorRightInterior.fbx";
 
             GameObject doorGo = CreateMeshChild(isLeft ? "Barkas_DoorLeft" : "Barkas_DoorRight", slotGo.transform, doorMeshPath, Vector3.zero, Quaternion.identity, m.BarkasPaint);
-            // Maroon door card is authored explicitly per side on the interior lower face.
-            CreateMeshChild("DoorCard", doorGo.transform, cardMeshPath, Vector3.zero, Quaternion.identity, m.BarkasMaroon);
+            // Multi-material Blender interior door card (maroon embossed vinyl, grey upper rail, armrest, pocket, chrome latch & lock pin).
+            CreateFbxChild("DoorInterior", doorGo.transform, doorIntFbxPath, Vector3.zero, Quaternion.identity, m.InteriorMats, m.BarkasMaroon);
 
             // Compound perimeter door colliders leaving the window opening completely unobstructed!
             BoxCollider col = doorGo.AddComponent<BoxCollider>();
@@ -867,6 +906,17 @@ namespace RoadTrip.Editor
 
             VehiclePartSlot slot = slotGo.AddComponent<VehiclePartSlot>();
             slot.ConfigureSlot(slotName, type, slotGo.transform, reqPanel, snapRadius, detachOffset, initialPart, isLeft);
+            if (isLeft && initialPart is SideMirrorPart)
+            {
+                // Pre-orient left-side mirror arm & head so Edit Mode matches Play Mode OnAttachedToSlot!
+                Transform arm = initialPart.transform.Find("ArmPivot");
+                if (arm != null)
+                {
+                    arm.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                    Transform head = arm.Find("HeadPivot");
+                    if (head != null) head.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                }
+            }
             return slot;
         }
 
@@ -882,20 +932,20 @@ namespace RoadTrip.Editor
             return inst;
         }
 
-        private static void UpgradeVolksPrefab(PartPrefabSet parts, MatPalette m)
+        private static void UpgradeTrabantPrefab(PartPrefabSet parts, MatPalette m)
         {
             UpgradeExistingVehiclePrefab(
-                VolksPrefabPath,
-                parts.RimVolks, parts.TireVolks, parts.HubcapVolks,
-                parts.HeadlightVolks, parts.MirrorVolks, parts.RadioVolks, parts.SteeringVolks,
-                new Vector3(-0.57f, 0.49f, 1.80f), new Vector3(0.57f, 0.49f, 1.80f),
-                new Vector3(-0.022f, 0.25f, -0.20f), new Vector3(0.022f, 0.25f, -0.20f),
-                $"{ModularModelsDir}/Volks601_DoorGlass_L.obj", $"{ModularModelsDir}/Volks601_DoorGlass_R.obj",
-                new Vector3(0f, -0.36f, 0f), new Vector3(0.06f, 0.08f, -0.22f),
-                new Vector3(-0.34f, 0.83f, 0.30f), new Vector3(0f, 0.68f, 0.46f),
-                new Vector3(0.34f, 1.04f, -0.05f),
-                new Vector3(0f, 0.24f, -0.05f), new Vector3(-0.22f, 0.78f, 0.42f), new Vector3(-0.48f, 0.78f, 0.42f),
-                VehiclePartType.DoorLeft, m, true, false);
+                TrabantPrefabPath,
+                parts.RimTrabant, parts.TireTrabant, parts.HubcapTrabant,
+                parts.HeadlightTrabant, parts.MirrorTrabant, parts.RadioTrabant, parts.SteeringTrabant,
+                new Vector3(-0.58f, 0.44f, 1.74f), new Vector3(0.58f, 0.44f, 1.74f),
+                new Vector3(-0.025f, 0.255f, -0.16f), new Vector3(0.025f, 0.255f, -0.16f),
+                $"{ModularModelsDir}/Trabant601_DoorGlass_L.obj", $"{ModularModelsDir}/Trabant601_DoorGlass_R.obj",
+                new Vector3(-0.064f, -0.40f, 0f), new Vector3(0.115f, 0.16f, -0.28f),
+                new Vector3(-0.340f, 0.596f, 0.268f), 28f, new Vector3(0.04f, 0.518f, 0.44f),
+                new Vector3(0.34f, 0.86f, -0.18f),
+                new Vector3(0f, -0.04f, -0.08f), new Vector3(-0.26f, 0.54f, 0.40f), new Vector3(-0.55f, 0.50f, 0.41f),
+                VehiclePartType.DoorLeft, m, false, false);
         }
 
         private static void UpgradeWartburgPrefab(PartPrefabSet parts, MatPalette m)
@@ -908,7 +958,7 @@ namespace RoadTrip.Editor
                 new Vector3(0.010f, 0.23f, -0.16f), new Vector3(-0.010f, 0.23f, -0.16f),
                 $"{ModularModelsDir}/Wartburg353_DoorGlass_L.obj", $"{ModularModelsDir}/Wartburg353_DoorGlass_R.obj",
                 new Vector3(-0.075f, -0.455f, 0f), new Vector3(0.06f, 0.06f, -0.24f),
-                new Vector3(-0.36f, 0.63f, 0.31f), new Vector3(0f, 0.48f, 0.48f),
+                new Vector3(-0.360f, 0.600f, 0.296f), 26f, new Vector3(0f, 0.48f, 0.48f),
                 new Vector3(0.36f, 0.85f, -0.10f),
                 new Vector3(0f, 0.00f, -0.02f), new Vector3(-0.20f, 0.56f, 0.44f), new Vector3(-0.54f, 0.56f, 0.44f),
                 VehiclePartType.DoorLeft, m, false, true);
@@ -921,7 +971,7 @@ namespace RoadTrip.Editor
             Vector3 hlPosL, Vector3 hlPosR,
             Vector3 mirrorOffsetL, Vector3 mirrorOffsetR,
             string doorGlassPathL, string doorGlassPathR, Vector3 glassOpenOffsetL, Vector3 crankOffset,
-            Vector3 steeringPos, Vector3 radioPos,
+            Vector3 steeringPos, float steeringTiltDeg, Vector3 radioPos,
             Vector3 passAnchorPos,
             Vector3 handbrakePos, Vector3 ignPos, Vector3 hlSwitchPos,
             VehiclePartType unused, MatPalette m, bool addPhysicalHandbrake, bool isWartburg)
@@ -1014,11 +1064,11 @@ namespace RoadTrip.Editor
                 if (doorSlotL != null) slotList.Add(doorSlotL);
                 if (doorSlotR != null) slotList.Add(doorSlotR);
 
-                // 4. Replace static SteeringWheel with SteeringWheelSlot
+                // 4. Replace static SteeringWheel with SteeringWheelSlot (positive X Euler tilts top forward to match column!)
                 Transform oldSw = body.Find("SteeringWheel");
                 if (oldSw != null) oldSw.gameObject.SetActive(false);
                 VehiclePartSlot swSlot = CreateMountedSlot(modRoot.transform, "SteeringWheelSlot", "Steering Wheel", VehiclePartType.SteeringWheel,
-                    steeringPos, Quaternion.Euler(-22f, 0f, 0f), new Vector3(0.38f, 0.38f, 0.12f), 0.40f, new Vector3(0f, 0f, -0.22f), null, steeringPrefab, false);
+                    steeringPos, Quaternion.Euler(steeringTiltDeg, 0f, 0f), new Vector3(0.38f, 0.38f, 0.12f), 0.40f, new Vector3(0f, 0f, -0.22f), null, steeringPrefab, false);
                 slotList.Add(swSlot);
 
                 // 5. RadioSlot
@@ -1066,11 +1116,14 @@ namespace RoadTrip.Editor
 
                 CreateDashSwitch(modRoot.transform, "IgnitionSwitch", ignPos, VehicleControlKind.Ignition, vehicle, m.Chrome);
                 CreateDashSwitch(modRoot.transform, "HeadlightSwitch", hlSwitchPos, VehicleControlKind.HeadlightSwitch, vehicle, m.Amber);
-                CreateDashSwitch(modRoot.transform, "HornButton", steeringPos + new Vector3(0f, 0f, -0.03f), VehicleControlKind.Horn, vehicle, m.Trim, 0.06f);
+                CreateDashSwitch(swSlot.MountPoint, "HornButton", new Vector3(0f, 0f, -0.036f), VehicleControlKind.Horn, vehicle, m.Trim, 0.06f, hideVisual: !isWartburg);
+
+                // 8. Non-colliding dark rubber door-jamb weatherstrip seals, pillar bars, dash corner baffles & hood lip seals
+                AddVehicleSeamSeals(modRoot.transform, isWartburg, m.DashBlack);
 
                 vehicle.ConfigureReferences(vehicle.PhysicsConfig, vehicle.Drivetrain.Spec, vehicle.Wheels,
                     vehicle.DriverSeatAnchor, vehicle.ExitDoorAnchor, vehicle.ChaseCameraPivot,
-                    vehicle.EngineSlot, slotList.ToArray(), vehicle.HoodPanel, vehicle.DisplayName);
+                    vehicle.EngineSlot, slotList.ToArray(), vehicle.HoodPanel, vehicle.DisplayName, steeringTiltDeg);
                 vehicle.ConfigureModularRefs(passAnchor, swSlot, lighting);
 
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
@@ -1190,14 +1243,17 @@ namespace RoadTrip.Editor
             }
             else
             {
+                // Trabant 601 door bounds relative to hinge (+/-0.74, 0.26, 0.56): Z=-0.80..0, Y=-0.32..+0.78
                 AddFrameBox(frame.transform, "Col_LowerPanel",
-                    new Vector3(s * 0.008f, 0.012f, -0.365f), Quaternion.identity, new Vector3(0.105f, 0.575f, 0.730f));
-                AddFrameBox(frame.transform, "Col_FrontPost",
-                    new Vector3(s * 0.012f, 0.512f, -0.129f), Quaternion.identity, new Vector3(0.068f, 0.425f, 0.060f));
+                    new Vector3(s * 0.04f, -0.01f, -0.40f), Quaternion.identity, new Vector3(0.14f, 0.62f, 0.79f));
                 AddFrameBox(frame.transform, "Col_RearPost",
-                    new Vector3(s * 0.012f, 0.512f, -0.701f), Quaternion.identity, new Vector3(0.068f, 0.425f, 0.060f));
+                    new Vector3(s * 0.08f, 0.54f, -0.77f), Quaternion.identity, new Vector3(0.09f, 0.44f, 0.06f));
                 AddFrameBox(frame.transform, "Col_TopHeader",
-                    new Vector3(s * 0.012f, 0.701f, -0.415f), Quaternion.identity, new Vector3(0.068f, 0.048f, 0.630f));
+                    new Vector3(s * 0.11f, 0.74f, -0.52f), Quaternion.identity, new Vector3(0.09f, 0.04f, 0.50f));
+                AddFrameBox(frame.transform, "Col_FrontPillar",
+                    new Vector3(s * 0.08f, 0.53f, -0.15f),
+                    Quaternion.LookRotation(new Vector3(s * 0.08f, 0.44f, -0.22f)),
+                    new Vector3(0.065f, 0.065f, 0.50f));
             }
         }
 
@@ -1214,7 +1270,7 @@ namespace RoadTrip.Editor
 
         private static void CreateDashSwitch(
             Transform parent, string name, Vector3 localPos, VehicleControlKind kind,
-            ModularVehicle vehicle, Material mat, float scale = 0.032f)
+            ModularVehicle vehicle, Material mat, float scale = 0.032f, bool hideVisual = false)
         {
             GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             go.name = name;
@@ -1222,7 +1278,9 @@ namespace RoadTrip.Editor
             go.transform.localPosition = localPos;
             go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             go.transform.localScale = new Vector3(scale, 0.016f, scale);
-            go.GetComponent<Renderer>().sharedMaterial = mat;
+            var mr = go.GetComponent<Renderer>();
+            mr.sharedMaterial = mat;
+            if (hideVisual) mr.enabled = false;
             go.AddComponent<VehicleInteractiveControl>().ConfigureVehicleControl(kind, vehicle);
         }
 
@@ -1271,15 +1329,24 @@ namespace RoadTrip.Editor
             clusterGo.transform.SetParent(parent, false);
             clusterGo.transform.localPosition = localPos;
 
-            Transform sp = CreateDialNeedle(clusterGo.transform, "Speedo", new Vector3(0f, 0f, 0f), 0.095f, m.Speedo120, m.Chrome, m.NeedleOrange);
-            Transform fu = CreateDialNeedle(clusterGo.transform, "Fuel", new Vector3(-0.115f, -0.005f, 0f), 0.064f, m.FuelDial, m.Chrome, m.NeedleOrange);
-            Transform rp = CreateDialNeedle(clusterGo.transform, "Rpm", new Vector3(0.115f, -0.005f, 0f), 0.064f, m.RpmDial, m.Chrome, m.NeedleOrange);
+            // Dark backing plate matching Wartburg 353 gauge cluster quality!
+            GameObject backing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            backing.name = "BackingPlate";
+            backing.transform.SetParent(clusterGo.transform, false);
+            backing.transform.localPosition = new Vector3(0f, 0f, 0.014f);
+            backing.transform.localScale = new Vector3(0.39f, 0.115f, 0.016f);
+            backing.GetComponent<Renderer>().sharedMaterial = m.Trim;
+            Object.DestroyImmediate(backing.GetComponent<Collider>());
 
-            MeshRenderer lFuel = CreateLamp(clusterGo.transform, "Lamp_Fuel", new Vector3(-0.07f, -0.044f, 0f), m.Trim);
-            MeshRenderer lMix = CreateLamp(clusterGo.transform, "Lamp_Mix", new Vector3(-0.035f, -0.044f, 0f), m.Trim);
-            MeshRenderer lIgn = CreateLamp(clusterGo.transform, "Lamp_Ign", new Vector3(0f, -0.044f, 0f), m.Trim);
-            MeshRenderer lLow = CreateLamp(clusterGo.transform, "Lamp_LowBeam", new Vector3(0.035f, -0.044f, 0f), m.Trim);
-            MeshRenderer lHigh = CreateLamp(clusterGo.transform, "Lamp_HighBeam", new Vector3(0.07f, -0.044f, 0f), m.Trim);
+            Transform sp = CreateDialNeedle(clusterGo.transform, "Speedo", new Vector3(0f, 0.002f, 0f), 0.095f, m.Speedo120, m.Chrome, m.NeedleOrange);
+            Transform fu = CreateDialNeedle(clusterGo.transform, "Fuel", new Vector3(-0.118f, -0.004f, 0f), 0.064f, m.FuelDial, m.Chrome, m.NeedleOrange);
+            Transform rp = CreateDialNeedle(clusterGo.transform, "Rpm", new Vector3(0.118f, -0.004f, 0f), 0.064f, m.RpmDial, m.Chrome, m.NeedleOrange);
+
+            MeshRenderer lFuel = CreateLamp(clusterGo.transform, "Lamp_Fuel", new Vector3(-0.08f, -0.044f, 0.002f), m.Trim);
+            MeshRenderer lMix = CreateLamp(clusterGo.transform, "Lamp_Mix", new Vector3(-0.04f, -0.044f, 0.002f), m.Trim);
+            MeshRenderer lIgn = CreateLamp(clusterGo.transform, "Lamp_Ign", new Vector3(0f, -0.044f, 0.002f), m.Trim);
+            MeshRenderer lLow = CreateLamp(clusterGo.transform, "Lamp_LowBeam", new Vector3(0.04f, -0.044f, 0.002f), m.Trim);
+            MeshRenderer lHigh = CreateLamp(clusterGo.transform, "Lamp_HighBeam", new Vector3(0.08f, -0.044f, 0.002f), m.Trim);
 
             DashboardGaugeCluster gc = clusterGo.AddComponent<DashboardGaugeCluster>();
             gc.Configure(vehicle, fuelSys, sp, fu, rp, maxKmh, lFuel, lMix, lIgn);
@@ -1291,23 +1358,46 @@ namespace RoadTrip.Editor
             GameObject go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos;
+
+            // Chrome ring bezel.
+            GameObject bezel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            bezel.name = "Bezel";
+            bezel.transform.SetParent(go.transform, false);
+            bezel.transform.localPosition = new Vector3(0f, 0f, 0.004f);
+            bezel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            bezel.transform.localScale = new Vector3(dia + 0.008f, 0.005f, diameterClamp(dia + 0.008f));
+            bezel.GetComponent<Renderer>().sharedMaterial = chromeMat;
+            Object.DestroyImmediate(bezel.GetComponent<Collider>());
+
             GameObject face = GameObject.CreatePrimitive(PrimitiveType.Quad);
             face.transform.SetParent(go.transform, false);
+            face.transform.localPosition = new Vector3(0f, 0f, -0.002f);
             face.transform.localScale = new Vector3(dia, dia, 1f);
             if (faceMat != null) face.GetComponent<Renderer>().sharedMaterial = faceMat;
             Object.DestroyImmediate(face.GetComponent<Collider>());
 
             GameObject pivot = new GameObject("Needle");
             pivot.transform.SetParent(go.transform, false);
-            pivot.transform.localPosition = new Vector3(0f, 0f, -0.005f);
+            pivot.transform.localPosition = new Vector3(0f, 0f, -0.0055f);
             GameObject blade = GameObject.CreatePrimitive(PrimitiveType.Cube);
             blade.transform.SetParent(pivot.transform, false);
             blade.transform.localPosition = new Vector3(0f, dia * 0.2f, 0f);
             blade.transform.localScale = new Vector3(0.004f, dia * 0.42f, 0.002f);
             blade.GetComponent<Renderer>().sharedMaterial = needleMat;
             Object.DestroyImmediate(blade.GetComponent<Collider>());
+
+            GameObject cap = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            cap.name = "NeedleCap";
+            cap.transform.SetParent(pivot.transform, false);
+            cap.transform.localPosition = new Vector3(0f, 0f, -0.001f);
+            cap.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            cap.transform.localScale = new Vector3(0.011f, 0.0025f, 0.011f);
+            cap.GetComponent<Renderer>().sharedMaterial = chromeMat;
+            Object.DestroyImmediate(cap.GetComponent<Collider>());
             return pivot.transform;
         }
+
+        private static float diameterClamp(float v) => v;
 
         private static MeshRenderer CreateLamp(Transform parent, string name, Vector3 pos, Material baseMat)
         {
@@ -1385,13 +1475,13 @@ namespace RoadTrip.Editor
 
             // Loose cross-swap parts neatly arranged along left side of StarterGarage (for instant testing!)
             SpawnLoosePart(parts.MirrorWartburg, spares.transform, new Vector3(-3.3f, 0.85f, -12.8f), Quaternion.identity, "Spare_SideMirror_Wartburg");
-            SpawnLoosePart(parts.MirrorVolks, spares.transform, new Vector3(-3.3f, 0.85f, -12.2f), Quaternion.identity, "Spare_SideMirror_Volks");
+            SpawnLoosePart(parts.MirrorTrabant, spares.transform, new Vector3(-3.3f, 0.85f, -12.2f), Quaternion.identity, "Spare_SideMirror_Trabant");
             SpawnLoosePart(parts.HeadlightWartburg, spares.transform, new Vector3(-3.3f, 0.85f, -11.5f), Quaternion.identity, "Spare_Headlight_Wartburg");
-            SpawnLoosePart(parts.HeadlightVolks, spares.transform, new Vector3(-3.3f, 0.85f, -10.9f), Quaternion.identity, "Spare_Headlight_Volks");
+            SpawnLoosePart(parts.HeadlightTrabant, spares.transform, new Vector3(-3.3f, 0.85f, -10.9f), Quaternion.identity, "Spare_Headlight_Trabant");
             SpawnLoosePart(parts.RadioWartburg, spares.transform, new Vector3(-3.3f, 0.85f, -10.3f), Quaternion.identity, "Spare_Radio_Wartburg");
             SpawnLoosePart(parts.RimWartburg, spares.transform, new Vector3(3.0f, 0.45f, -12.8f), Quaternion.Euler(0f, 0f, 90f), "Spare_Rim_Wartburg");
-            GameObject spareVolksTire = SpawnLoosePart(parts.TireVolks, spares.transform, new Vector3(3.0f, 0.45f, -13.6f), Quaternion.Euler(0f, 0f, 90f), "Spare_Tire_Volks");
-            if (spareVolksTire.TryGetComponent<WheelTirePart>(out var vt)) vt.SetWear(0.15f);
+            GameObject spareTrabantTire = SpawnLoosePart(parts.TireTrabant, spares.transform, new Vector3(3.0f, 0.45f, -13.6f), Quaternion.Euler(0f, 0f, 90f), "Spare_Tire_Trabant");
+            if (spareTrabantTire.TryGetComponent<WheelTirePart>(out var vt)) vt.SetWear(0.15f);
             SpawnLoosePart(parts.HubcapBarkas, spares.transform, new Vector3(3.0f, 0.25f, -10.5f), Quaternion.identity, "Spare_Hubcap_Barkas");
 
             // Ensure EngineSwapWorkbench tabletop & legs have exact non-trigger collision bounds!
@@ -1432,6 +1522,76 @@ namespace RoadTrip.Editor
             GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             go.name = name;
             go.transform.SetPositionAndRotation(worldPos, worldRot);
+            return go;
+        }
+
+        private static GameObject SaveSteeringFbxPrefab(
+            string fileName, string displayName, float mass, float rimRadius,
+            string fbxPath, Dictionary<string, Material> matMap, Material fallbackMat, float rimLocalZ = 0f)
+        {
+            GameObject root = new GameObject(fileName);
+            CreateFbxChild("WheelMesh", root.transform, fbxPath, Vector3.zero, Quaternion.identity, matMap, fallbackMat);
+            BoxCollider col = root.AddComponent<BoxCollider>();
+            col.size = new Vector3(rimRadius * 2f, rimRadius * 2f, 0.06f);
+
+            SteeringWheelPart swp = root.AddComponent<SteeringWheelPart>();
+            swp.ConfigureSteeringWheel(displayName, mass, rimRadius, rimLocalZ);
+
+            root.AddComponent<Rigidbody>().mass = mass;
+            root.AddComponent<GrabbableProp>().Configure(displayName, mass);
+
+            string path = $"{PartsPrefabsDir}/{fileName}.prefab";
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return saved;
+        }
+
+        private static GameObject CreateFbxChild(
+            string name, Transform parent, string fbxAssetPath, Vector3 localPos, Quaternion localRot,
+            Dictionary<string, Material> matMap, Material fallbackMat)
+        {
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(fbxAssetPath);
+            MeshFilter srcMf = asset != null ? asset.GetComponentInChildren<MeshFilter>(true) : null;
+            MeshRenderer srcMr = asset != null ? asset.GetComponentInChildren<MeshRenderer>(true) : null;
+
+            GameObject go = new GameObject(name);
+            if (parent != null) go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot;
+
+            if (srcMf == null || srcMf.sharedMesh == null)
+            {
+                Debug.LogWarning($"[RoadTripModularBuilder] Missing FBX mesh at '{fbxAssetPath}'");
+                return go;
+            }
+
+            MeshFilter mf = go.AddComponent<MeshFilter>();
+            mf.sharedMesh = srcMf.sharedMesh;
+            MeshRenderer mr = go.AddComponent<MeshRenderer>();
+
+            Material[] srcMats = srcMr != null ? srcMr.sharedMaterials : new Material[0];
+            Material[] mapped = new Material[Mathf.Max(1, mf.sharedMesh.subMeshCount)];
+            for (int i = 0; i < mapped.Length; i++)
+            {
+                string slotName = (i < srcMats.Length && srcMats[i] != null) ? srcMats[i].name : string.Empty;
+                Material resolved = fallbackMat;
+                if (!string.IsNullOrEmpty(slotName) && matMap != null)
+                {
+                    if (matMap.TryGetValue(slotName, out Material exact))
+                    {
+                        resolved = exact;
+                    }
+                    else
+                    {
+                        foreach (var kv in matMap)
+                        {
+                            if (slotName.StartsWith(kv.Key)) { resolved = kv.Value; break; }
+                        }
+                    }
+                }
+                mapped[i] = resolved;
+            }
+            mr.sharedMaterials = mapped;
             return go;
         }
 
@@ -1477,6 +1637,122 @@ namespace RoadTrip.Editor
             c.center = center;
             c.size = size;
             return c;
+        }
+
+        private static void CreateSealStrip(Transform parent, string name, Vector3 start, Vector3 end, Vector3 thickness, Material mat)
+        {
+            Vector3 mid = (start + end) * 0.5f;
+            Vector3 span = end - start;
+            float len = span.magnitude;
+            if (len < 0.001f) return;
+
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = mid;
+            go.transform.localRotation = Quaternion.LookRotation(span / len, Vector3.up);
+            go.transform.localScale = new Vector3(thickness.x, thickness.y, len);
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+        }
+
+        private static void CreateSealBox(Transform parent, string name, Vector3 center, Vector3 size, Material mat)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = center;
+            go.transform.localScale = size;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+        }
+
+        private static void AddVehicleSeamSeals(Transform modRoot, bool isWartburg, Material matRubber)
+        {
+            GameObject root = new GameObject("SeamWeatherstrips");
+            root.transform.SetParent(modRoot, false);
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                string tag = side < 0 ? "L" : "R";
+                float s = side;
+
+                if (isWartburg)
+                {
+                    // Wartburg 353 door portal: Z=-0.015..0.700, Y=-0.09..1.06 (kept strictly inboard of outer skin!)
+                    CreateSealStrip(root.transform, $"Seal_FrontLower_{tag}",
+                        new Vector3(s * 0.720f, -0.07f, 0.698f), new Vector3(s * 0.690f, 0.56f, 0.692f),
+                        new Vector3(0.026f, 0.028f, 1f), matRubber);
+                    CreateSealStrip(root.transform, $"Seal_APillar_{tag}",
+                        new Vector3(s * 0.695f, 0.56f, 0.678f), new Vector3(s * 0.595f, 1.050f, 0.398f),
+                        new Vector3(0.034f, 0.034f, 1f), matRubber);
+                    CreateSealStrip(root.transform, $"Seal_BPillar_{tag}",
+                        new Vector3(s * 0.725f, -0.07f, -0.012f), new Vector3(s * 0.600f, 1.050f, -0.012f),
+                        new Vector3(0.026f, 0.026f, 1f), matRubber);
+                    CreateSealStrip(root.transform, $"Seal_RoofRail_{tag}",
+                        new Vector3(s * 0.596f, 1.046f, -0.012f), new Vector3(s * 0.596f, 1.046f, 0.398f),
+                        new Vector3(0.028f, 0.026f, 1f), matRubber);
+                    CreateSealStrip(root.transform, $"Seal_Sill_{tag}",
+                        new Vector3(s * 0.715f, -0.082f, -0.012f), new Vector3(s * 0.715f, -0.082f, 0.698f),
+                        new Vector3(0.028f, 0.022f, 1f), matRubber);
+                    CreateSealBox(root.transform, $"Seal_DashCorner_{tag}",
+                        new Vector3(s * 0.655f, 0.48f, 0.56f), new Vector3(0.08f, 0.22f, 0.24f), matRubber);
+                }
+                else
+                {
+                    // Trabant 601 door portal: Z=-0.240..0.560, Y=-0.06..1.045 (kept strictly inboard of outer skin ±0.74!)
+                    CreateSealStrip(root.transform, $"Seal_FrontLower_{tag}",
+                        new Vector3(s * 0.675f, -0.05f, 0.556f), new Vector3(s * 0.655f, 0.56f, 0.554f),
+                        new Vector3(0.024f, 0.026f, 1f), matRubber);
+                    CreateSealStrip(root.transform, $"Seal_APillar_{tag}",
+                        new Vector3(s * 0.650f, 0.56f, 0.542f), new Vector3(s * 0.578f, 1.035f, 0.338f),
+                        new Vector3(0.036f, 0.034f, 1f), matRubber);
+                    CreateSealStrip(root.transform, $"Seal_BPillar_{tag}",
+                        new Vector3(s * 0.675f, -0.05f, -0.238f), new Vector3(s * 0.582f, 1.035f, -0.238f),
+                        new Vector3(0.024f, 0.024f, 1f), matRubber);
+                    CreateSealStrip(root.transform, $"Seal_RoofRail_{tag}",
+                        new Vector3(s * 0.582f, 1.030f, -0.238f), new Vector3(s * 0.582f, 1.030f, 0.338f),
+                        new Vector3(0.028f, 0.026f, 1f), matRubber);
+                    CreateSealStrip(root.transform, $"Seal_Sill_{tag}",
+                        new Vector3(s * 0.672f, -0.052f, -0.238f), new Vector3(s * 0.672f, -0.052f, 0.556f),
+                        new Vector3(0.026f, 0.020f, 1f), matRubber);
+                    // Close the gap between InteriorCabin dash (±0.637) and inner door jamb (±0.670) without poking through outer skin (±0.755).
+                    CreateSealBox(root.transform, $"Seal_DashCorner_{tag}",
+                        new Vector3(s * 0.625f, 0.47f, 0.49f), new Vector3(0.09f, 0.20f, 0.26f), matRubber);
+                    // Under-hood side fender lip baffles seated tucked beneath hood seam.
+                    CreateSealBox(root.transform, $"Seal_HoodFenderLip_{tag}",
+                        new Vector3(s * 0.520f, 0.505f, 1.15f), new Vector3(0.030f, 0.045f, 1.00f), matRubber);
+                }
+            }
+
+            if (!isWartburg)
+            {
+                // Under-hood rear cowl lip baffle on Trabant 601 (tucked under hood plane).
+                CreateSealBox(root.transform, "Seal_HoodCowlLip",
+                    new Vector3(0f, 0.515f, 0.642f), new Vector3(1.04f, 0.045f, 0.030f), matRubber);
+            }
+        }
+
+        private static void AddBarkasSeamSeals(Transform parent, Material matRubber)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                string tag = side < 0 ? "L" : "R";
+                float s = side;
+                // Barkas B1000 cab door portal: Z=0.720..1.780, Y=-0.015..1.400 (kept strictly inboard of outer skin ±0.90!)
+                CreateSealStrip(parent, $"Seal_Front_{tag}",
+                    new Vector3(s * 0.840f, -0.010f, 1.776f), new Vector3(s * 0.840f, 0.86f, 1.776f),
+                    new Vector3(0.026f, 0.028f, 1f), matRubber);
+                CreateSealStrip(parent, $"Seal_APillar_{tag}",
+                    new Vector3(s * 0.840f, 0.86f, 1.776f), new Vector3(s * 0.760f, 1.390f, 1.660f),
+                    new Vector3(0.030f, 0.032f, 1f), matRubber);
+                CreateSealStrip(parent, $"Seal_Rear_{tag}",
+                    new Vector3(s * 0.840f, -0.010f, 0.722f), new Vector3(s * 0.765f, 1.390f, 0.722f),
+                    new Vector3(0.026f, 0.026f, 1f), matRubber);
+                CreateSealStrip(parent, $"Seal_RoofRail_{tag}",
+                    new Vector3(s * 0.765f, 1.390f, 0.722f), new Vector3(s * 0.765f, 1.390f, 1.660f),
+                    new Vector3(0.028f, 0.024f, 1f), matRubber);
+            }
         }
 
         private static Transform CreateAnchor(Transform parent, string name, Vector3 pos, Quaternion rot)

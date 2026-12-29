@@ -1,0 +1,604 @@
+# Trabant 601 (Sachsenring P 601 S, late 1980s) — Photo-Faithful Multi-Material Assembly
+# Matched directly to user reference photo:
+#   - Pastel sky-blue Duroplast body (RGB 0.56, 0.74, 0.83)
+#   - Prominent protruding cylindrical round headlight nacelles flanking sloped crowned hood
+#   - Bright satin-aluminum rectangular lattice grille (outer frame + 5 horiz + 13 vert ribs)
+#   - Horizontal rectangular amber front turn signals beneath each headlight pod
+#   - Body-colored pastel sky-blue front & rear bumpers with matte-black corner end caps
+#   - Matte-black lower front valance/chin spoiler beneath front bumper
+#   - Chrome fender-top beading spears, curved chrome roof drip rail, Sachsenring "S" hood emblem
+#   - Matte-black exterior door pull handles, window rubber seals, lower rocker trim, wipers, mudflaps
+#   - Slanted louvered chrome C-pillar air extractor vents
+#   - Skinny 13" radial tires (R=0.290, W=0.165) on silver 8-oval-slot rims with matte-black center hubcaps
+#
+# Real-world dimensions: L = 3.54m, W = 1.51m, H = 1.44m, Wheelbase = 2.12m
+# Authoring coords: +X = Right, +Y = Forward, +Z = Up (meters)
+# Wheel hub rest Z = 0.00, Tire R = 0.290 -> Ground plane Z = -0.290
+# Rocker sill Z = -0.10 (19cm ground clearance), Roof crown Z = +1.15 (1.44m total height)
+
+units("m")
+
+# Rounded rectangle polygon helper for Sculta 0.4.6 loft stations (CCW 12-gon)
+def rrect_pts(w, h, cy=0, r=0.08)=[
+  (-w/2+r, cy-h/2), (w/2-r, cy-h/2),
+  (w/2-r*0.29, cy-h/2+r*0.29), (w/2, cy-h/2+r),
+  (w/2, cy+h/2-r), (w/2-r*0.29, cy+h/2-r*0.29),
+  (w/2-r, cy+h/2), (-w/2+r, cy+h/2),
+  (-w/2+r*0.29, cy+h/2-r*0.29), (-w/2, cy+h/2-r),
+  (-w/2, cy-h/2+r), (-w/2+r*0.29, cy-h/2+r*0.29)
+]
+
+front_axle_y = 1.08
+rear_axle_y = -1.04
+wheel_center_z = 0.00
+wheel_x = 0.665
+arch_r = 0.345
+arch_z = 0.01
+
+# ---- 1. Compound-Curved Lower Body (3-axis intersection of beveled profiles) ----
+# extrude2d(yz_pts, x0, x1) | rot(90, 0, 90) maps (u, v, w) -> (w, u, v) = (x, y, z)
+_lower_side_pts = [
+    (-1.66, -0.10),
+    (-1.77, 0.04),
+    (-1.78, 0.45),
+    (-1.74, 0.56),
+    (-1.16, 0.585),
+    (0.64, 0.575),
+    (1.58, 0.555),
+    (1.74, 0.515),
+    (1.76, 0.38),
+    (1.74, 0.14),
+    (1.66, -0.10),
+]
+_lower_side = extrude2d(_lower_side_pts, -0.84, 0.84) | rot(90, 0, 90) | bevel(sharp, 0.022, segs=2)
+
+# extrude2d(xz_pts, -y1, -y0) | rot(90, 0, 0) maps (u, v, w) -> (u, -w, v) = (x, y, z)
+_lower_cross_pts = [
+    (-0.67, -0.12),
+    (-0.74, 0.02),
+    (-0.755, 0.22),
+    (-0.752, 0.42),
+    (-0.715, 0.545),
+    (-0.58, 0.595),
+    (0.58, 0.595),
+    (0.715, 0.545),
+    (0.752, 0.42),
+    (0.755, 0.22),
+    (0.74, 0.02),
+    (0.67, -0.12),
+]
+_lower_cross = extrude2d(_lower_cross_pts, -1.86, 1.86) | rot(90, 0, 0) | bevel(sharp, 0.028, segs=2)
+
+# Plan view (XY)
+_lower_plan_pts = [
+    (-0.69, -1.78),
+    (0.69, -1.78),
+    (0.755, -1.42),
+    (0.755, 1.38),
+    (0.71, 1.75),
+    (-0.71, 1.75),
+    (-0.755, 1.38),
+    (-0.755, -1.42),
+]
+_lower_plan = extrude2d(_lower_plan_pts, -0.18, 0.66) | bevel(sharp, 0.055, segs=2)
+
+_lower_body_base = _lower_side | intersect(_lower_cross) | intersect(_lower_plan)
+
+# Iconic protruding Trabant 601 cylindrical headlight nacelles integrated onto front fender corners!
+_pod_l = cyl(0.118, 0.28, segs=28, axis=y, at=(-0.58, 1.67, 0.44))
+  | bevel(sharp, 0.016, segs=2)
+_pod_r = _pod_l | mirror(x)
+# Smooth fender top ridge flowing back from each headlight nacelle toward the cowl
+_ridge_l = box(0.21, 1.12, 0.14, at=(-0.59, 1.14, 0.505))
+  | rot(-2.2, 0, 0)
+  | bevel(sharp, 0.042, segs=3)
+_ridge_r = _ridge_l | mirror(x)
+
+# Subtle sculpted circular wheel arch eyebrow lips matching photo
+_lip_proto = pipe(arch_r + 0.028, arch_r - 0.008, 0.042, segs=30, axis=x)
+  | cut(box(0.14, 0.90, 0.46, at=(0, 0, -0.23)))
+_lip_fl = _lip_proto | move(-0.742, front_axle_y, arch_z)
+_lip_fr = _lip_proto | move(0.742, front_axle_y, arch_z)
+_lip_rl = _lip_proto | move(-0.742, rear_axle_y, arch_z)
+_lip_rr = _lip_proto | move(0.742, rear_axle_y, arch_z)
+
+_lower_body = _lower_body_base
+  | add(_pod_l)
+  | add(_pod_r)
+  | add(_ridge_l)
+  | add(_ridge_r)
+  | add(_lip_fl)
+  | add(_lip_fr)
+  | add(_lip_rl)
+  | add(_lip_rr)
+
+# ---- 2. Lofted 6-Station Tumblehome Greenhouse (upright boxy-cute Trabant 601 cabin!) ----
+# Sized so windshield top (Y=+0.41), rear window top (Y=-0.94), and window seals sit FLUSH in the frame!
+_greenhouse = loft([
+    (0.50,  rrect_pts(1.42, 1.76, -0.22, 0.10)),
+    (0.70,  rrect_pts(1.36, 1.62, -0.24, 0.095)),
+    (0.90,  rrect_pts(1.30, 1.49, -0.25, 0.09)),
+    (1.06,  rrect_pts(1.24, 1.38, -0.26, 0.085)),
+    (1.12,  rrect_pts(1.18, 1.30, -0.26, 0.08)),
+    (1.152, rrect_pts(1.02, 1.12, -0.26, 0.065)),
+])
+
+# Master sculpted monocoque solid — doors, hood, trunk derive from this for 0.0mm shutlines!
+_master_body = _lower_body | add(_greenhouse)
+
+# ---- 3. Interior Void & Cut Tools ----
+_cabin_void_lo = box(1.28, 1.66, 0.64, at=(0, -0.20, 0.26))
+_cabin_void_hi = loft([
+    (0.50,  rrect_pts(1.30, 1.62, -0.22, 0.08)),
+    (0.74,  rrect_pts(1.22, 1.46, -0.24, 0.075)),
+    (0.98,  rrect_pts(1.14, 1.32, -0.25, 0.068)),
+    (1.068, rrect_pts(1.06, 1.24, -0.26, 0.058)),
+])
+
+# Raked windshield & rear window openings (seated cleanly inside the greenhouse walls!)
+_ws_cut = extrude2d([
+    (0.32, 0.60),
+    (0.74, 0.59),
+    (0.45, 1.032),
+    (0.18, 1.032),
+], -0.54, 0.54) | rot(90, 0, 90)
+_rw_cut = extrude2d([
+    (-1.16, 0.60),
+    (-0.78, 0.61),
+    (-0.72, 1.032),
+    (-0.96, 1.032),
+], -0.53, 0.53) | rot(90, 0, 90)
+
+# Wide 2-door sedan portals (Y = -0.24..+0.56)
+_door_portal_lo = box(1.80, 0.80, 0.64, at=(0, 0.16, 0.26))
+_door_portal_hi = extrude2d([
+    (-0.24, 0.54),
+    (0.56, 0.54),
+    (0.36, 1.028),
+    (-0.24, 1.028),
+], -0.90, 0.90) | rot(90, 0, 90)
+
+# Fixed rear quarter side window openings (Y = -0.92..-0.31, leaving slender B-pillar at -0.24..-0.31!)
+_rq_win_cut = extrude2d([
+    (-0.91, 0.61),
+    (-0.31, 0.61),
+    (-0.31, 1.025),
+    (-0.82, 1.025),
+], -0.90, 0.90) | rot(90, 0, 90)
+
+# Sloping hood & trunk lid split slabs (hood sits between raised front fender crowns!)
+_hood_slab = box(1.06, 1.04, 0.16, at=(0, 1.15, 0.565))
+_trunk_slab = box(1.16, 0.60, 0.14, at=(0, -1.46, 0.565))
+_engine_bay_cut = box(1.00, 0.90, 0.64, at=(0, 1.14, 0.26))
+_trunk_bay_cut = box(1.08, 0.52, 0.58, at=(0, -1.46, 0.29))
+
+# Wheel arches (clean circular cuts)
+_arch_f = cyl(arch_r, 2.00, segs=36, axis=x, at=(0, front_axle_y, arch_z))
+_arch_r = cyl(arch_r, 2.00, segs=36, axis=x, at=(0, rear_axle_y, arch_z))
+
+# Front rectangular grille cavity + round headlight socket bores + rear taillight pockets + fuel pocket
+_grille_cut = box(0.80, 0.14, 0.195, at=(0, 1.72, 0.31))
+_hl_bore_l = cyl(0.098, 0.18, segs=24, axis=y, at=(-0.58, 1.78, 0.44))
+_hl_bore_r = cyl(0.098, 0.18, segs=24, axis=y, at=(0.58, 1.78, 0.44))
+_tl_pocket_l = box(0.115, 0.08, 0.24, at=(-0.67, -1.76, 0.36))
+_tl_pocket_r = box(0.115, 0.08, 0.24, at=(0.67, -1.76, 0.36))
+_fuel_pocket = extrude2d(rrect_pts(0.14, 0.10, 0, 0.015), 0.70, 0.82) | rot(90, 0, 90) | move(0, -1.42, 0.34)
+_fuel_neck = cyl(0.034, 0.06, segs=16, axis=x, at=(0.71, -1.42, 0.34))
+  | cut(cyl(0.024, 0.10, segs=14, axis=x, at=(0.71, -1.42, 0.34)))
+
+# Subtle panel shutline grooves
+_shut_rear = box(0.018, 0.008, 0.60, at=(0, -0.245, 0.26))
+
+chassis = _master_body
+  | cut(_arch_f)
+  | cut(_arch_r)
+  | cut(_cabin_void_lo)
+  | cut(_cabin_void_hi)
+  | cut(_ws_cut)
+  | cut(_rw_cut)
+  | cut(_door_portal_lo)
+  | cut(_door_portal_hi)
+  | cut(_rq_win_cut)
+  | cut(_hood_slab)
+  | cut(_trunk_slab)
+  | cut(_engine_bay_cut)
+  | cut(_trunk_bay_cut)
+  | cut(_grille_cut)
+  | cut(_hl_bore_l)
+  | cut(_hl_bore_r)
+  | cut(_tl_pocket_l)
+  | cut(_tl_pocket_r)
+  | cut(_fuel_pocket)
+  | cut(_shut_rear, at=[(-0.752, 0, 0), (0.752, 0, 0)])
+  | add(_fuel_neck)
+  | smooth(36)
+  | mat("trabant_blue", color=(0.56, 0.74, 0.83), metallic=0.06, roughness=0.22)
+
+# ---- 4. Gently Crowned Sloping Hood & Rear Trunk Lid ----
+hood = _master_body
+  | intersect(box(1.045, 1.01, 0.16, at=(0, 1.15, 0.562)))
+  | cut(box(0.92, 0.90, 0.16) | rot(-3.0, 0, 0) | move(0, 1.15, 0.432))
+  | add(box(0.09, 0.86, 0.012) | rot(-3.2, 0, 0) | move(0, 1.14, 0.566))
+  | bevel(sharp, 0.006, segs=1)
+  | smooth(36)
+  | mat("trabant_blue", color=(0.56, 0.74, 0.83), metallic=0.06, roughness=0.22)
+
+trunk_lid = _master_body
+  | intersect(box(1.145, 0.58, 0.15, at=(0, -1.46, 0.562)))
+  | cut(box(1.00, 0.46, 0.15) | rot(3.2, 0, 0) | move(0, -1.46, 0.432))
+  | bevel(sharp, 0.006, segs=1)
+  | smooth(36)
+  | mat("trabant_blue", color=(0.56, 0.74, 0.83), metallic=0.06, roughness=0.22)
+
+# ---- 5. Compound-Curved Wide Front Doors (carved directly from _master_body!) ----
+_door_win_cut_l = extrude2d([
+    (-0.18, 0.61),
+    (0.49, 0.61),
+    (0.28, 1.008),
+    (-0.18, 1.008),
+], -0.90, -0.45) | rot(90, 0, 90)
+_door_reg_l = box(0.42, 0.79, 1.16, at=(-0.69, 0.16, 0.48))
+  | intersect(extrude2d([
+      (-0.236, -0.06),
+      (0.556, -0.06),
+      (0.556, 0.56),
+      (0.32, 1.036),
+      (-0.236, 1.036),
+  ], -0.90, -0.45) | rot(90, 0, 90))
+
+door_left = _master_body
+  | intersect(_door_reg_l)
+  | cut(_cabin_void_lo)
+  | cut(_cabin_void_hi)
+  | cut(_door_win_cut_l)
+  | smooth(36)
+  | mat("trabant_blue", color=(0.56, 0.74, 0.83), metallic=0.06, roughness=0.22)
+
+_door_win_cut_r = extrude2d([
+    (-0.18, 0.61),
+    (0.49, 0.61),
+    (0.28, 1.008),
+    (-0.18, 1.008),
+], 0.45, 0.90) | rot(90, 0, 90)
+_door_reg_r = box(0.42, 0.79, 1.16, at=(0.69, 0.16, 0.48))
+  | intersect(extrude2d([
+      (-0.236, -0.06),
+      (0.556, -0.06),
+      (0.556, 0.56),
+      (0.32, 1.036),
+      (-0.236, 1.036),
+  ], 0.45, 0.90) | rot(90, 0, 90))
+
+door_right = _master_body
+  | intersect(_door_reg_r)
+  | cut(_cabin_void_lo)
+  | cut(_cabin_void_hi)
+  | cut(_door_win_cut_r)
+  | smooth(36)
+  | mat("trabant_blue", color=(0.56, 0.74, 0.83), metallic=0.06, roughness=0.22)
+
+# Door Matte-Black Exterior Pull Handles & Window Rubber Gasket Trim (parented to door hinges in Unity!)
+_d_handle_l = box(0.028, 0.135, 0.024, at=(-0.764, -0.11, 0.485)) | bevel(sharp, 0.005, segs=1)
+  | add(cyl(0.011, 0.020, segs=10, axis=x, at=(-0.756, -0.155, 0.485)))
+_d_seal_l = tube([
+    (-0.695, -0.19, 0.605),
+    (-0.695, 0.50, 0.605),
+    (-0.628, 0.30, 1.008),
+    (-0.628, -0.19, 1.008),
+    (-0.695, -0.19, 0.605),
+], r=0.010, segs=8)
+door_left_trim = _d_handle_l | add(_d_seal_l)
+  | smooth(28)
+  | mat("rubber_black", color=(0.07, 0.07, 0.08), metallic=0.05, roughness=0.62)
+
+_d_handle_r = box(0.028, 0.135, 0.024, at=(0.764, -0.11, 0.485)) | bevel(sharp, 0.005, segs=1)
+  | add(cyl(0.011, 0.020, segs=10, axis=x, at=(0.756, -0.155, 0.485)))
+_d_seal_r = tube([
+    (0.695, -0.19, 0.605),
+    (0.695, 0.50, 0.605),
+    (0.628, 0.30, 1.008),
+    (0.628, -0.19, 1.008),
+    (0.695, -0.19, 0.605),
+], r=0.010, segs=8)
+door_right_trim = _d_handle_r | add(_d_seal_r)
+  | smooth(28)
+  | mat("rubber_black", color=(0.07, 0.07, 0.08), metallic=0.05, roughness=0.62)
+
+# ---- 6. Body-Colored Pastel Sky-Blue Bumpers (front & rear, black rubber end caps in rubber_trim!) ----
+_bmp_f_plan = [
+    (-0.77, 1.66),
+    (-0.77, 1.77),
+    (-0.70, 1.84),
+    (0.70, 1.84),
+    (0.77, 1.77),
+    (0.77, 1.66),
+    (0.72, 1.66),
+    (0.72, 1.75),
+    (0.66, 1.79),
+    (-0.66, 1.79),
+    (-0.72, 1.75),
+    (-0.72, 1.66),
+]
+bumper_front = extrude2d(_bmp_f_plan, 0.075, 0.165)
+  | bevel(vertical, 0.018, segs=2)
+  | bevel(top_rim, 0.010, segs=1)
+  | bevel(bottom_rim, 0.010, segs=1)
+  | smooth(34)
+  | mat("trabant_blue", color=(0.56, 0.74, 0.83), metallic=0.06, roughness=0.22)
+
+_bmp_r_plan = [
+    (-0.77, -1.68),
+    (-0.77, -1.79),
+    (-0.70, -1.86),
+    (0.70, -1.86),
+    (0.77, -1.79),
+    (0.77, -1.68),
+    (0.72, -1.68),
+    (0.72, -1.77),
+    (0.66, -1.81),
+    (-0.66, -1.81),
+    (-0.72, -1.77),
+    (-0.72, -1.68),
+]
+bumper_rear = extrude2d(_bmp_r_plan, 0.075, 0.165)
+  | bevel(vertical, 0.018, segs=2)
+  | bevel(top_rim, 0.010, segs=1)
+  | bevel(bottom_rim, 0.010, segs=1)
+  | smooth(34)
+  | mat("trabant_blue", color=(0.56, 0.74, 0.83), metallic=0.06, roughness=0.22)
+
+# ---- 7. Deep Black Grille Cavity & Signature Satin-Aluminum Lattice Mesh Grille ----
+grille_black = box(0.78, 0.055, 0.185, at=(0, 1.715, 0.31))
+  | smooth(20)
+  | mat("grille_black", color=(0.05, 0.05, 0.06), metallic=0.10, roughness=0.72)
+
+_gm_outer = box(0.805, 0.022, 0.196, at=(0, 1.744, 0.31))
+  | cut(box(0.775, 0.050, 0.168, at=(0, 1.744, 0.31)))
+  | bevel(sharp, 0.004, segs=1)
+_gm_hbar = box(0.785, 0.016, 0.009)
+_gm_vbar = box(0.008, 0.015, 0.175)
+grille_mesh = _gm_outer
+  | add(_gm_hbar, at=[(0, 1.743, 0.246 + i * 0.032) for i in range(5)])
+  | add(_gm_vbar, at=[(-0.348 + i * 0.058, 1.743, 0.31) for i in range(13)])
+  | smooth(28)
+  | mat("grille_alu", color=(0.82, 0.84, 0.86), metallic=0.78, roughness=0.30)
+
+# ---- 8. Chrome Trim Package (Fender spears, roof drip rails, Sachsenring "S", C-pillar vents, exhaust) ----
+# Prominent top fender chrome beading spears from headlight pods to windshield cowl!
+_spear_l = tube([
+    (-0.58, 1.66, 0.562),
+    (-0.59, 1.24, 0.576),
+    (-0.60, 0.68, 0.586),
+], r=0.008, segs=10)
+_spear_r = _spear_l | mirror(x)
+
+# Chrome roof drip rail curving gracefully around cabin top (flush against widened roof edge!)
+_drip_l = tube([
+    (-0.618, 0.41, 1.052),
+    (-0.620, 0.28, 1.066),
+    (-0.620, -0.80, 1.066),
+    (-0.618, -0.94, 1.052),
+], r=0.0095, segs=10)
+_drip_r = _drip_l | mirror(x)
+
+# Round Sachsenring "S" hood emblem (exported separately so it swings with Hood_Hinge!)
+_emblem_raw = cyl(0.048, 0.014, segs=22, axis=z)
+  | cut(cyl(0.036, 0.020, segs=20, axis=z))
+  | add(box(0.056, 0.014, 0.014) | rot(0, 0, 26))
+hood_emblem = _emblem_raw
+  | rot(-3.2, 0, 0)
+  | move(0, 1.48, 0.562)
+  | smooth(32)
+  | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+
+# Slanted louvered chrome C-pillar air extractor vents (flush on widened C-pillar!)
+_cp_plate = box(0.014, 0.068, 0.18)
+_cp_louver = box(0.018, 0.058, 0.008)
+_cp_vent = _cp_plate | add(_cp_louver, at=[(0.007, 0, -0.068 + i * 0.017) for i in range(9)])
+_cp_vent_r = _cp_vent | rot(4, -9.5, 0) | move(0.654, -0.95, 0.84)
+_cp_vent_l = _cp_vent_r | mirror(x)
+
+# Rear trunk lock & Trabant 601 badge + taillight bezels
+_rear_chrome = cyl(0.016, 0.022, segs=14, axis=y, at=(0, -1.778, 0.42))
+  | add(box(0.22, 0.016, 0.020, at=(0.38, -1.765, 0.44)))
+  | add(box(0.118, 0.022, 0.242, at=(-0.67, -1.772, 0.36)) | cut(box(0.094, 0.048, 0.218, at=(-0.67, -1.772, 0.36))))
+  | add(box(0.118, 0.022, 0.242, at=(0.67, -1.772, 0.36)) | cut(box(0.094, 0.048, 0.218, at=(0.67, -1.772, 0.36))))
+
+# Exhaust tailpipe sticking cleanly past rear bumper on left side (matching photo!)
+_exhaust = cyl(0.021, 0.28, segs=14, axis=y, at=(-0.44, -1.76, -0.085))
+  | cut(cyl(0.016, 0.30, segs=14, axis=y, at=(-0.44, -1.77, -0.085)))
+
+chrome_trim = _spear_l
+  | add(_spear_r)
+  | add(_drip_l)
+  | add(_drip_r)
+  | add(_cp_vent_r)
+  | add(_cp_vent_l)
+  | add(_rear_chrome)
+  | add(_exhaust)
+  | smooth(32)
+  | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+
+# ---- 9. Matte-Black Rubber Trim Package (Bumper end caps, chin spoiler, window gaskets, sills, wipers, mudflaps) ----
+# Bumper corner end caps (wrap-around signature Trabant 601 S feature in photo!)
+_cap_fl = box(0.095, 0.145, 0.096, at=(-0.742, 1.72, 0.120)) | bevel(sharp, 0.016, segs=2)
+_cap_fr = _cap_fl | mirror(x)
+_cap_rl = box(0.095, 0.145, 0.096, at=(-0.742, -1.74, 0.120)) | bevel(sharp, 0.016, segs=2)
+_cap_rr = _cap_rl | mirror(x)
+
+# Black lower front valance / chin spoiler right below front bumper (rotate BEFORE move!)
+_chin_spoiler = box(1.26, 0.15, 0.095)
+  | bevel(sharp, 0.018, segs=2)
+  | rot(-16, 0, 0)
+  | move(0, 1.66, 0.032)
+
+# Black lower rocker sill trim strips along sides
+_rocker_l = box(0.028, 1.46, 0.030, at=(-0.728, 0.02, -0.085))
+_rocker_r = _rocker_l | mirror(x)
+
+# Windshield, rear window, and fixed rear quarter black rubber gaskets (flush in widened frame!)
+_ws_seal = tube([
+    (-0.545, 0.672, 0.596),
+    (0.545, 0.672, 0.596),
+    (0.540, 0.422, 1.032),
+    (-0.540, 0.422, 1.032),
+    (-0.545, 0.672, 0.596),
+], r=0.016, segs=10)
+_rw_seal = tube([
+    (-0.535, -1.075, 0.606),
+    (0.535, -1.075, 0.606),
+    (0.530, -0.935, 1.032),
+    (-0.530, -0.935, 1.032),
+    (-0.535, -1.075, 0.606),
+], r=0.015, segs=10)
+_rq_seal_l = tube([
+    (-0.692, -0.91, 0.61),
+    (-0.692, -0.31, 0.61),
+    (-0.625, -0.31, 1.025),
+    (-0.625, -0.82, 1.025),
+    (-0.692, -0.91, 0.61),
+], r=0.012, segs=8)
+_rq_seal_r = _rq_seal_l | mirror(x)
+
+# Twin parked black windshield wipers (matching photo!)
+_wiper_blade = box(0.32, 0.014, 0.014) | rot(0, 0, -4) | rot(24, 0, 0)
+_wipers = (_wiper_blade | move(-0.20, 0.72, 0.63)) | add(_wiper_blade | move(0.18, 0.72, 0.63))
+
+# Rear black rubber mudflaps behind rear wheels (visible in photo!)
+_mudflap_l = box(0.175, 0.014, 0.195) | rot(6, 0, 0) | move(-0.655, -1.42, -0.105)
+_mudflap_r = _mudflap_l | mirror(x)
+
+# Front & rear license plate frames
+_plate_f = box(0.46, 0.018, 0.105, at=(0, 1.842, 0.12))
+_plate_r = box(0.46, 0.018, 0.105, at=(0, -1.785, 0.30))
+
+rubber_trim = _cap_fl
+  | add(_cap_fr)
+  | add(_cap_rl)
+  | add(_cap_rr)
+  | add(_chin_spoiler)
+  | add(_rocker_l)
+  | add(_rocker_r)
+  | add(_ws_seal)
+  | add(_rw_seal)
+  | add(_rq_seal_l)
+  | add(_rq_seal_r)
+  | add(_wipers)
+  | add(_mudflap_l)
+  | add(_mudflap_r)
+  | add(_plate_f)
+  | add(_plate_r)
+  | smooth(28)
+  | mat("rubber_black", color=(0.07, 0.07, 0.08), metallic=0.05, roughness=0.68)
+
+# ---- 10. Front Amber Turn Signals & Rear 3-Zone Vertical Taillights ----
+_sig_f = box(0.118, 0.042, 0.050) | bevel(sharp, 0.012, segs=2)
+front_signals = (_sig_f | move(-0.58, 1.746, 0.242))
+  | add(_sig_f | move(0.58, 1.746, 0.242))
+  | smooth(32)
+  | mat("amber", color=(0.95, 0.44, 0.04), metallic=0.05, roughness=0.18)
+
+_tl_a = box(0.090, 0.032, 0.068) | bevel(sharp, 0.008, segs=1)
+_tl_r = box(0.090, 0.032, 0.096) | bevel(sharp, 0.008, segs=1)
+_tl_w = box(0.090, 0.032, 0.050) | bevel(sharp, 0.008, segs=1)
+taillights_amber = (_tl_a | move(-0.67, -1.775, 0.436)) | add(_tl_a | move(0.67, -1.775, 0.436))
+  | mat("amber", color=(0.95, 0.44, 0.04), metallic=0.05, roughness=0.18)
+taillights_red = (_tl_r | move(-0.67, -1.775, 0.352)) | add(_tl_r | move(0.67, -1.775, 0.352))
+  | mat("taillight_red", color=(0.82, 0.09, 0.09), metallic=0.05, roughness=0.18)
+taillights_white = (_tl_w | move(-0.67, -1.775, 0.278)) | add(_tl_w | move(0.67, -1.775, 0.278))
+  | mat("reverse_white", color=(0.90, 0.91, 0.88), metallic=0.05, roughness=0.22)
+
+# ---- 11. Glass Panes (windshield, rear window & fixed rear quarter side windows) ----
+_ws_glass = extrude2d([
+    (0.675, 0.60),
+    (0.425, 1.03),
+    (0.405, 1.03),
+    (0.655, 0.60),
+], -0.54, 0.54) | rot(90, 0, 90)
+_rw_glass = extrude2d([
+    (-1.078, 0.61),
+    (-0.935, 1.03),
+    (-0.915, 1.03),
+    (-1.058, 0.61),
+], -0.53, 0.53) | rot(90, 0, 90)
+_rq_glass_l = extrude2d([
+    (-0.908, 0.0),
+    (-0.312, 0.0),
+    (-0.312, 0.422),
+    (-0.818, 0.422),
+], -0.004, 0.004) | rot(90, 0, 90) | rot(0, 9.13, 0) | move(-0.688, 0, 0.612)
+_rq_glass_r = _rq_glass_l | mirror(x)
+
+glass = _ws_glass
+  | add(_rw_glass)
+  | add(_rq_glass_l)
+  | add(_rq_glass_r)
+  | smooth(28)
+  | mat("glass", color=(0.64, 0.80, 0.88), metallic=0.0, roughness=0.06, alpha=0.38, transmission=0.68)
+
+# ---- 12. Authentic Skinny 13" Trabant 601 Tire (R=0.290, W=0.165) & 8-Oval-Slot Silver Rim ----
+_tire_prof = [
+    (0.175, -0.068),
+    (0.228, -0.082),
+    (0.268, -0.078),
+    (0.286, -0.060),
+    (0.290, -0.032),
+    (0.283, -0.024),
+    (0.290, -0.016),
+    (0.290, 0.016),
+    (0.283, 0.024),
+    (0.290, 0.032),
+    (0.286, 0.060),
+    (0.268, 0.078),
+    (0.228, 0.082),
+    (0.175, 0.068),
+    (0.171, 0.042),
+    (0.171, -0.042),
+    (0.175, -0.068),
+]
+tire_proto = revolve(_tire_prof, segs=32) | rot(0, 90, 0) | smooth(38)
+  | mat("rubber", color=(0.10, 0.11, 0.12), metallic=0.0, roughness=0.84)
+
+_rim_prof = [
+    (0.00, 0.024),
+    (0.078, 0.024),
+    (0.092, 0.058),
+    (0.112, 0.062),
+    (0.126, 0.034),
+    (0.158, 0.042),
+    (0.175, 0.072),
+    (0.175, -0.070),
+    (0.150, -0.052),
+    (0.114, -0.014),
+    (0.00, -0.014),
+]
+rim_proto = revolve(_rim_prof, segs=32)
+  | cut(cyl(0.017, 0.16, segs=12, at=[(0.138 * cos(i * pi / 4), 0.138 * sin(i * pi / 4), 0.0) for i in range(8)]))
+  | add(cyl(0.010, 0.022, segs=6, at=[(0.055 * cos(i * pi / 2), 0.055 * sin(i * pi / 2), 0.030) for i in range(4)]))
+  | rot(0, 90, 0)
+  | smooth(32)
+  | mat("rim_silver", color=(0.78, 0.80, 0.82), metallic=0.72, roughness=0.28)
+
+# Preview assemblies (including black center hubcaps & round headlights for Sculta QA render!)
+_prev_hl_l = cyl(0.094, 0.038, segs=22, axis=y, at=(-0.58, 1.80, 0.44)) | mat("hl", color=(0.98, 0.96, 0.88), metallic=0.1, roughness=0.1)
+_prev_hl_r = _prev_hl_l | mirror(x)
+_prev_cap = cyl(0.048, 0.042, segs=20, axis=x, at=(0.044, 0, 0)) | mat("black_cap", color=(0.08, 0.08, 0.09), metallic=0.15, roughness=0.42)
+preview_hl = _prev_hl_l | add(_prev_hl_r)
+wheels_tire = inst(tire_proto, at=[
+    (-wheel_x, front_axle_y, wheel_center_z),
+    (wheel_x, front_axle_y, wheel_center_z),
+    (-wheel_x, rear_axle_y, wheel_center_z),
+    (wheel_x, rear_axle_y, wheel_center_z),
+])
+wheels_rim = inst(rim_proto, at=[
+    (-wheel_x, front_axle_y, wheel_center_z),
+    (wheel_x, front_axle_y, wheel_center_z),
+    (-wheel_x, rear_axle_y, wheel_center_z),
+    (wheel_x, rear_axle_y, wheel_center_z),
+], rot=[(0, 0, 180), (0, 0, 0), (0, 0, 180), (0, 0, 0)])
+wheels_cap = inst(_prev_cap, at=[
+    (-wheel_x, front_axle_y, wheel_center_z),
+    (wheel_x, front_axle_y, wheel_center_z),
+    (-wheel_x, rear_axle_y, wheel_center_z),
+    (wheel_x, rear_axle_y, wheel_center_z),
+], rot=[(0, 0, 180), (0, 0, 0), (0, 0, 180), (0, 0, 0)])

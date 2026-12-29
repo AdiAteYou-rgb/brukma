@@ -30,7 +30,7 @@ namespace RoadTrip.Vehicle
     public sealed class EngineSpecConfig : ScriptableObject
     {
         [Header("Engine Identity")]
-        [SerializeField] private string engineName = "Volks-601 2-Stroke Twin (0.6L)";
+        [SerializeField] private string engineName = "Trabant 601 2-Stroke Twin (0.6L)";
         [SerializeField] private DriveType driveType = DriveType.FrontWheelDrive;
 
         [Header("The Long Drive Specs")]

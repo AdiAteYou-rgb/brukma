@@ -14,7 +14,7 @@ namespace RoadTrip.Editor
 {
     /// <summary>
     /// Idempotent visual realism upgrader implementing all 16 graphics techniques from the
-    /// Prompting Atlas Reel in place on TestTrack.unity, Volks601_Prototype.prefab, all 4 Engine
+    /// Prompting Atlas Reel in place on TestTrack.unity, Trabant601.prefab, all 4 Engine
     /// prefabs, loose props, player hands, and URP assets — preserving all physics, colliders,
     /// hinged panels, engine-swapping, floating origin, and audio wiring.
     /// </summary>
@@ -22,9 +22,9 @@ namespace RoadTrip.Editor
     {
         private const string MaterialsDir = "Assets/_Project/Materials";
         private const string SettingsDir = "Assets/_Project/Settings";
-        private const string VehiclePrefabPath = "Assets/_Project/Prefabs/Vehicles/Volks601_Prototype.prefab";
+        private const string VehiclePrefabPath = "Assets/_Project/Prefabs/Vehicles/Trabant601.prefab";
         private const string EnginePrefabsDir = "Assets/_Project/Prefabs/Engines";
-        private const string VolksModelsDir = "Assets/_Project/Art/Models/Vehicles/Volks601";
+        private const string TrabantModelsDir = "Assets/_Project/Art/Models/Vehicles/Trabant601";
         private const string EnginesModelsDir = "Assets/_Project/Art/Models/Engines";
         private const string PropsModelsDir = "Assets/_Project/Art/Models/Props";
         private const string ScenePath = "Assets/_Project/Scenes/TestTrack.unity";
@@ -55,7 +55,7 @@ namespace RoadTrip.Editor
             // 3. Upgrade existing materials & create new PBR/foliage/water/sky/volumetric materials.
             var mats = BuildAndUpgradeMaterials(tex);
 
-            // 4. Upgrade all 4 engine prefabs & Volks601_Prototype prefab in place (preserving audio/physics).
+            // 4. Upgrade all engine prefabs & Trabant601 radiator in place (preserving custom exterior/interior FBXs!).
             UpgradeEnginePrefabs(refinedMeshes);
             UpgradeVehiclePrefab(refinedMeshes, mats);
 
@@ -81,7 +81,7 @@ namespace RoadTrip.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log("[RoadTripRealismUpgrader] Applied full 16-technique realism upgrade to TestTrack.unity, Volks601_Prototype, 4 Engine prefabs, props, hands, and URP settings.");
+            Debug.Log("[RoadTripRealismUpgrader] Applied full 16-technique realism upgrade to TestTrack.unity, Trabant601, Engine prefabs, props, hands, and URP settings.");
         }
 
         private sealed class RefinedMeshSet
@@ -106,19 +106,8 @@ namespace RoadTrip.Editor
         {
             var set = new RefinedMeshSet();
 
-            string[] volksParts =
-            {
-                "Volks601_ChassisShell", "Volks601_DoorLeft", "Volks601_DoorRight",
-                "Volks601_Hood", "Volks601_TrunkLid", "Volks601_Bumper",
-                "Volks601_Grille", "Volks601_Headlights", "Volks601_Taillights",
-                "Volks601_Glass", "Volks601_Dashboard", "Volks601_SteeringWheel",
-                "Volks601_WheelRim", "Volks601_WheelTire"
-            };
-            foreach (var p in volksParts)
-            {
-                float crease = (p.Contains("Tire") || p.Contains("Rim") || p.Contains("Steering") || p.Contains("Headlights")) ? 58f : 42f;
-                set.Obj[p] = MeshDetailBaker.RefineObjMesh($"{VolksModelsDir}/{p}.obj", $"{p}_Refined", crease);
-            }
+            set.Obj["Trabant601_WheelTire"] = MeshDetailBaker.RefineObjMesh($"{TrabantModelsDir}/Trabant601_WheelTire.obj", "Trabant601_WheelTire_Refined", 58f);
+            set.Obj["Trabant601_WheelRim"] = MeshDetailBaker.RefineObjMesh($"{TrabantModelsDir}/Trabant601_WheelRim.obj", "Trabant601_WheelRim_Refined", 58f);
 
             string[] engineParts =
             {
@@ -189,13 +178,13 @@ namespace RoadTrip.Editor
             Shader sShaft = Shader.Find("RoadTrip/URP_VolumetricShaft");
             Shader sSky = Shader.Find("RoadTrip/ProceduralDesertSky");
 
-            // Hero car materials.
-            m.Paint = ConfigurePBR("M_VolksPaint", sPbr, new Color(0.42f, 0.56f, 0.65f),
+            // Hero Trabant 601 pastel sky-blue paint (keep crisp photo-matched blue!).
+            m.Paint = ConfigurePBR("M_TrabantPaint", sPbr, new Color(0.56f, 0.74f, 0.83f),
                 t.CarPaintA, t.CarPaintN, t.CarPaintR, t.TurbulenceRGBA,
-                metallic: 0.14f, smoothness: 0.68f, bump: 0.28f,
+                metallic: 0.08f, smoothness: 0.78f, bump: 0.16f,
                 triplanar: true, worldSpace: false, scale: 1.0f,
-                wearCol: HexRustWear, wearStr: 0.34f, wearThresh: 0.45f, wearMet: 0.12f, wearSmooth: 0.22f,
-                grimeStr: 0.62f, dirtStr: 0.30f, dirtH: 0.90f, clearCoat: 0.55f, clearSmooth: 0.78f);
+                wearCol: HexRustWear, wearStr: 0.14f, wearThresh: 0.58f, wearMet: 0.08f, wearSmooth: 0.25f,
+                grimeStr: 0.34f, dirtStr: 0.18f, dirtH: 0.85f, clearCoat: 0.62f, clearSmooth: 0.84f);
 
             m.Trim = ConfigurePBR("M_TrimDark", sPbr, new Color(0.20f, 0.21f, 0.23f),
                 t.CarPaintA, t.CarPaintN, t.CarPaintR, t.TurbulenceRGBA,
@@ -500,19 +489,21 @@ namespace RoadTrip.Editor
 
         private static void UpgradeEnginePrefabs(RefinedMeshSet meshes)
         {
-            string[] names =
+            var map = new (string prefabName, string meshKey)[]
             {
-                "Engine_Volks601_2Stroke", "Engine_Golf1800_I4",
-                "Engine_Fury5700_V8", "Engine_Ikarus10300_Diesel"
+                ("Engine_Trabant601_2Stroke", "Engine_Volks601_2Stroke"),
+                ("Engine_Golf1800_I4", "Engine_Golf1800_I4"),
+                ("Engine_Fury5700_V8", "Engine_Fury5700_V8"),
+                ("Engine_Ikarus10300_Diesel", "Engine_Ikarus10300_Diesel")
             };
-            foreach (var name in names)
+            foreach (var (prefabName, meshKey) in map)
             {
-                string path = $"{EnginePrefabsDir}/{name}.prefab";
+                string path = $"{EnginePrefabsDir}/{prefabName}.prefab";
                 if (!File.Exists(path)) continue;
                 GameObject root = PrefabUtility.LoadPrefabContents(path);
                 try
                 {
-                    if (root.TryGetComponent<MeshFilter>(out var mf) && meshes.Obj.TryGetValue(name, out var refined))
+                    if (root.TryGetComponent<MeshFilter>(out var mf) && meshes.Obj.TryGetValue(meshKey, out var refined))
                     {
                         mf.sharedMesh = refined;
                     }
@@ -527,42 +518,16 @@ namespace RoadTrip.Editor
 
         private static void UpgradeVehiclePrefab(RefinedMeshSet meshes, MaterialSet mats)
         {
+            if (!File.Exists(VehiclePrefabPath)) return;
             GameObject root = PrefabUtility.LoadPrefabContents(VehiclePrefabPath);
             try
             {
-                var map = new Dictionary<string, string>
-                {
-                    { "ChassisShell", "Volks601_ChassisShell" },
-                    { "DoorLeft_Mesh", "Volks601_DoorLeft" },
-                    { "DoorRight_Mesh", "Volks601_DoorRight" },
-                    { "Hood_Mesh", "Volks601_Hood" },
-                    { "TrunkLid_Mesh", "Volks601_TrunkLid" },
-                    { "Bumper_Front", "Volks601_Bumper" },
-                    { "Bumper_Rear", "Volks601_Bumper" },
-                    { "FrontGrille", "Volks601_Grille" },
-                    { "Headlights", "Volks601_Headlights" },
-                    { "Taillights", "Volks601_Taillights" },
-                    { "GlassPanes", "Volks601_Glass" },
-                    { "Dashboard", "Volks601_Dashboard" },
-                    { "SteeringWheel", "Volks601_SteeringWheel" },
-                    { "TireMesh", "Volks601_WheelTire" },
-                    { "RimMesh", "Volks601_WheelRim" }
-                };
-
+                // Preserve Trabant 601's photo-faithful Sculta exterior trim and multi-material Blender interior;
+                // only upgrade EngineRadiator to the detailed finned core mesh and remove any legacy RealismDetails.
                 var mfs = root.GetComponentsInChildren<MeshFilter>(true);
                 foreach (var mf in mfs)
                 {
-                    if (map.TryGetValue(mf.gameObject.name, out var key) && meshes.Obj.TryGetValue(key, out var refined))
-                    {
-                        mf.sharedMesh = refined;
-                    }
-                    else if (mf.gameObject.name == "DriverSeat" || mf.gameObject.name == "PassengerSeat")
-                    {
-                        mf.sharedMesh = meshes.CarSeat;
-                        mf.transform.localScale = Vector3.one;
-                        if (mf.TryGetComponent<MeshRenderer>(out var sr)) sr.sharedMaterial = mats.Interior;
-                    }
-                    else if (mf.gameObject.name == "EngineRadiator")
+                    if (mf.gameObject.name == "EngineRadiator")
                     {
                         mf.sharedMesh = meshes.Radiator;
                         mf.transform.localScale = Vector3.one;
@@ -570,44 +535,11 @@ namespace RoadTrip.Editor
                     }
                 }
 
-                // Add idempotent collider-free exterior & interior trim details under BodyVisuals.
                 Transform bodyVisuals = root.transform.Find("BodyVisuals");
                 if (bodyVisuals != null)
                 {
                     Transform oldDetails = bodyVisuals.Find("RealismDetails");
                     if (oldDetails != null) Object.DestroyImmediate(oldDetails.gameObject);
-
-                    var details = new GameObject("RealismDetails");
-                    details.transform.SetParent(bodyVisuals, false);
-
-                    // Chrome side mirrors (skip if vehicle already uses modular SideMirrorSlots).
-                    if (root.GetComponentInChildren<SideMirrorPart>(true) == null)
-                    {
-                        AddDetail(details.transform, "SideMirror_L", meshes.SideMirror, mats.Chrome, new Vector3(-0.74f, 0.77f, 0.50f), Quaternion.Euler(0, 180, 0));
-                        AddDetail(details.transform, "SideMirror_R", meshes.SideMirror, mats.Chrome, new Vector3(0.74f, 0.77f, 0.50f), Quaternion.identity);
-                    }
-
-                    // Windshield wipers.
-                    AddDetail(details.transform, "Wiper_L", meshes.WiperBlade, mats.Trim, new Vector3(-0.34f, 0.78f, 0.79f), Quaternion.Euler(-38f, 8f, 0f));
-                    AddDetail(details.transform, "Wiper_R", meshes.WiperBlade, mats.Trim, new Vector3(0.14f, 0.78f, 0.79f), Quaternion.Euler(-38f, 8f, 0f));
-
-                    // Rear exhaust tailpipe.
-                    AddDetail(details.transform, "ExhaustPipe", meshes.ExhaustPipe, mats.EngineSteel, new Vector3(-0.46f, 0.14f, -1.78f), Quaternion.identity);
-
-                    // Front & rear weathered license plates.
-                    AddDetail(details.transform, "LicensePlate_Front", meshes.LicensePlate, mats.LicensePlate, new Vector3(0f, 0.25f, 1.91f), Quaternion.identity);
-                    AddDetail(details.transform, "LicensePlate_Rear", meshes.LicensePlate, mats.LicensePlate, new Vector3(0f, 0.48f, -1.83f), Quaternion.identity);
-
-                    // Dashboard analog gauge cluster behind steering wheel (skip if prefab already has real 3D DashboardGaugeCluster).
-                    bool hasRealGauges = false;
-                    foreach (Transform tChild in root.GetComponentsInChildren<Transform>(true))
-                    {
-                        if (tChild.name == "DashboardGaugeCluster") { hasRealGauges = true; break; }
-                    }
-                    if (!hasRealGauges)
-                    {
-                        AddDetail(details.transform, "GaugeCluster", meshes.GaugeCluster, mats.GaugeFace, new Vector3(-0.34f, 0.77f, 0.50f), Quaternion.Euler(-12f, 0f, 0f));
-                    }
                 }
 
                 PrefabUtility.SaveAsPrefabAsset(root, VehiclePrefabPath);
@@ -949,7 +881,7 @@ namespace RoadTrip.Editor
                 Vector3[] origins =
                 {
                     new Vector3(4.5f, 8.2f, -4.5f),   // Across garage doorway & car
-                    new Vector3(6.0f, 8.6f, 2.2f),    // Over Volks601 & engine workbench
+                    new Vector3(6.0f, 8.6f, 2.2f),    // Over Trabant 601 & engine workbench
                     new Vector3(13.5f, 9.2f, 12.5f),  // Through hero tree canopy
                     new Vector3(18.0f, 9.5f, 44.0f)   // Over oasis entrance
                 };
@@ -1011,9 +943,9 @@ namespace RoadTrip.Editor
             if (spareTire != null)
             {
                 Transform tm = spareTire.transform.Find("TireMesh");
-                if (tm != null && tm.TryGetComponent<MeshFilter>(out var tmf)) tmf.sharedMesh = meshes.Obj["Volks601_WheelTire"];
+                if (tm != null && tm.TryGetComponent<MeshFilter>(out var tmf)) tmf.sharedMesh = meshes.Obj["Trabant601_WheelTire"];
                 Transform rm = spareTire.transform.Find("RimMesh");
-                if (rm != null && rm.TryGetComponent<MeshFilter>(out var rmf)) rmf.sharedMesh = meshes.Obj["Volks601_WheelRim"];
+                if (rm != null && rm.TryGetComponent<MeshFilter>(out var rmf)) rmf.sharedMesh = meshes.Obj["Trabant601_WheelRim"];
             }
 
             // Assign custom fabric & SSS skin materials to PlayerHandsController.

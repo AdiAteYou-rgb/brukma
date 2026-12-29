@@ -4,7 +4,8 @@
     "references": [
         "RoadTrip.Core",
         "RoadTrip.Vehicle",
-        "RoadTrip.Interaction"
+        "RoadTrip.Interaction",
+        "RoadTrip.World"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

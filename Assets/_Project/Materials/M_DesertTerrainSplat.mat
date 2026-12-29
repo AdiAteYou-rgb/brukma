@@ -12,7 +12,8 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _USEVERTEXROADMASK_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -66,6 +67,7 @@ Material:
     - _SlopeSoftness: 0.14
     - _SlopeThreshold: 0.82
     - _TileScale: 0.125
+    - _UseVertexRoadMask: 1
     m_Colors:
     - _GroundBounceColor: {r: 0.58, g: 0.45999992, b: 0.31999996, a: 1}
     - _MossColor: {r: 0.45, g: 0.43999997, b: 0.29999998, a: 1}
