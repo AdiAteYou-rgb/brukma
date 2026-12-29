@@ -480,6 +480,8 @@ Transform:
   - {fileID: 6303194121065939541}
   - {fileID: 2033988430893767403}
   - {fileID: 7358681139795670612}
+  - {fileID: 524560727193962184}
+  - {fileID: 4211650782095317417}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &4907606054052589276
@@ -808,17 +810,29 @@ MonoBehaviour:
   - {fileID: 7775231473233430456}
   engineSlot: {fileID: 6356238687039056713}
   partSlots:
-  - {fileID: 6356238687039056713}
-  - {fileID: 6274895140495454348}
-  - {fileID: 1060686470324668285}
-  - {fileID: 3560322142140951642}
-  - {fileID: 4654481069229011396}
   - {fileID: 329492459276891779}
   - {fileID: 1317583952051041075}
-  - {fileID: 3275056511652342876}
-  - {fileID: 2791066908649633889}
   - {fileID: 1271707669497163535}
   - {fileID: 8824590941902255136}
+  - {fileID: 3275056511652342876}
+  - {fileID: 8204627886718839447}
+  - {fileID: 2791066908649633889}
+  - {fileID: 3209006478000256474}
+  - {fileID: 6356238687039056713}
+  - {fileID: 6274895140495454348}
+  - {fileID: 541703281174209515}
+  - {fileID: 4617849550613260848}
+  - {fileID: 1060686470324668285}
+  - {fileID: 1017711509723836600}
+  - {fileID: 5300387981455472995}
+  - {fileID: 3560322142140951642}
+  - {fileID: 8691301351523186270}
+  - {fileID: 4543240832662388613}
+  - {fileID: 4654481069229011396}
+  - {fileID: 3514982598505594756}
+  - {fileID: 8599302415450617439}
+  - {fileID: 1077644817881310544}
+  - {fileID: 9218497063280862393}
   hoodPanel: {fileID: 192421450532384864}
   driverSeatAnchor: {fileID: 3675969624694544528}
   passengerSeatAnchor: {fileID: 7358681139795670612}
@@ -827,7 +841,7 @@ MonoBehaviour:
   steeringWheelTransform: {fileID: 0}
   steeringWheelSlot: {fileID: 1271707669497163535}
   steeringWheelTurnRatio: 4.5
-  steeringColumnTiltDeg: 26
+  steeringColumnTiltDeg: 19
 --- !u!114 &7076803514403302806
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -909,6 +923,9 @@ MonoBehaviour:
   headlightSlots:
   - {fileID: 329492459276891779}
   - {fileID: 1317583952051041075}
+  taillightSlots:
+  - {fileID: 1077644817881310544}
+  - {fileID: 9218497063280862393}
   taillightRenderers:
   - {fileID: 630680107200273673}
   switchClickClip: {fileID: 8300000, guid: d12b57a44137d8745bfa3516d534f01a, type: 3}
@@ -4415,6 +4432,82 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &3214947756953976535
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4211650782095317417}
+  - component: {fileID: 3663981840783432728}
+  - component: {fileID: 9218497063280862393}
+  m_Layer: 0
+  m_Name: TaillightSlot_R
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4211650782095317417
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3214947756953976535}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.66, y: 0.58, z: -2.04}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1593913649638889633}
+  m_Father: {fileID: 1666602323046306186}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &3663981840783432728
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3214947756953976535}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.24
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &9218497063280862393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3214947756953976535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3076be52479b11e49a806ff180d1e12c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePartSlot
+  slotName: Right Taillight
+  acceptedPartType: 15
+  mountPoint: {fileID: 4211650782095317417}
+  requiredOpenPanel: {fileID: 0}
+  minPanelOpenNormalized: 0.25
+  snapRadius: 0.42
+  detachLocalOffset: {x: 0.18, y: 0.08, z: -0.24}
+  initialMountedPart: {fileID: 3870794834511110761}
+  isLeftSideSlot: 0
 --- !u!1 &3287718376341116179
 GameObject:
   m_ObjectHideFlags: 0
@@ -8456,6 +8549,82 @@ MonoBehaviour:
   targetLights: []
   switchIndicatorRenderer: {fileID: 0}
   clickClip: {fileID: 0}
+--- !u!1 &7091967603620131076
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 524560727193962184}
+  - component: {fileID: 2251661131197898}
+  - component: {fileID: 1077644817881310544}
+  m_Layer: 0
+  m_Name: TaillightSlot_L
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &524560727193962184
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7091967603620131076}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.66, y: 0.58, z: -2.04}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4843610336656725190}
+  m_Father: {fileID: 1666602323046306186}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &2251661131197898
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7091967603620131076}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.24
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1077644817881310544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7091967603620131076}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3076be52479b11e49a806ff180d1e12c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePartSlot
+  slotName: Left Taillight
+  acceptedPartType: 15
+  mountPoint: {fileID: 524560727193962184}
+  requiredOpenPanel: {fileID: 0}
+  minPanelOpenNormalized: 0.25
+  snapRadius: 0.42
+  detachLocalOffset: {x: -0.18, y: 0.08, z: -0.24}
+  initialMountedPart: {fileID: 6962176417269902862}
+  isLeftSideSlot: 1
 --- !u!1 &7243243603865488803
 GameObject:
   m_ObjectHideFlags: 0
@@ -13645,6 +13814,17 @@ PrefabInstance:
       addedObject: {fileID: 1910582062030981180}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+--- !u!114 &541703281174209515 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 189625239870474460, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+  m_PrefabInstance: {fileID: 370750257235028791}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3076be52479b11e49a806ff180d1e12c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePartSlot
 --- !u!4 &1529517299125660758 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1161018876156430177, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
@@ -13661,6 +13841,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b84418767a9ace94aa73974886d52118, type: 3}
   m_Name: 
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.WheelRimPart
+--- !u!114 &4617849550613260848 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4985712206762000647, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+  m_PrefabInstance: {fileID: 370750257235028791}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3076be52479b11e49a806ff180d1e12c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePartSlot
 --- !u!4 &6758641993530707438 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6408251118313236185, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
@@ -13833,6 +14024,17 @@ PrefabInstance:
       addedObject: {fileID: 869169487880298869}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+--- !u!114 &1017711509723836600 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 189625239870474460, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+  m_PrefabInstance: {fileID: 918184703361022052}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3076be52479b11e49a806ff180d1e12c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePartSlot
 --- !u!114 &1660314199797508948 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1996382062989300528, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
@@ -13849,6 +14051,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1161018876156430177, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
   m_PrefabInstance: {fileID: 918184703361022052}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5300387981455472995 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4985712206762000647, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+  m_PrefabInstance: {fileID: 918184703361022052}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3076be52479b11e49a806ff180d1e12c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePartSlot
 --- !u!4 &6075534498849136317 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6408251118313236185, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
@@ -13859,6 +14072,80 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8289828724487196935, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
   m_PrefabInstance: {fileID: 918184703361022052}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &994226419755112976
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4211650782095317417}
+    m_Modifications:
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4136296593217982758, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_Name
+      value: Taillight_Wartburg
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 8887290124666544804, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+--- !u!4 &1593913649638889633 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+  m_PrefabInstance: {fileID: 994226419755112976}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3870794834511110761 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4070093863538948217, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+  m_PrefabInstance: {fileID: 994226419755112976}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33290ae5beec51e47972f6d50b34f1df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.TaillightPart
 --- !u!1001 &1558614611981399560
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14021,6 +14308,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b84418767a9ace94aa73974886d52118, type: 3}
   m_Name: 
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.WheelRimPart
+--- !u!114 &3514982598505594756 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 189625239870474460, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+  m_PrefabInstance: {fileID: 3631613421557348184}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3076be52479b11e49a806ff180d1e12c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePartSlot
 --- !u!4 &4714554572945024607 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8289828724487196935, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
@@ -14031,6 +14329,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6408251118313236185, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
   m_PrefabInstance: {fileID: 3631613421557348184}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8599302415450617439 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4985712206762000647, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+  m_PrefabInstance: {fileID: 3631613421557348184}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3076be52479b11e49a806ff180d1e12c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePartSlot
 --- !u!1001 &3776109671039704890
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14253,6 +14562,80 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 402854cae2e67204f918c677b88bc3d6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.WheelTirePart
+--- !u!1001 &6405664985254794871
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 524560727193962184}
+    m_Modifications:
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4136296593217982758, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+      propertyPath: m_Name
+      value: Taillight_Wartburg
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 8887290124666544804, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+--- !u!4 &4843610336656725190 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2004818362610254513, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+  m_PrefabInstance: {fileID: 6405664985254794871}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6962176417269902862 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4070093863538948217, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+  m_PrefabInstance: {fileID: 6405664985254794871}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33290ae5beec51e47972f6d50b34f1df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.TaillightPart
 --- !u!1001 &6441639356188783943
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14853,6 +15236,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6408251118313236185, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
   m_PrefabInstance: {fileID: 8807945351605845634}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4543240832662388613 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4985712206762000647, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+  m_PrefabInstance: {fileID: 8807945351605845634}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3076be52479b11e49a806ff180d1e12c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePartSlot
 --- !u!114 &7028018168626195890 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1996382062989300528, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
@@ -14869,6 +15263,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1161018876156430177, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
   m_PrefabInstance: {fileID: 8807945351605845634}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8691301351523186270 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 189625239870474460, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+  m_PrefabInstance: {fileID: 8807945351605845634}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3076be52479b11e49a806ff180d1e12c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePartSlot
 --- !u!1001 &8843260980320995916
 PrefabInstance:
   m_ObjectHideFlags: 0

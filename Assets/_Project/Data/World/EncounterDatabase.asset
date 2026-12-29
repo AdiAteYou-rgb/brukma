@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6752de1955530eb4380ae8d8618b32fa, type: 3}
+  m_Name: EncounterDatabase
+  m_EditorClassIdentifier: RoadTrip.World::RoadTrip.World.EncounterDatabase
+  gasStationPrefab: {fileID: 929193797995823891, guid: a175ce4892fcdf94ea9a1b1560480237, type: 3}
+  firstGasStationChunk: 2
+  gasStationIntervalChunks: 6
+  abandonedCarPrefabs:
+  - {fileID: 5493786993101128361, guid: 67785bfca06c07d4b9015a2ef975b085, type: 3}
+  - {fileID: 2494390017639556720, guid: 0521e99f0c2f65a4cbfae5246896bc63, type: 3}
+  - {fileID: 7164012914653313389, guid: e2a350a2e23d18640843adce7107b53a, type: 3}
+  - {fileID: 1258990676742071787, guid: 4ea2304a137e7e348b89557804815de6, type: 3}
+  - {fileID: 4191361498948282749, guid: 0f8efd55f33807d46846c29b605d17da, type: 3}
+  - {fileID: 2559718875015941691, guid: c61264e973b2fae4e9b503f56ebf7023, type: 3}
+  - {fileID: 5707045885061225612, guid: c22d7b78677b1474e8a266b95e6a1800, type: 3}
+  looseLootPrefabs:
+  - {fileID: 1515940912379094284, guid: 11671b859e90e87458e39c433d2c7db8, type: 3}
+  - {fileID: 4795744491985056726, guid: 8a84ec4e38c1a7e4597a89bc9bb52a31, type: 3}
+  - {fileID: 6423507361047824446, guid: cb4c8f3ec7f61854e850910493d8f3ac, type: 3}
+  - {fileID: 828717136492041825, guid: 57c387f63a2bfba458a198628e0542ad, type: 3}
+  looseHeadlightPrefabs:
+  - {fileID: 1444309612707565201, guid: 267f2a212bed3f940b6ec3796b047abd, type: 3}
+  - {fileID: 2657505896671064611, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+  - {fileID: 928501755054830176, guid: 5379fbd2037a0c749ad79a221ab0b666, type: 3}
+  - {fileID: 7203901340531068715, guid: 06585d9a726ac95449d2b2c60936182d, type: 3}
+  - {fileID: 4675964027652838605, guid: 3279558ffa730b143b2ffc673dccd31c, type: 3}
+  - {fileID: 9174307074459760188, guid: 8dc2e5dd461c3a8429647cffaf10eb69, type: 3}
+  - {fileID: 531191277526709766, guid: 5f3c179d19505104c96d78cc19522a29, type: 3}
+  - {fileID: 4378005691349783432, guid: d768d3b94c1477942a2e075e5ccb2701, type: 3}
+  - {fileID: 3494754833045025368, guid: 617f9651957567a48818426674f2b987, type: 3}
+  - {fileID: 1438316970904447862, guid: da0d9478c30f2e246bdfe875d69684ca, type: 3}
+  looseTaillightPrefabs:
+  - {fileID: 7146408379879169470, guid: a8d327d695cd46044b561c95f7fc2216, type: 3}
+  - {fileID: 4136296593217982758, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
+  - {fileID: 8812542655239830648, guid: 3538c83ba8bb003468248b4e25ac04b0, type: 3}
+  - {fileID: 6438292287259251538, guid: 7624c875fa3a9314491b35d3c725ffac, type: 3}
+  - {fileID: 8907445498010492547, guid: e258612056db8dc4c8f1470140b694fd, type: 3}
+  - {fileID: 985999252808308358, guid: 0fdd6a8c19051b34080423d24c82e602, type: 3}
+  - {fileID: 2267658905022811086, guid: 15eac781f2195ed42997ada4c4897b08, type: 3}
+  - {fileID: 5775164983485986326, guid: 8bdd3df35f7c9284f9f032d3d5e9d1ba, type: 3}
+  - {fileID: 1873409444106885468, guid: 11b857ffd1d12c347aa57c386e4350a3, type: 3}
+  - {fileID: 1843221215665892705, guid: 98d1a5f238cb6d94fa4fea9806933e77, type: 3}
+  abandonedCarChance: 0.5
+  roadsideScrapChance: 0.35

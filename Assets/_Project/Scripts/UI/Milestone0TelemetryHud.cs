@@ -119,6 +119,38 @@ namespace RoadTrip.UI
 
             DrawVehicleTelemetryPanel();
             DrawContextPromptAndControls();
+            DrawClockAndWalletPanel();
+        }
+
+        private void DrawClockAndWalletPanel()
+        {
+            DayNightCycleController dn = DayNightCycleController.Instance;
+            PlayerEconomy eco = PlayerEconomy.Instance;
+            if (dn == null && eco == null)
+            {
+                return;
+            }
+
+            const float w = 264f;
+            const float h = 64f;
+            Rect box = new Rect(Screen.width - w - 14f, 14f, w, h);
+            GUI.Box(box, GUIContent.none, _panelStyle);
+
+            float x = box.x + 12f;
+            float y = box.y + 8f;
+            string clockStr = dn != null ? $"{dn.FormattedClock}  ·  {dn.PhaseName}{(dn.IsFastTime ? " (10x)" : "")}" : "--:--";
+            string walletStr = eco != null ? $"{eco.Balance} {eco.CurrencySymbol}" : "-- DM";
+            GUI.Label(new Rect(x, y, w - 24f, 22f), $"{clockStr}     |     {walletStr}", _boldStyle);
+            y += 24f;
+            GUI.Label(new Rect(x, y, w - 24f, 18f), "[L] Lights  |  [F6] +3h  |  [F7] Time Speed", _smallStyle);
+
+            if (eco != null && !string.IsNullOrEmpty(eco.LastNotification) && (Time.unscaledTime - eco.LastNotificationTime) < 4.0f)
+            {
+                Rect toast = new Rect(Screen.width - w - 14f, box.yMax + 8f, w, 28f);
+                GUI.Box(toast, GUIContent.none, _panelStyle);
+                GUIStyle toastStyle = eco.LastNotificationPositive ? _labelStyle : _warnStyle;
+                GUI.Label(new Rect(toast.x + 10f, toast.y + 5f, w - 20f, 18f), eco.LastNotification, toastStyle);
+            }
         }
 
         private void DrawReticle()

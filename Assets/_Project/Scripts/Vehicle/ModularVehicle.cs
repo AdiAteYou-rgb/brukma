@@ -705,6 +705,7 @@ namespace RoadTrip.Vehicle
             _brakeInput = Mathf.Clamp01(brake);
             _steerInput = Mathf.Clamp(steer, -1f, 1f);
             _handbrakeInput = handbrake;
+            _lightingController?.SetBraking(_brakeInput > 0.12f);
         }
 
         // Scriptable test helpers used by Unity Skills play_scenario assertions.

@@ -1,0 +1,533 @@
+# 1972 ZAZ-968 Zaporozhets — Photo-Exact Bespoke Multi-Part Sculta Assembly
+# +X = Right, +Y = Forward, +Z = Up (meters), wheel hub rest Z = -0.020
+units("m")
+
+front_axle_y = 1.0800
+rear_axle_y = -1.0800
+wheel_center_z = -0.0200
+arch_r = 0.3290
+
+# ---- 1. Bespoke Compound-Curved Lower Body ----
+_lower_side_pts = [
+    (-1.7400, -0.1200),
+    (-1.8650, 0.0600),
+    (-1.8650, 0.4200),
+    (-1.7800, 0.4900),
+    (-1.0400, 0.5100),
+    (0.6400, 0.5100),
+    (1.7600, 0.4500),
+    (1.8650, 0.3700),
+    (1.8200, 0.0200),
+    (1.6800, -0.1400),
+]
+_lower_side = extrude2d(_lower_side_pts | fillet2d(0.020, segs=3), -0.9250, 0.9250, plane="yz")
+
+_lower_cross_pts = [
+    (-0.6800, -0.1500),
+    (-0.7500, 0.0400),
+    (-0.7700, 0.2600),
+    (-0.7850, 0.4300),
+    (-0.7400, 0.4900),
+    (-0.5800, 0.5350),
+    (0.5800, 0.5350),
+    (0.7400, 0.4900),
+    (0.7850, 0.4300),
+    (0.7700, 0.2600),
+    (0.7500, 0.0400),
+    (0.6800, -0.1500),
+]
+_lower_cross = extrude2d(_lower_cross_pts | fillet2d(0.026, segs=3), -2.0650, 2.0650, plane="xz")
+
+_lower_plan_pts = [
+    (-0.6900, -1.8650),
+    (0.6900, -1.8650),
+    (0.7850, -1.4200),
+    (0.7850, 1.4000),
+    (0.7000, 1.8650),
+    (-0.7000, 1.8650),
+    (-0.7850, 1.4000),
+    (-0.7850, -1.4200),
+]
+_lower_plan = extrude2d(_lower_plan_pts | fillet2d(0.072, segs=4), -0.2800, 0.7300, plane="xy")
+
+_lower_body = _lower_side | intersect(_lower_cross) | intersect(_lower_plan)
+
+# ---- 2. Bespoke 6-Station Lofted Tumblehome Greenhouse ----
+_gh_s0 = rect2d(1.4300, 1.6600, at=(0, -0.1800), r=0.0950, segs=4)
+_gh_s1 = rect2d(1.3200, 1.4800, at=(0, -0.1900), r=0.0880, segs=4)
+_gh_s2 = rect2d(1.2100, 1.2800, at=(0, -0.2000), r=0.0800, segs=4)
+_gh_s3 = rect2d(1.1300, 1.1200, at=(0, -0.2050), r=0.0720, segs=4)
+_gh_s4 = rect2d(0.9900, 0.9600, at=(0, -0.2050), r=0.0640, segs=4)
+_gh_s5 = rect2d(0.7600, 0.7200, at=(0, -0.2050), r=0.0520, segs=4)
+
+_greenhouse = loft([
+    (0.4400, _gh_s0),
+    (0.6400, _gh_s1),
+    (0.8400, _gh_s2),
+    (0.9700, _gh_s3),
+    (1.0200, _gh_s4),
+    (1.0400, _gh_s5),
+])
+
+_master_body = _lower_body | add(_greenhouse)
+# Iconic ZAZ-968 360-degree bathtub waist ridge + aerodynamic tapered teardrop air-intake EARS!
+_waist_l = box(0.036, 3.60, 0.042, at=(-0.785, 0, 0.44)) | bevel(sharp, 0.014, segs=2)
+_waist_r = _waist_l | mirror(x)
+_waist_f = box(1.42, 0.042, 0.042, at=(0, 1.855, 0.44)) | bevel(sharp, 0.014, segs=2)
+_ear_l = loft([
+    (0.00, rect2d(0.05, 0.13, at=(0.02, 0.0), r=0.018, segs=4)),
+    (0.22, rect2d(0.15, 0.21, at=(-0.02, 0.0), r=0.050, segs=4)),
+    (0.42, rect2d(0.16, 0.19, at=(-0.025, 0.0), r=0.046, segs=4)),
+]) | rot(-90, 0, 0) | move(-0.745, -1.44, 0.376)
+_ear_r = _ear_l | mirror(x)
+_hood_pod_l = cyl(0.106, 0.16, segs=22, axis=y, at=(-0.57, 1.79, 0.28))
+_hood_pod_r = _hood_pod_l | mirror(x)
+_master_body = _master_body | add(_waist_l) | add(_waist_r) | add(_waist_f) | add(_ear_l) | add(_ear_r) | add(_hood_pod_l) | add(_hood_pod_r)
+
+# ---- 3. Interior Void, Wheel Arches, Eyebrow Lips & Cutouts ----
+_cabin_void_lo = box(1.3300, 1.5200, 0.6900, at=(0, -0.1800, 0.2350))
+_cabin_void_hi = loft([
+    (0.4600, rect2d(1.2900, 1.4400, at=(0, -0.1800), r=0.065, segs=4)),
+    (0.6600, rect2d(1.1700, 1.2600, at=(0, -0.1900), r=0.060, segs=4)),
+    (0.9400, rect2d(1.0000, 0.9200, at=(0, -0.2050), r=0.050, segs=4)),
+    (0.9800, rect2d(0.8900, 0.8200, at=(0, -0.2050), r=0.042, segs=4)),
+])
+
+_ws_cut = extrude2d([
+    (0.2000, 0.5350),
+    (0.7600, 0.5050),
+    (0.3900, 0.9550),
+    (0.1600, 0.9550),
+], -0.5424, 0.5424, plane="yz")
+
+_rw_cut = extrude2d([
+    (-1.1200, 0.5050),
+    (-0.5800, 0.5350),
+    (-0.5400, 0.9550),
+    (-0.7700, 0.9550),
+], -0.5224, 0.5224, plane="yz")
+
+_door_portal_lo = box(1.8500, 0.8800, 0.6700, at=(0, 0.1800, 0.2350))
+_door_portal_hi = extrude2d([
+    (-0.2600, 0.4700),
+    (0.6200, 0.4700),
+    (0.3700, 0.9450),
+    (-0.2600, 0.9450),
+], -0.9250, 0.9250, plane="yz")
+
+_rear_side_win_cut = extrude2d([
+    (-0.8400, 0.5250),
+    (-0.3220, 0.5250),
+    (-0.3220, 0.9400),
+    (-0.7200, 0.9400),
+], -0.9250, 0.9250, plane="yz")
+
+_hood_slab = box(1.6900, 1.1850, 0.20, at=(0, 1.2325, 0.4800))
+_trunk_slab = box(1.6900, 0.8550, 0.20, at=(0, -1.4075, 0.4800))
+_engine_bay_cut = box(1.060, 0.715, 0.44, at=(0, -1.407, 0.24))
+_trunk_bay_cut = box(1.060, 1.005, 0.42, at=(0, 1.232, 0.24))
+
+_arch_f = cyl(arch_r, 2.0100, segs=32, axis=x, at=(0, front_axle_y, wheel_center_z))
+_arch_r = cyl(arch_r, 2.0100, segs=32, axis=x, at=(0, rear_axle_y, wheel_center_z))
+
+_lip_ring = cyl(0.3490, 0.0720, segs=32, axis=x)
+  | cut(cyl(0.3270, 0.1320, segs=32, axis=x))
+  | cut(box(0.18, 0.8725, 0.5584, at=(0, 0, -0.2164)))
+_eyebrow_fl = _lip_ring | move(-0.7690, front_axle_y, wheel_center_z)
+_eyebrow_fr = _lip_ring | move(0.7690, front_axle_y, wheel_center_z)
+_eyebrow_rl = _lip_ring | move(-0.7690, rear_axle_y, wheel_center_z)
+_eyebrow_rr = _lip_ring | move(0.7690, rear_axle_y, wheel_center_z)
+
+_side_crease = box(0.024, 3.4300, 0.011)
+_drip_l = tube([
+    (-0.5710, 0.3000, 0.9580),
+    (-0.5690, -0.1800, 0.9720),
+    (-0.5710, -0.6800, 0.9580),
+], r=0.0075, segs=8)
+_drip_r = _drip_l | mirror(x)
+
+_hl_pockets = cyl(0.095, 0.16, segs=20, axis=y, at=(-0.57, 1.845, 0.28))
+  | add(cyl(0.095, 0.16, segs=20, axis=y, at=(0.57, 1.845, 0.28)))
+_tl_pockets = cyl(0.072, 0.10, segs=18, axis=y, at=(-0.58, -1.855, 0.27))
+  | add(cyl(0.072, 0.10, segs=18, axis=y, at=(0.58, -1.855, 0.27)))
+
+chassis = _master_body
+  | cut(_arch_f)
+  | cut(_arch_r)
+  | cut(_cabin_void_lo)
+  | cut(_cabin_void_hi)
+  | cut(_ws_cut)
+  | cut(_rw_cut)
+  | cut(_door_portal_lo)
+  | cut(_door_portal_hi)
+  | cut(_rear_side_win_cut)
+  | cut(_hood_slab)
+  | cut(_trunk_slab)
+  | cut(_engine_bay_cut)
+  | cut(_trunk_bay_cut)
+  | cut(_hl_pockets)
+  | cut(_tl_pockets)
+
+  | cut(box(0.11, 0.14, 0.14, at=(-0.80, -1.00, 0.376)))
+  | cut(box(0.11, 0.14, 0.14, at=(0.80, -1.00, 0.376)))
+  | add(_eyebrow_fl)
+  | add(_eyebrow_fr)
+  | add(_eyebrow_rl)
+  | add(_eyebrow_rr)
+  | add(_drip_l)
+  | add(_drip_r)
+
+  | smooth(36)
+  | mat("body_paint", color=(0.780, 0.130, 0.120), metallic=0.08, roughness=0.22)
+
+# ---- 4. Solid Hinged Hood & Trunk Lid ----
+hood = _master_body
+  | intersect(box(1.6500, 1.1850, 0.20, at=(0, 1.2325, 0.4700)))
+  | cut(box(1.3700, 1.0450, 0.16) | rot(-3.00, 0, 0) | move(0, 1.2325, 0.3600))
+  | smooth(36)
+  | mat("body_paint", color=(0.780, 0.130, 0.120), metallic=0.08, roughness=0.22)
+
+trunk_lid = _master_body
+  | intersect(box(1.6500, 0.8550, 0.20, at=(0, -1.4075, 0.4700)))
+  | cut(box(1.3700, 0.7350, 0.16) | rot(3.50, 0, 0) | move(0, -1.4075, 0.3600))
+  | smooth(36)
+  | mat("body_paint", color=(0.780, 0.130, 0.120), metallic=0.08, roughness=0.22)
+
+# ---- 5. Hinged Front Doors ----
+_d_win_cut_l = extrude2d([
+    (-0.2080, 0.5250),
+    (0.5380, 0.5250),
+    (0.3150, 0.9150),
+    (-0.2080, 0.9150),
+], -0.9450, -0.4450, plane="yz")
+
+_d_reg_l = box(0.48, 0.8700, 1.1800, at=(-0.6650, 0.1800, 0.4500))
+  | intersect(extrude2d([
+      (-0.2560, -0.0800),
+      (0.6160, -0.0800),
+      (0.6160, 0.5000),
+      (0.3680, 0.9420),
+      (-0.2560, 0.9420),
+  ], -0.9450, -0.4450, plane="yz"))
+
+door_left = _master_body
+  | intersect(_d_reg_l)
+  | cut(_cabin_void_lo)
+  | cut(_cabin_void_hi)
+  | cut(_d_win_cut_l)
+  | smooth(36)
+  | mat("body_paint", color=(0.780, 0.130, 0.120), metallic=0.08, roughness=0.22)
+
+_d_win_cut_r = extrude2d([
+    (-0.2080, 0.5250),
+    (0.5380, 0.5250),
+    (0.3150, 0.9150),
+    (-0.2080, 0.9150),
+], 0.4450, 0.9450, plane="yz")
+
+_d_reg_r = box(0.48, 0.8700, 1.1800, at=(0.6650, 0.1800, 0.4500))
+  | intersect(extrude2d([
+      (-0.2560, -0.0800),
+      (0.6160, -0.0800),
+      (0.6160, 0.5000),
+      (0.3680, 0.9420),
+      (-0.2560, 0.9420),
+  ], 0.4450, 0.9450, plane="yz"))
+
+door_right = _master_body
+  | intersect(_d_reg_r)
+  | cut(_cabin_void_lo)
+  | cut(_cabin_void_hi)
+  | cut(_d_win_cut_r)
+  | smooth(36)
+  | mat("body_paint", color=(0.780, 0.130, 0.120), metallic=0.08, roughness=0.22)
+
+door_left_glass = extrude2d([
+    (-0.2080, 0.5250),
+    (0.5380, 0.5250),
+    (0.3150, 0.9150),
+    (-0.2080, 0.9150),
+], -0.006, 0.006, plane="yz")
+  | move(0, 0, -0.7300)
+  | rot(0, 21.55, 0)
+  | move(-0.6140, 0, 0.7300)
+  | smooth(24)
+  | mat("glass", color=(0.64, 0.80, 0.88), metallic=0.0, roughness=0.06, alpha=0.38, transmission=0.68)
+
+door_right_glass = extrude2d([
+    (-0.2080, 0.5250),
+    (0.5380, 0.5250),
+    (0.3150, 0.9150),
+    (-0.2080, 0.9150),
+], -0.006, 0.006, plane="yz")
+  | move(0, 0, -0.7300)
+  | rot(0, -21.55, 0)
+  | move(0.6140, 0, 0.7300)
+  | smooth(24)
+  | mat("glass", color=(0.64, 0.80, 0.88), metallic=0.0, roughness=0.06, alpha=0.38, transmission=0.68)
+
+_handle_proto = box(0.022, 0.120, 0.022) | bevel(sharp, 0.004, segs=1)
+  | add(cyl(0.009, 0.018, segs=10, axis=x, at=(0.006, -0.04, 0)))
+door_left_chrome = _handle_proto | rot(0, 0, 180) | move(-0.7930, -0.1400, 0.3700)
+  | smooth(30)
+  | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+door_right_chrome = _handle_proto | move(0.7930, -0.1400, 0.3700)
+  | smooth(30)
+  | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+
+
+# ---- 6. Grille Black Cavity ----
+grille_black = box(0.095, 0.08, 0.13, at=(-0.80, -1.00, 0.365))
+  | add(box(0.095, 0.08, 0.13, at=(0.80, -1.00, 0.365)))
+  | smooth(16) | mat("grille_black", color=(0.06, 0.06, 0.07), metallic=0.1, roughness=0.72)
+
+# ---- 7. Chrome Trim ----
+_sill_strip = box(0.016, 1.5400, 0.018)
+_sill_l = _sill_strip | move(-0.7170, 0.0000, -0.1240)
+_sill_r = _sill_strip | move(0.7170, 0.0000, -0.1240)
+_wiper = box(0.3454, 0.012, 0.012) | rot(0, 0, -6) | rot(26, 0, 0)
+_wipers = (_wiper | move(-0.18, 0.6400, 0.5620)) | add(_wiper | move(0.16, 0.6400, 0.5620))
+_exhaust = cyl(0.020, 0.22, segs=14, axis=y, at=(-0.3925, -1.8950, -0.1100))
+  | cut(cyl(0.015, 0.24, segs=14, axis=y, at=(-0.3925, -1.9050, -0.1100)))
+_hl_ring = cyl(0.104, 0.042, segs=22, axis=y) | cut(cyl(0.080, 0.07, segs=22, axis=y))
+_chrome_base = box(0.76, 0.022, 0.020, at=(0, 1.872, 0.27))
+  | add(box(0.14, 0.03, 0.056, at=(0, 1.878, 0.27)))
+  | add(_hl_ring, at=[(-0.57, 1.868, 0.28), (0.57, 1.868, 0.28)])
+chrome_trim = _chrome_base
+  | add(_sill_l)
+  | add(_sill_r)
+  | add(_wipers)
+  | add(_exhaust)
+  | smooth(32)
+  | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+
+# ---- 8. Flush Recessed Headlights & Taillights ----
+hl_body = cyl(0.088, 0.066, segs=20, axis=y) | cut(cyl(0.076, 0.04, segs=20, axis=y, at=(0, 0.022, 0)))
+  | smooth(30) | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+hl_lens = cyl(0.074, 0.022, segs=20, axis=y, at=(0, 0.026, 0))
+  | smooth(30) | mat("headlight", color=(1.0, 0.86, 0.56), metallic=0.08, roughness=0.08)
+tl_body = cyl(0.064, 0.046, segs=18, axis=y) | cut(cyl(0.052, 0.032, segs=18, axis=y, at=(0, -0.016, 0)))
+  | smooth(24) | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+tl_lens = cyl(0.050, 0.020, segs=18, axis=y, at=(0, -0.026, 0))
+  | smooth(24) | mat("taillight_red", color=(0.86, 0.12, 0.05), metallic=0.05, roughness=0.18)
+
+# ---- 9. Front Amber Turn Signals ----
+_fs = cyl(0.034, 0.036, segs=14, axis=y)
+front_signals = (_fs | move(-0.51, 1.868, 0.165)) | add(_fs | move(0.51, 1.868, 0.165))
+  | smooth(24) | mat("amber", color=(0.95, 0.46, 0.05), metallic=0.04, roughness=0.18)
+
+# ---- 10. Chrome Bumpers (Front & Rear) ----
+_bmp_plan = [
+    (-0.8170, -0.20),
+    (-0.8170, -0.02),
+    (-0.7670, 0.044),
+    (0.7670, 0.044),
+    (0.8170, -0.02),
+    (0.8170, -0.20),
+    (0.7750, -0.20),
+    (0.7750, -0.04),
+    (0.7350, 0.0),
+    (-0.7350, 0.0),
+    (-0.7750, -0.04),
+    (-0.7750, -0.20),
+]
+_bmp_proto = extrude2d(_bmp_plan | fillet2d(0.016, segs=3), -0.040, 0.040, plane="xy")
+  | bevel(top_rim, 0.010, segs=1)
+  | bevel(bottom_rim, 0.010, segs=1)
+  | smooth(34)
+  | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+
+bumper_front = _bmp_proto | move(0, 1.9100, 0.0550)
+bumper_rear = _bmp_proto | rot(0, 0, 180) | move(0, -1.9100, 0.0550)
+
+# ---- 11. Rubber Trim ----
+_mudflap = box(0.16, 0.012, 0.17) | rot(8, 0, 0)
+_plate_f = box(0.42, 0.016, 0.098, at=(0, 1.9590, 0.0550))
+_plate_r = box(0.42, 0.016, 0.098, at=(0, -1.8770, 0.2450))
+_ov = box(0.056, 0.082, 0.125) | bevel(sharp, 0.012, segs=2)
+_rubber_base = (_ov | move(-0.42, 1.925, 0.06)) | add(_ov | move(0.42, 1.925, 0.06))
+rubber_trim = _rubber_base
+  | add(_mudflap | move(-0.6500, -1.4150, -0.1300))
+  | add(_mudflap | move(0.6500, -1.4150, -0.1300))
+  | add(_plate_f)
+  | add(_plate_r)
+
+  | smooth(28)
+  | mat("rubber_black", color=(0.09, 0.09, 0.10), metallic=0.0, roughness=0.78)
+
+# ---- 12. Fixed Glass Panes ----
+_ws_glass = extrude2d([
+    (0.6600, 0.5150),
+    (0.3800, 0.9500),
+    (0.3600, 0.9500),
+    (0.6400, 0.5150),
+], -0.5374, 0.5374, plane="yz")
+_rw_glass = extrude2d([
+    (-1.0200, 0.5150),
+    (-0.7600, 0.9500),
+    (-0.7400, 0.9500),
+    (-1.0000, 0.5150),
+], -0.5174, 0.5174, plane="yz")
+_rsw_l = extrude2d([
+    (-0.8400, 0.5200),
+    (-0.3220, 0.5200),
+    (-0.3220, 0.9400),
+    (-0.7200, 0.9400),
+], -0.006, 0.006, plane="yz")
+  | move(0, 0, -0.7300)
+  | rot(0, 21.55, 0)
+  | move(-0.6140, 0, 0.7300)
+_rsw_r = _rsw_l | mirror(x)
+
+glass = _ws_glass
+  | add(_rw_glass)
+  | add(_rsw_l)
+  | add(_rsw_r)
+  | smooth(24)
+  | mat("glass", color=(0.64, 0.80, 0.88), metallic=0.0, roughness=0.06, alpha=0.38, transmission=0.68)
+
+# ---- 13. Placeholder Dash/Seats (for Sculta preview; replaced in Unity by bespoke Blender 5.3 FBX!) ----
+dashboard = box(1.2700, 0.22, 0.15, at=(0, 0.4800, 0.4800))
+  | bevel(sharp, 0.015, segs=1)
+  | smooth(24)
+  | mat("dash_black", color=(0.12, 0.12, 0.13), metallic=0.04, roughness=0.68)
+
+_seat_single = box(0.42, 0.42, 0.10, at=(0, 0, 0.06)) | bevel(sharp, 0.016, segs=2)
+  | add(box(0.40, 0.09, 0.46) | bevel(sharp, 0.016, segs=2) | rot(14, 0, 0) | move(0, -0.19, 0.28))
+_bench_rear = box(1.1500, 0.34, 0.11, at=(0, -0.6200, 0.0400)) | bevel(sharp, 0.018, segs=2)
+  | add(box(1.1500, 0.09, 0.42, at=(0, -0.7900, 0.2400)) | bevel(sharp, 0.018, segs=2))
+
+seats = (_seat_single | move(-0.3297, 0.0800, -0.0300))
+  | add(_seat_single | move(0.3297, 0.0800, -0.0300))
+  | add(_bench_rear)
+  | smooth(28)
+  | mat("seat_vinyl", color=(0.48, 0.40, 0.32), metallic=0.02, roughness=0.66)
+
+# ---- 14. Revolved Tire, Vented Steel Rim & Domed Hubcap ----
+_tire_prof = [
+    (0.1670, -0.0740),
+    (0.2250, -0.0900),
+    (0.2630, -0.0860),
+    (0.2850, -0.0360),
+    (0.2810, 0.0),
+    (0.2850, 0.0360),
+    (0.2630, 0.0860),
+    (0.2250, 0.0900),
+    (0.1670, 0.0740),
+    (0.1630, 0.0),
+    (0.1670, -0.0740),
+]
+tire_proto = revolve(_tire_prof, segs=28) | rot(0, 90, 0) | smooth(36)
+  | mat("rubber", color=(0.10, 0.11, 0.12), metallic=0.0, roughness=0.84)
+
+_rim_prof = [
+    (0.0, 0.012),
+    (0.1023, 0.012),
+    (0.1188, 0.044),
+    (0.1518, 0.052),
+    (0.1650, 0.066),
+    (0.1650, -0.062),
+    (0.1403, -0.046),
+    (0.1023, -0.014),
+    (0.0, -0.014),
+]
+_vent = box(0.012, 0.028, 0.09)
+rim_proto = revolve(_rim_prof, segs=28)
+  | cut([_vent | move(0.1353, 0, 0) | rot(0, 0, i * 22.5) for i in range(16)])
+  | rot(0, 90, 0)
+  | smooth(32)
+  | mat("rim", color=(0.930, 0.930, 0.910), metallic=0.12 if "ZAZ968" == "ZAZ968" else 0.68, roughness=0.38 if "ZAZ968" == "ZAZ968" else 0.28)
+
+_cap_prof = [
+    (0.0, 0.080),
+    (0.0460, 0.076),
+    (0.0798, 0.062),
+    (0.1023, 0.040),
+    (0.1023, 0.018),
+    (0.0, 0.018),
+]
+hubcap_proto = revolve(_cap_prof, segs=24) | rot(0, 90, 0) | smooth(38)
+  | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+
+# ---- 15. Rear Engine Bay, Air/Water Cooling Details, Front Frunk & Spare Wheel ----
+_eb_floor = box(1.040, 0.745, 0.030, at=(0, -1.393, -0.060))
+_eb_front = box(1.080, 0.036, 0.410, at=(0, -1.020, 0.135))
+_eb_rear = box(1.080, 0.034, 0.350, at=(0, -1.765, 0.115))
+_eb_side_l = box(0.030, 0.745, 0.390, at=(-0.510, -1.393, 0.135))
+_eb_side_r = _eb_side_l | mirror(x)
+engine_bay = _eb_floor
+  | add(_eb_front)
+  | add(_eb_rear)
+  | add(_eb_side_l)
+  | add(_eb_side_r)
+  | smooth(24)
+  | mat("engine_bay", color=(0.14, 0.15, 0.16), metallic=0.22, roughness=0.64)
+
+_zaz_shroud = box(0.42, 0.32, 0.20, at=(0, -1.393, 0.100)) | bevel(sharp, 0.022, segs=2)
+_zaz_fan = cyl(0.11, 0.08, segs=18, axis=y, at=(0, -1.233, 0.110))
+_zaz_duct_l = tube([(-0.458, -1.060, 0.140), (-0.270, -1.393, 0.160)], r=0.048, segs=12)
+_zaz_duct_r = _zaz_duct_l | mirror(x)
+_zaz_bat = box(0.20, 0.15, 0.16, at=(0.333, -1.433, 0.040)) | bevel(sharp, 0.008, segs=1)
+_zaz_muff = cyl(0.052, 0.36, segs=14, axis=x, at=(0, -1.685, 0.020))
+engine_bay_details = _zaz_shroud | add(_zaz_fan) | add(_zaz_duct_l) | add(_zaz_duct_r) | add(_zaz_bat) | add(_zaz_muff)
+  | smooth(26)
+  | mat("engine_details", color=(0.28, 0.30, 0.33), metallic=0.48, roughness=0.44)
+
+# Deep Lined Front Frunk Bay
+_tb_floor = box(1.040, 1.065, 0.030, at=(0, 1.213, -0.060))
+_tb_bulk = box(1.080, 0.038, 0.420, at=(0, 0.680, 0.140))
+_tb_nose = box(1.080, 0.034, 0.360, at=(0, 1.745, 0.120))
+_tb_side_l = box(0.030, 1.065, 0.400, at=(-0.510, 1.213, 0.140))
+_tb_side_r = _tb_side_l | mirror(x)
+_tb_wh_l = cyl(0.282, 0.16, segs=22, axis=x, at=(-0.458, 1.080, -0.020))
+  | cut(box(0.24, 0.689, 0.36, at=(-0.458, 1.080, -0.250)))
+_tb_wh_r = _tb_wh_l | mirror(x)
+
+trunk_bay = _tb_floor
+  | add(_tb_bulk)
+  | add(_tb_nose)
+  | add(_tb_side_l)
+  | add(_tb_side_r)
+  | add(_tb_wh_l)
+  | add(_tb_wh_r)
+  | smooth(24)
+  | mat("trunk_liner", color=(0.18, 0.17, 0.16), metallic=0.0, roughness=0.88)
+
+_sp_prof = [
+    (0.142, -0.072),
+    (0.251, -0.047),
+    (0.251, 0.047),
+    (0.142, 0.072),
+    (0.040, 0.025),
+    (0.0, 0.025),
+    (0.0, -0.025),
+    (0.040, -0.025),
+    (0.142, -0.072),
+]
+spare_wheel = revolve(_sp_prof, segs=24)
+  | rot(8, 0, 0)
+  | move(0.000, 1.298, 0.032)
+  | smooth(30)
+  | mat("rubber_spare", color=(0.12, 0.12, 0.13), metallic=0.08, roughness=0.74)
+
+# Scene Preview Placement (for quad render inspection)
+wheels_tire = inst(tire_proto, at=[
+    (-0.6500, front_axle_y, wheel_center_z),
+    (0.6500, front_axle_y, wheel_center_z),
+    (-0.6500, rear_axle_y, wheel_center_z),
+    (0.6500, rear_axle_y, wheel_center_z),
+])
+wheels_rim = inst(rim_proto, at=[
+    (-0.6500, front_axle_y, wheel_center_z),
+    (0.6500, front_axle_y, wheel_center_z),
+    (-0.6500, rear_axle_y, wheel_center_z),
+    (0.6500, rear_axle_y, wheel_center_z),
+], rot=[(0, 0, 180), (0, 0, 0), (0, 0, 180), (0, 0, 0)])
+wheels_hubcap = inst(hubcap_proto, at=[
+    (-0.6500, front_axle_y, wheel_center_z),
+    (0.6500, front_axle_y, wheel_center_z),
+    (-0.6500, rear_axle_y, wheel_center_z),
+    (0.6500, rear_axle_y, wheel_center_z),
+], rot=[(0, 0, 180), (0, 0, 0), (0, 0, 180), (0, 0, 0)])
+hl_preview = (hl_body | move(-0.5700, 1.8450, 0.2800)) | add(hl_lens | move(-0.5700, 1.8450, 0.2800)) | add(hl_body | move(0.5700, 1.8450, 0.2800)) | add(hl_lens | move(0.5700, 1.8450, 0.2800))
+tl_preview = (tl_body | move(-0.5800, -1.8450, 0.2700)) | add(tl_lens | move(-0.5800, -1.8450, 0.2700)) | add(tl_body | move(0.5800, -1.8450, 0.2700)) | add(tl_lens | move(0.5800, -1.8450, 0.2700))

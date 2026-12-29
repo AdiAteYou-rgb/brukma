@@ -89,6 +89,9 @@ namespace RoadTrip.World
         [SerializeField] private Mesh[] fernMeshes;
         [SerializeField] private Mesh shaftConeMesh;
 
+        [Header("Encounters & Gas Stations")]
+        [SerializeField] private EncounterDatabase encounterDatabase;
+
         // Public read-only accessors.
         public int DefaultSeed => defaultSeed;
         public float ChunkLength => chunkLength;
@@ -163,6 +166,7 @@ namespace RoadTrip.World
         public Mesh[] BoulderMeshes => boulderMeshes;
         public Mesh[] FernMeshes => fernMeshes;
         public Mesh ShaftConeMesh => shaftConeMesh;
+        public EncounterDatabase EncounterDatabase => encounterDatabase;
 
         private void OnValidate()
         {
@@ -210,6 +214,11 @@ namespace RoadTrip.World
             boulderMeshes = boulders;
             fernMeshes = ferns;
             shaftConeMesh = shaftCone;
+        }
+
+        public void ConfigureEncounterDatabase(EncounterDatabase db)
+        {
+            encounterDatabase = db;
         }
     }
 }

@@ -2,7 +2,10 @@
     "name": "RoadTrip.World",
     "rootNamespace": "RoadTrip.World",
     "references": [
-        "RoadTrip.Core"
+        "RoadTrip.Core",
+        "RoadTrip.Vehicle",
+        "RoadTrip.Interaction",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

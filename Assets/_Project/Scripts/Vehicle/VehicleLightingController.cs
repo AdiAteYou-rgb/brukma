@@ -4,7 +4,8 @@ namespace RoadTrip.Vehicle
 {
     /// <summary>
     /// Controls a vehicle's 3-state lighting system (Off / Short / Long) across all mounted
-    /// HeadlightPart slots plus rear taillight emissive glow.
+    /// HeadlightPart slots, replaceable TaillightPart slots (with brake glow), plus legacy
+    /// static taillight emissive renderers.
     /// </summary>
     public sealed class VehicleLightingController : MonoBehaviour
     {
@@ -12,6 +13,7 @@ namespace RoadTrip.Vehicle
 
         [Header("Slots & Renderers")]
         [SerializeField] private VehiclePartSlot[] headlightSlots = new VehiclePartSlot[0];
+        [SerializeField] private VehiclePartSlot[] taillightSlots = new VehiclePartSlot[0];
         [SerializeField] private MeshRenderer[] taillightRenderers = new MeshRenderer[0];
         [SerializeField] private AudioClip switchClickClip;
 
@@ -21,9 +23,12 @@ namespace RoadTrip.Vehicle
         private AudioSource _audioSource;
         private MaterialPropertyBlock _mpb;
         private bool _subscribed;
+        private bool _isBraking;
 
         public HeadlightBeamMode CurrentMode => currentMode;
+        public bool IsBraking => _isBraking;
         public VehiclePartSlot[] HeadlightSlots => headlightSlots;
+        public VehiclePartSlot[] TaillightSlots => taillightSlots;
 
         private void Awake()
         {
@@ -41,12 +46,25 @@ namespace RoadTrip.Vehicle
         public void Configure(
             VehiclePartSlot[] slots,
             MeshRenderer[] taillights = null,
-            AudioClip clickClip = null)
+            AudioClip clickClip = null,
+            VehiclePartSlot[] tailSlots = null)
         {
             UnsubscribeSlots();
             headlightSlots = slots ?? new VehiclePartSlot[0];
             taillightRenderers = taillights ?? new MeshRenderer[0];
+            if (tailSlots != null)
+            {
+                taillightSlots = tailSlots;
+            }
             switchClickClip = clickClip;
+            SubscribeSlots();
+            ApplyModeToAll(currentMode);
+        }
+
+        public void ConfigureTaillightSlots(VehiclePartSlot[] tailSlots)
+        {
+            UnsubscribeSlots();
+            taillightSlots = tailSlots ?? new VehiclePartSlot[0];
             SubscribeSlots();
             ApplyModeToAll(currentMode);
         }
@@ -54,6 +72,17 @@ namespace RoadTrip.Vehicle
         public void ConfigureAudio(AudioClip clickClip)
         {
             switchClickClip = clickClip;
+        }
+
+        public void SetBraking(bool braking)
+        {
+            if (_isBraking == braking)
+            {
+                return;
+            }
+
+            _isBraking = braking;
+            ApplyTaillights(currentMode != HeadlightBeamMode.Off, _isBraking);
         }
 
         public void CycleHeadlights()
@@ -102,12 +131,31 @@ namespace RoadTrip.Vehicle
                 }
             }
 
+            ApplyTaillights(mode != HeadlightBeamMode.Off, _isBraking);
+        }
+
+        private void ApplyTaillights(bool lightsOn, bool braking)
+        {
+            if (taillightSlots != null)
+            {
+                for (int i = 0; i < taillightSlots.Length; i++)
+                {
+                    VehiclePartSlot slot = taillightSlots[i];
+                    if (slot != null && slot.MountedPart is TaillightPart tl)
+                    {
+                        tl.ApplyTailState(lightsOn, braking);
+                    }
+                }
+            }
+
             if (taillightRenderers != null && taillightRenderers.Length > 0)
             {
                 if (_mpb == null) _mpb = new MaterialPropertyBlock();
-                Color em = mode == HeadlightBeamMode.Off
+                Color em = (!lightsOn && !braking)
                     ? Color.black
-                    : (mode == HeadlightBeamMode.Short ? new Color(0.9f, 0.08f, 0.06f) : new Color(1.4f, 0.12f, 0.08f));
+                    : (braking
+                        ? new Color(2.4f, 0.16f, 0.09f)
+                        : (currentMode == HeadlightBeamMode.Short ? new Color(0.9f, 0.08f, 0.06f) : new Color(1.4f, 0.12f, 0.08f)));
                 for (int i = 0; i < taillightRenderers.Length; i++)
                 {
                     MeshRenderer mr = taillightRenderers[i];
@@ -121,26 +169,52 @@ namespace RoadTrip.Vehicle
 
         private void SubscribeSlots()
         {
-            if (_subscribed || headlightSlots == null) return;
+            if (_subscribed) return;
             _subscribed = true;
-            for (int i = 0; i < headlightSlots.Length; i++)
+            if (headlightSlots != null)
             {
-                if (headlightSlots[i] != null)
+                for (int i = 0; i < headlightSlots.Length; i++)
                 {
-                    headlightSlots[i].PartMounted += HandleHeadlightMounted;
+                    if (headlightSlots[i] != null)
+                    {
+                        headlightSlots[i].PartMounted += HandleHeadlightMounted;
+                    }
+                }
+            }
+            if (taillightSlots != null)
+            {
+                for (int i = 0; i < taillightSlots.Length; i++)
+                {
+                    if (taillightSlots[i] != null)
+                    {
+                        taillightSlots[i].PartMounted += HandleTaillightMounted;
+                    }
                 }
             }
         }
 
         private void UnsubscribeSlots()
         {
-            if (!_subscribed || headlightSlots == null) return;
+            if (!_subscribed) return;
             _subscribed = false;
-            for (int i = 0; i < headlightSlots.Length; i++)
+            if (headlightSlots != null)
             {
-                if (headlightSlots[i] != null)
+                for (int i = 0; i < headlightSlots.Length; i++)
                 {
-                    headlightSlots[i].PartMounted -= HandleHeadlightMounted;
+                    if (headlightSlots[i] != null)
+                    {
+                        headlightSlots[i].PartMounted -= HandleHeadlightMounted;
+                    }
+                }
+            }
+            if (taillightSlots != null)
+            {
+                for (int i = 0; i < taillightSlots.Length; i++)
+                {
+                    if (taillightSlots[i] != null)
+                    {
+                        taillightSlots[i].PartMounted -= HandleTaillightMounted;
+                    }
                 }
             }
         }
@@ -150,6 +224,14 @@ namespace RoadTrip.Vehicle
             if (part is HeadlightPart hl)
             {
                 hl.ApplyBeamMode(currentMode);
+            }
+        }
+
+        private void HandleTaillightMounted(VehiclePartSlot slot, VehiclePart part)
+        {
+            if (part is TaillightPart tl)
+            {
+                tl.ApplyTailState(currentMode != HeadlightBeamMode.Off, _isBraking);
             }
         }
     }

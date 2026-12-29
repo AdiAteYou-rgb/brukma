@@ -52,6 +52,8 @@ namespace RoadTrip.Interaction
         private CarRadioPart _hoveredRadio;
         private Collider _hoveredRadioCollider;
         private HeadlightPart _hoveredHeadlight;
+        private TaillightPart _hoveredTaillight;
+        private IWorldInteractable _hoveredWorldInteractable;
         private VehicleSeatSpot _hoveredSeatSpot;
         private VehicleSeatSpot _heldSeat;
         private VehiclePart _hoveredDismountablePart;
@@ -91,7 +93,7 @@ namespace RoadTrip.Interaction
         public bool IsDraggingAnyControl => _heldPanel != null || _heldMirror != null || _heldWindow != null || _heldSeat != null;
         public bool IsHoldingAnything => _heldProp != null || _heldPanel != null || _heldMirror != null || _heldWindow != null || _heldSeat != null;
         public bool IsHoveringFuelCap => _hoveredFuelCap != null;
-        public bool IsHoveringSpecialInteractive => _hoveredControl != null || _hoveredRadio != null || _hoveredWindow != null || _hoveredMirror != null || _hoveredHeadlight != null || _hoveredSeatSpot != null;
+        public bool IsHoveringSpecialInteractive => _hoveredControl != null || _hoveredRadio != null || _hoveredWindow != null || _hoveredMirror != null || _hoveredHeadlight != null || _hoveredTaillight != null || _hoveredWorldInteractable != null || _hoveredSeatSpot != null;
         public bool IsHoveringDismountablePart => _hoveredDismountablePart != null && _hoveredDismountablePart.IsMounted;
         public SideMirrorPart HeldMirror => _heldMirror;
         public VehicleWindowController HeldWindow => _heldWindow;
@@ -130,9 +132,19 @@ namespace RoadTrip.Interaction
                     return _hoveredMirror.GetSpecsSummary();
                 }
 
+                if (_hoveredWorldInteractable != null)
+                {
+                    return _hoveredWorldInteractable.GetSpecsSummary();
+                }
+
                 if (_hoveredHeadlight != null)
                 {
                     return _hoveredHeadlight.GetSpecsSummary();
+                }
+
+                if (_hoveredTaillight != null)
+                {
+                    return _hoveredTaillight.GetSpecsSummary();
                 }
 
                 if (_hoveredDismountablePart != null)
@@ -216,11 +228,23 @@ namespace RoadTrip.Interaction
                         : $"[LMB] + Mouse: Open/Close {_hoveredPanel.DisplayName}";
                 }
 
+                if (_hoveredWorldInteractable != null)
+                {
+                    return _hoveredWorldInteractable.GetHoverPrompt(null);
+                }
+
                 if (_hoveredHeadlight != null)
                 {
                     return _hoveredHeadlight.IsMounted
                         ? $"[LMB] Toggle {_hoveredHeadlight.DisplayName}  |  [F] Dismount"
                         : $"[LMB] Pick up {_hoveredHeadlight.DisplayName}";
+                }
+
+                if (_hoveredTaillight != null)
+                {
+                    return _hoveredTaillight.IsMounted
+                        ? $"[LMB] Toggle {_hoveredTaillight.DisplayName}  |  [F] Dismount"
+                        : $"[LMB] Pick up {_hoveredTaillight.DisplayName}";
                 }
 
                 if (_hoveredSeatSpot != null)
@@ -283,6 +307,11 @@ namespace RoadTrip.Interaction
                         return $"[Hold RMB] Pour {_heldProp.DisplayName} into {_pourTargetContainer.DisplayName}";
                     }
 
+                    if (_hoveredWorldInteractable != null)
+                    {
+                        return _hoveredWorldInteractable.GetHoverPrompt(_heldProp.gameObject);
+                    }
+
                     if (_candidateSlot != null)
                     {
                         return $"[LMB / F] Mount {_heldProp.DisplayName} into {_candidateSlot.SlotName}";
@@ -293,7 +322,7 @@ namespace RoadTrip.Interaction
                         return $"{_blockedSlotMessage}  ([LMB] Drop)";
                     }
 
-                    if (_heldProp.AttachedPart is HeadlightPart)
+                    if (_heldProp.AttachedPart is HeadlightPart || _heldProp.AttachedPart is TaillightPart)
                     {
                         return $"Holding: {_heldProp.DisplayName}  ([RMB] Toggle Light | [LMB] Drop | [R] Rotate)";
                     }
@@ -491,13 +520,25 @@ namespace RoadTrip.Interaction
 
                 UpdateSlotCandidate();
                 UpdatePouring();
+                UpdateHeldWorldInteractable();
 
                 if (_heldProp.AttachedPart is HeadlightPart heldHl && inputReader.WasAltActionPressedAny())
                 {
                     heldHl.ToggleStandalone();
                 }
+                else if (_heldProp.AttachedPart is TaillightPart heldTl && inputReader.WasAltActionPressedAny())
+                {
+                    heldTl.ToggleStandalone();
+                }
 
-                if (_candidateSlot != null && (inputReader.WasGrabPressed() || inputReader.WasInteractPressed()))
+                if (_hoveredWorldInteractable != null && inputReader.WasGrabPressed())
+                {
+                    GameObject heldGo = _heldProp.gameObject;
+                    IWorldInteractable targetInteractable = _hoveredWorldInteractable;
+                    DropHeldProp();
+                    targetInteractable.Interact(fpsController != null ? fpsController.gameObject : gameObject, heldGo);
+                }
+                else if (_candidateSlot != null && (inputReader.WasGrabPressed() || inputReader.WasInteractPressed()))
                 {
                     MountHeldPartIntoCandidateSlot();
                 }
@@ -604,6 +645,12 @@ namespace RoadTrip.Interaction
                     {
                         GrabPanel(_hoveredPanel, _hoveredHitPoint, _hoveredHitNormal);
                     }
+                    else if (_hoveredWorldInteractable != null)
+                    {
+                        LastControlInteractTime = Time.unscaledTime;
+                        LastControlInteractPoint = _hoveredHitPoint;
+                        _hoveredWorldInteractable.Interact(fpsController != null ? fpsController.gameObject : gameObject, null);
+                    }
                     else if (_hoveredHeadlight != null && _hoveredHeadlight.IsMounted)
                     {
                         LastControlInteractTime = Time.unscaledTime;
@@ -613,6 +660,16 @@ namespace RoadTrip.Interaction
                     else if (_hoveredHeadlight != null && !_hoveredHeadlight.IsMounted && canInteractWithProps)
                     {
                         TryPickUpSpecificPart(_hoveredHeadlight);
+                    }
+                    else if (_hoveredTaillight != null && _hoveredTaillight.IsMounted)
+                    {
+                        LastControlInteractTime = Time.unscaledTime;
+                        LastControlInteractPoint = _hoveredHitPoint;
+                        _hoveredTaillight.ToggleStandalone();
+                    }
+                    else if (_hoveredTaillight != null && !_hoveredTaillight.IsMounted && canInteractWithProps)
+                    {
+                        TryPickUpSpecificPart(_hoveredTaillight);
                     }
                     else if (_hoveredProp != null)
                     {
@@ -1047,6 +1104,8 @@ namespace RoadTrip.Interaction
             _hoveredRadio = null;
             _hoveredRadioCollider = null;
             _hoveredHeadlight = null;
+            _hoveredTaillight = null;
+            _hoveredWorldInteractable = null;
             _hoveredSeatSpot = null;
             _hoveredDismountablePart = null;
             _blockedDetachMessage = null;
@@ -1210,6 +1269,23 @@ namespace RoadTrip.Interaction
                 {
                     _hoveredHeadlight = hl;
                     _hoveredDismountablePart = hl;
+                    return;
+                }
+
+                // 6b. Taillight (toggle on/off, [F] to dismount)
+                TaillightPart tl = hitCol.GetComponentInParent<TaillightPart>();
+                if (tl != null)
+                {
+                    _hoveredTaillight = tl;
+                    _hoveredDismountablePart = tl;
+                    return;
+                }
+
+                // 6c. World interactables (gas station pumps, sell counter bins)
+                IWorldInteractable worldInt = hitCol.GetComponentInParent<IWorldInteractable>();
+                if (worldInt != null)
+                {
+                    _hoveredWorldInteractable = worldInt;
                     return;
                 }
 
@@ -1390,8 +1466,50 @@ namespace RoadTrip.Interaction
             PickUp(prop, _hoveredHitPoint, _hoveredHitNormal);
         }
 
+        private void UpdateHeldWorldInteractable()
+        {
+            _hoveredWorldInteractable = null;
+            if (playerCamera == null || _heldProp == null)
+            {
+                return;
+            }
+
+            Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
+            int count = Physics.RaycastNonAlloc(ray, _hoverHitBuffer, reachDistance + 1.0f, ~0, QueryTriggerInteraction.Collide);
+            float bestDist = float.MaxValue;
+            IWorldInteractable best = null;
+            for (int i = 0; i < count; i++)
+            {
+                Collider col = _hoverHitBuffer[i].collider;
+                if (col == null || col.transform.IsChildOf(_heldProp.transform)) continue;
+                if (fpsController != null && (col.transform == fpsController.transform || col.transform.IsChildOf(fpsController.transform))) continue;
+                IWorldInteractable wi = col.GetComponentInParent<IWorldInteractable>();
+                if (wi != null && _hoverHitBuffer[i].distance < bestDist)
+                {
+                    bestDist = _hoverHitBuffer[i].distance;
+                    best = wi;
+                }
+            }
+            _hoveredWorldInteractable = best;
+        }
+
+        private void DetachFromStreamingChunk(Transform tr)
+        {
+            Transform p = tr.parent;
+            while (p != null)
+            {
+                if (p.name.StartsWith("RoadChunk_") || p.name == "LoadedChunks")
+                {
+                    tr.SetParent(null, worldPositionStays: true);
+                    return;
+                }
+                p = p.parent;
+            }
+        }
+
         private void PickUp(GrabbableProp prop, Vector3 hitPoint, Vector3 hitNormal)
         {
+            DetachFromStreamingChunk(prop.transform);
             Rigidbody rb = prop.EnsureBody();
             _heldProp = prop;
             _heldFluidContainer = prop.GetComponent<FluidContainer>();

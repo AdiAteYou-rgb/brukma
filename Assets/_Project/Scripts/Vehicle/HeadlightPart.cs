@@ -11,7 +11,8 @@ namespace RoadTrip.Vehicle
 
     /// <summary>
     /// Replaceable headlight assembly mountable on any vehicle's HeadlightSlot_L/R.
-    /// Supports Off, Short (Low Beam), and Long (High Beam) modes, and standalone toggling when loose/held.
+    /// Supports Off, Short (Low Beam), and Long (High Beam) modes, per-car brightness/color/range
+    /// profiles, and standalone toggling when loose/held.
     /// </summary>
     public sealed class HeadlightPart : VehiclePart
     {
@@ -24,18 +25,27 @@ namespace RoadTrip.Vehicle
         [SerializeField] private HeadlightBeamMode currentMode = HeadlightBeamMode.Off;
 
         [Header("Beam Tuning")]
+        [SerializeField] private string brightnessRating = "Standard";
         [SerializeField] private float shortRange = 34f;
         [SerializeField] private float shortSpotAngle = 60f;
         [SerializeField] private float shortIntensity = 38f;
+        [SerializeField] private Color shortColor = new Color(1.0f, 0.94f, 0.80f);
+        [SerializeField] private float shortLensEmission = 1.8f;
+
         [SerializeField] private float longRange = 88f;
         [SerializeField] private float longSpotAngle = 72f;
         [SerializeField] private float longIntensity = 105f;
+        [SerializeField] private Color longColor = new Color(1.0f, 0.97f, 0.88f);
+        [SerializeField] private float longLensEmission = 4.2f;
 
         private MaterialPropertyBlock _mpb;
         private HeadlightBeamMode _standaloneMode = HeadlightBeamMode.Off;
 
         public HeadlightBeamMode CurrentMode => currentMode;
         public Light SpotLight => spotLight;
+        public string BrightnessRating => brightnessRating;
+        public float ShortIntensity => shortIntensity;
+        public float LongIntensity => longIntensity;
 
         private void Awake()
         {
@@ -55,6 +65,40 @@ namespace RoadTrip.Vehicle
             ApplyBeamMode(currentMode);
         }
 
+        public void ConfigureHeadlightProfile(
+            string displayName,
+            float massKg,
+            Light lightRef,
+            MeshRenderer lensRef,
+            string rating,
+            float sRange,
+            float sAngle,
+            float sInt,
+            Color sCol,
+            float sEm,
+            float lRange,
+            float lAngle,
+            float lInt,
+            Color lCol,
+            float lEm)
+        {
+            ConfigurePart(VehiclePartType.Headlight, displayName, massKg);
+            spotLight = lightRef;
+            lensRenderer = lensRef;
+            brightnessRating = string.IsNullOrEmpty(rating) ? "Standard" : rating;
+            shortRange = sRange;
+            shortSpotAngle = sAngle;
+            shortIntensity = sInt;
+            shortColor = sCol;
+            shortLensEmission = sEm;
+            longRange = lRange;
+            longSpotAngle = lAngle;
+            longIntensity = lInt;
+            longColor = lCol;
+            longLensEmission = lEm;
+            ApplyBeamMode(currentMode);
+        }
+
         public void ApplyBeamMode(HeadlightBeamMode mode)
         {
             currentMode = mode;
@@ -69,7 +113,7 @@ namespace RoadTrip.Vehicle
                         spotLight.spotAngle = shortSpotAngle;
                         spotLight.innerSpotAngle = shortSpotAngle * 0.6f;
                         spotLight.intensity = shortIntensity;
-                        spotLight.color = new Color(1.0f, 0.94f, 0.80f);
+                        spotLight.color = shortColor;
                         spotLight.transform.localRotation = Quaternion.Euler(6f, 0f, 0f);
                         break;
                     case HeadlightBeamMode.Long:
@@ -78,7 +122,7 @@ namespace RoadTrip.Vehicle
                         spotLight.spotAngle = longSpotAngle;
                         spotLight.innerSpotAngle = longSpotAngle * 0.625f;
                         spotLight.intensity = longIntensity;
-                        spotLight.color = new Color(1.0f, 0.97f, 0.88f);
+                        spotLight.color = longColor;
                         spotLight.transform.localRotation = Quaternion.Euler(1f, 0f, 0f);
                         break;
                     default:
@@ -96,14 +140,15 @@ namespace RoadTrip.Vehicle
 
                 float em = mode switch
                 {
-                    HeadlightBeamMode.Short => 1.8f,
-                    HeadlightBeamMode.Long => 4.2f,
+                    HeadlightBeamMode.Short => shortLensEmission,
+                    HeadlightBeamMode.Long => longLensEmission,
                     _ => 0.0f
                 };
 
+                Color activeCol = mode == HeadlightBeamMode.Long ? longColor : shortColor;
                 lensRenderer.GetPropertyBlock(_mpb);
-                _mpb.SetColor(BaseColorProp, mode == HeadlightBeamMode.Off ? new Color(0.86f, 0.86f, 0.82f) : new Color(1.0f, 0.97f, 0.88f));
-                _mpb.SetColor(EmissionColorProp, new Color(1.0f, 0.95f, 0.78f) * em);
+                _mpb.SetColor(BaseColorProp, mode == HeadlightBeamMode.Off ? new Color(0.86f, 0.86f, 0.82f) : activeCol);
+                _mpb.SetColor(EmissionColorProp, activeCol * em);
                 lensRenderer.SetPropertyBlock(_mpb);
             }
         }
@@ -117,13 +162,18 @@ namespace RoadTrip.Vehicle
                 return;
             }
 
-            _standaloneMode = currentMode == HeadlightBeamMode.Off ? HeadlightBeamMode.Short : HeadlightBeamMode.Off;
+            _standaloneMode = _standaloneMode switch
+            {
+                HeadlightBeamMode.Off => HeadlightBeamMode.Short,
+                HeadlightBeamMode.Short => HeadlightBeamMode.Long,
+                _ => HeadlightBeamMode.Off
+            };
             ApplyBeamMode(_standaloneMode);
         }
 
         public override string GetSpecsSummary()
         {
-            return $"Headlight ({currentMode}) | {MassKg:0.0} kg";
+            return $"{brightnessRating} | Low {shortIntensity:0} / High {longIntensity:0} ({currentMode}) | {MassKg:0.0} kg";
         }
 
         internal override void OnAttachedToSlot(VehiclePartSlot slot)

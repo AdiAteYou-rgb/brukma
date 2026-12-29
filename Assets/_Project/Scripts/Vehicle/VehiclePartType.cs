@@ -16,6 +16,7 @@ namespace RoadTrip.Vehicle
         DoorRight,
         Radio,
         SteeringWheel,
-        BedSide
+        BedSide,
+        Taillight
     }
 }

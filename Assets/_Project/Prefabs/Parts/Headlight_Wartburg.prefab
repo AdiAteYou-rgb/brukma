@@ -290,6 +290,7 @@ GameObject:
   - component: {fileID: 2351149903631780713}
   - component: {fileID: 1671168461646082867}
   - component: {fileID: 3707812850449967328}
+  - component: {fileID: 5166895889798417269}
   m_Layer: 0
   m_Name: Headlight_Wartburg
   m_TagString: Untagged
@@ -349,19 +350,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.HeadlightPart
   partType: 8
-  partDisplayName: Wartburg Rectangular Headlight
+  partDisplayName: Wartburg 353 Rectangular
   partMassKg: 2.4
   mountLocalPositionOffset: {x: 0, y: 0, z: 0}
   mountLocalEulerOffset: {x: 0, y: 0, z: 0}
   spotLight: {fileID: 1455891469846758751}
   lensRenderer: {fileID: 2468304339869887483}
   currentMode: 0
-  shortRange: 34
-  shortSpotAngle: 60
-  shortIntensity: 38
-  longRange: 88
+  brightnessRating: "STANDARD \xB7 Warm White"
+  shortRange: 38
+  shortSpotAngle: 62
+  shortIntensity: 42
+  shortColor: {r: 1, g: 0.94, b: 0.8, a: 1}
+  shortLensEmission: 1.8
+  longRange: 96
   longSpotAngle: 72
-  longIntensity: 105
+  longIntensity: 110
+  longColor: {r: 1, g: 0.97, b: 0.88, a: 1}
+  longLensEmission: 4
 --- !u!54 &1671168461646082867
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -403,3 +409,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.GrabbableProp
   displayName: Wartburg Rectangular Headlight
   weightKg: 2.4
+--- !u!114 &5166895889798417269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2657505896671064611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78d801d441252204d9d311e80d2335b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Core::RoadTrip.Core.SalvageableItem
+  itemName: Wartburg 353 Rectangular
+  baseSellValueDm: 45
+  category: Headlight

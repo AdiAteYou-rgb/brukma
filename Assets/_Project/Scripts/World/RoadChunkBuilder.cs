@@ -184,6 +184,12 @@ namespace RoadTrip.World
                 BuildSunbeams(chunkIndex, spline, profile, root.transform, treePositionsLocal, isEditorPreview);
             }
 
+            // 9) Deterministic Gas Stations, Abandoned Eastern Bloc Cars & Roadside Salvage Encounters.
+            if (chunkIndex > 0 && profile.EncounterDatabase != null)
+            {
+                RoadEncounterSpawner.SpawnForChunk(chunkIndex, spline, profile, startState, root.transform, isEditorPreview);
+            }
+
             _ = anchorDoubleOffset;
             return new RoadChunkInstance(chunkIndex, root, ownedMeshes, startState, endState);
         }
@@ -587,12 +593,15 @@ namespace RoadTrip.World
             float minLat = profile.TreeMinLateral;
 
             Rect bounds = new Rect(2f, -maxLat, Mathf.Max(4f, len - 4f), maxLat * 2f);
+            bool hasStation = RoadEncounterSpawner.IsGasStationChunk(chunkIndex, profile.EncounterDatabase);
+            float stationMidS = len * 0.5f;
             var pts = RuntimePoissonDiskSampler.Sample(bounds, profile.TreeMinRadius, 18, rng, pt =>
             {
                 float absD = Mathf.Abs(pt.y);
                 if (absD < minLat) return false;
                 if (chunkIndex == 0 && pt.x < 44f && absD < 18f) return false;
                 if (chunkIndex == -1 && pt.x > len - 22f && absD < 18f) return false;
+                if (hasStation && pt.y > 0f && Mathf.Abs(pt.x - stationMidS) < 22f && pt.y < profile.RoadHalfWidth + 26f) return false;
                 return true;
             });
 
@@ -652,12 +661,15 @@ namespace RoadTrip.World
             float minLat = profile.BoulderMinLateral;
 
             Rect bounds = new Rect(2f, -maxLat, Mathf.Max(4f, len - 4f), maxLat * 2f);
+            bool hasStation = RoadEncounterSpawner.IsGasStationChunk(chunkIndex, profile.EncounterDatabase);
+            float stationMidS = len * 0.5f;
             var pts = RuntimePoissonDiskSampler.Sample(bounds, profile.BoulderMinRadius, 18, rng, pt =>
             {
                 float absD = Mathf.Abs(pt.y);
                 if (absD < minLat) return false;
                 if (chunkIndex == 0 && pt.x < 44f && absD < 18f) return false;
                 if (chunkIndex == -1 && pt.x > len - 22f && absD < 18f) return false;
+                if (hasStation && pt.y > 0f && Mathf.Abs(pt.x - stationMidS) < 22f && pt.y < profile.RoadHalfWidth + 26f) return false;
                 return true;
             });
 

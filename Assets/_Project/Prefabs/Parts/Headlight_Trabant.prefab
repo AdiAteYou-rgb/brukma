@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3163880971536089150}
   - component: {fileID: 3348762520114066624}
   - component: {fileID: 7596727797801932173}
+  - component: {fileID: 4934867003612769687}
   m_Layer: 0
   m_Name: Headlight_Trabant
   m_TagString: Untagged
@@ -72,19 +73,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.HeadlightPart
   partType: 8
-  partDisplayName: Trabant 601 Round Headlight
+  partDisplayName: Trabant 601 6V Round
   partMassKg: 1.8
   mountLocalPositionOffset: {x: 0, y: 0, z: 0}
   mountLocalEulerOffset: {x: 0, y: 0, z: 0}
   spotLight: {fileID: 7740072440850308264}
   lensRenderer: {fileID: 1196935105545248769}
   currentMode: 0
-  shortRange: 34
-  shortSpotAngle: 60
-  shortIntensity: 38
-  longRange: 88
-  longSpotAngle: 72
-  longIntensity: 105
+  brightnessRating: "DIM \xB7 6V Warm"
+  shortRange: 24
+  shortSpotAngle: 54
+  shortIntensity: 22
+  shortColor: {r: 1, g: 0.84, b: 0.56, a: 1}
+  shortLensEmission: 1.2
+  longRange: 58
+  longSpotAngle: 62
+  longIntensity: 56
+  longColor: {r: 1, g: 0.9, b: 0.68, a: 1}
+  longLensEmission: 2.5
 --- !u!54 &3348762520114066624
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -126,6 +132,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.GrabbableProp
   displayName: Trabant 601 Round Headlight
   weightKg: 1.8
+--- !u!114 &4934867003612769687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444309612707565201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78d801d441252204d9d311e80d2335b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Core::RoadTrip.Core.SalvageableItem
+  itemName: Trabant 601 6V Round
+  baseSellValueDm: 30
+  category: Headlight
 --- !u!1 &3765327302477381383
 GameObject:
   m_ObjectHideFlags: 0

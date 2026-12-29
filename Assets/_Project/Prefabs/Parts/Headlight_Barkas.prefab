@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6943362611269219118}
   - component: {fileID: 8979169931118635931}
   - component: {fileID: 3812387878609739875}
+  - component: {fileID: 115013499415865298}
   m_Layer: 0
   m_Name: Headlight_Barkas
   m_TagString: Untagged
@@ -72,19 +73,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.HeadlightPart
   partType: 8
-  partDisplayName: Barkas Round Headlight
+  partDisplayName: Barkas B1000 Truck Lamp
   partMassKg: 2.2
   mountLocalPositionOffset: {x: 0, y: 0, z: 0}
   mountLocalEulerOffset: {x: 0, y: 0, z: 0}
   spotLight: {fileID: 2662475321289395569}
   lensRenderer: {fileID: 5191771599447143118}
   currentMode: 0
-  shortRange: 34
-  shortSpotAngle: 60
-  shortIntensity: 38
-  longRange: 88
-  longSpotAngle: 72
+  brightnessRating: "UTILITY \xB7 Wide Amber"
+  shortRange: 36
+  shortSpotAngle: 72
+  shortIntensity: 40
+  shortColor: {r: 1, g: 0.91, b: 0.7, a: 1}
+  shortLensEmission: 1.8
+  longRange: 90
+  longSpotAngle: 78
   longIntensity: 105
+  longColor: {r: 1, g: 0.95, b: 0.8, a: 1}
+  longLensEmission: 3.9
 --- !u!54 &8979169931118635931
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -126,6 +132,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.GrabbableProp
   displayName: Barkas Round Headlight
   weightKg: 2.2
+--- !u!114 &115013499415865298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 928501755054830176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78d801d441252204d9d311e80d2335b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Core::RoadTrip.Core.SalvageableItem
+  itemName: Barkas B1000 Truck Lamp
+  baseSellValueDm: 44
+  category: Headlight
 --- !u!1 &4354487772103489426
 GameObject:
   m_ObjectHideFlags: 0
