@@ -113,6 +113,21 @@ namespace RoadTrip.Vehicle
             }
         }
 
+        public void RecacheClosedRotationAndCollisions()
+        {
+            _closedLocalRotation = transform.localRotation;
+            ModularVehicle vehicle = GetComponentInParent<ModularVehicle>();
+            if (vehicle != null)
+            {
+                _vehicleBody = vehicle.GetComponent<Rigidbody>();
+                IgnoreSelfVehicleCollisions(vehicle.transform);
+            }
+            else
+            {
+                _vehicleBody = GetComponentInParent<Rigidbody>();
+            }
+        }
+
         private void IgnoreSelfVehicleCollisions(Transform vehicleRoot)
         {
             Collider[] panelColliders = GetComponentsInChildren<Collider>(true);

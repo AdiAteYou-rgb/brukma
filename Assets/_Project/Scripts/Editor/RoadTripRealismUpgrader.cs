@@ -580,9 +580,12 @@ namespace RoadTrip.Editor
                     var details = new GameObject("RealismDetails");
                     details.transform.SetParent(bodyVisuals, false);
 
-                    // Chrome side mirrors (mounted cleanly flush off door shoulders).
-                    AddDetail(details.transform, "SideMirror_L", meshes.SideMirror, mats.Chrome, new Vector3(-0.74f, 0.77f, 0.50f), Quaternion.Euler(0, 180, 0));
-                    AddDetail(details.transform, "SideMirror_R", meshes.SideMirror, mats.Chrome, new Vector3(0.74f, 0.77f, 0.50f), Quaternion.identity);
+                    // Chrome side mirrors (skip if vehicle already uses modular SideMirrorSlots).
+                    if (root.GetComponentInChildren<SideMirrorPart>(true) == null)
+                    {
+                        AddDetail(details.transform, "SideMirror_L", meshes.SideMirror, mats.Chrome, new Vector3(-0.74f, 0.77f, 0.50f), Quaternion.Euler(0, 180, 0));
+                        AddDetail(details.transform, "SideMirror_R", meshes.SideMirror, mats.Chrome, new Vector3(0.74f, 0.77f, 0.50f), Quaternion.identity);
+                    }
 
                     // Windshield wipers.
                     AddDetail(details.transform, "Wiper_L", meshes.WiperBlade, mats.Trim, new Vector3(-0.34f, 0.78f, 0.79f), Quaternion.Euler(-38f, 8f, 0f));
@@ -988,7 +991,16 @@ namespace RoadTrip.Editor
                 {
                     tmf.sharedMesh = meshes.WorkbenchTop;
                     top.localScale = Vector3.one;
+                    BoxCollider tbc = top.GetComponent<BoxCollider>() ?? top.gameObject.AddComponent<BoxCollider>();
+                    if (meshes.WorkbenchTop != null)
+                    {
+                        tbc.center = meshes.WorkbenchTop.bounds.center;
+                        tbc.size = meshes.WorkbenchTop.bounds.size;
+                    }
+                    tbc.isTrigger = false;
+                    tbc.enabled = true;
                     EditorUtility.SetDirty(tmf);
+                    EditorUtility.SetDirty(tbc);
                 }
             }
 

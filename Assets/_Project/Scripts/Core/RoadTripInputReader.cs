@@ -211,6 +211,25 @@ namespace RoadTrip.Core
         public float ReadSeatForeAft() => _seatForeAftAction != null ? _seatForeAftAction.ReadValue<float>() : 0f;
         public bool WasResetSeatPressed() => _resetSeatAction != null && _resetSeatAction.WasPressedThisFrame();
         public bool IsHornHeld() => Keyboard.current != null && Keyboard.current.hKey.isPressed;
+        public bool WasToggleHeadlightsPressed() => Keyboard.current != null && Keyboard.current.lKey.wasPressedThisFrame;
+        public bool WasDismountKeyPressed() => Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame;
+        public bool WasSitKeyPressed() => Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+        public float ReadAnyScrollY()
+        {
+            float onFoot = ReadScrollY();
+            float driving = ReadDrivingScrollY();
+            return Mathf.Abs(driving) > Mathf.Abs(onFoot) ? driving : onFoot;
+        }
+        public bool IsAltActionHeldAny()
+        {
+            if (_altAction != null && _altAction.IsPressed()) return true;
+            return UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.rightButton.isPressed;
+        }
+        public bool WasAltActionPressedAny()
+        {
+            if (_altAction != null && _altAction.WasPressedThisFrame()) return true;
+            return UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.rightButton.wasPressedThisFrame;
+        }
 
         // Global polling
         public bool WasToggleHudPressed() => _toggleHudAction != null && _toggleHudAction.WasPressedThisFrame();

@@ -1,0 +1,365 @@
+# Barkas B1000 Flatbed Pickup Truck (GDR Forward-Control Commercial Truck)
+# Real-world dimensions: L = 4.52m, W = 1.80m, H = 1.88m, Wheelbase = 2.40m
+# Authoring coords: +X = Right, +Y = Forward, +Z = Up (meters)
+# Wheel hub rest Z = -0.02, Tire R = 0.34 -> Ground plane Z = -0.36
+# Note: Door panels and flatbed drop-sides are exported origin-centered at their hinge axes!
+
+units("m")
+
+front_axle_y = 1.22
+rear_axle_y = -1.18
+wheel_z = -0.02
+arch_r = 0.395
+
+# ---- 1. Compound-Curved Cab-Over-Engine Body Shell ----
+# extrude2d(yz_pts, x0, x1) | rot(90, 0, 90) maps (u, v, w) -> (w, u, v) = (x, y, z)
+_cab_side_pts = [
+    (0.32, -0.08),
+    (0.32, 1.50),
+    (0.56, 1.54),
+    (1.36, 1.53),
+    (1.78, 1.48),
+    (1.94, 1.38),
+    (2.04, 0.90),
+    (2.16, 0.62),
+    (2.18, 0.14),
+    (2.11, -0.08),
+]
+_cab_side = extrude2d(_cab_side_pts, -0.96, 0.96) | rot(90, 0, 90) | bevel(sharp, 0.045, segs=2)
+
+# extrude2d(xz_pts, -y1, -y0) | rot(90, 0, 0) maps (u, v, w) -> (u, -w, v) = (x, y, z)
+_cab_cross_pts = [
+    (-0.82, -0.10),
+    (-0.89, 0.12),
+    (-0.90, 0.62),
+    (-0.85, 1.05),
+    (-0.78, 1.46),
+    (-0.62, 1.56),
+    (0.62, 1.56),
+    (0.78, 1.46),
+    (0.85, 1.05),
+    (0.90, 0.62),
+    (0.89, 0.12),
+    (0.82, -0.10),
+]
+_cab_cross = extrude2d(_cab_cross_pts, -2.25, -0.25) | rot(90, 0, 0) | bevel(sharp, 0.040, segs=2)
+
+_cab_plan_pts = [
+    (-0.88, 0.32),
+    (0.88, 0.32),
+    (0.90, 1.80),
+    (0.78, 2.18),
+    (-0.78, 2.18),
+    (-0.90, 1.80),
+]
+_cab_plan = extrude2d(_cab_plan_pts, -0.15, 1.62) | bevel(sharp, 0.055, segs=2)
+
+_cab_solid = _cab_side | intersect(_cab_cross) | intersect(_cab_plan)
+
+# Interior hollow cavity + lower stepwells + engine doghouse opening
+_cab_void_lo = box(1.56, 1.54, 0.92, at=(0, 1.18, 0.48))
+_cab_void_hi = extrude2d([
+    (0.41, 0.62),
+    (1.94, 0.62),
+    (1.86, 1.42),
+    (0.44, 1.42),
+], -0.74, 0.74) | rot(90, 0, 90)
+
+# Windshield aperture (big panoramic B1000 windscreen)
+_ws_cut = extrude2d([
+    (1.86, 0.72),
+    (2.14, 0.72),
+    (2.02, 1.38),
+    (1.74, 1.38),
+], -0.70, 0.70) | rot(90, 0, 90)
+
+# Rear cab windows (center + side corners)
+_rw_center_cut = box(0.72, 0.22, 0.36, at=(0, 0.35, 1.06))
+_rw_left_cut = box(0.26, 0.22, 0.36, at=(-0.54, 0.35, 1.06))
+_rw_right_cut = box(0.26, 0.22, 0.36, at=(0.54, 0.35, 1.06))
+
+# Door portal cutouts (wide upright commercial doors with wheel arch step)
+_door_portal_lo = box(2.05, 1.04, 0.76, at=(0, 1.24, 0.38))
+_door_portal_hi = extrude2d([
+    (0.72, 0.68),
+    (1.80, 0.68),
+    (1.72, 1.38),
+    (0.72, 1.38),
+], -1.04, 1.04) | rot(90, 0, 90)
+
+# Front wheel arch cutouts
+_arch_f = cyl(arch_r, 2.20, segs=24, axis=x, at=(0, front_axle_y, wheel_z))
+
+# Front grille & recessed headlight pockets (round 190mm lights)
+_grille_cut = box(0.68, 0.16, 0.36, at=(0, 2.15, 0.32))
+_hl_pocket_l = cyl(0.115, 0.20, segs=20, axis=y, at=(-0.62, 2.14, 0.34))
+_hl_pocket_r = cyl(0.115, 0.20, segs=20, axis=y, at=(0.62, 2.14, 0.34))
+_sig_pocket_l = cyl(0.052, 0.14, segs=14, axis=y, at=(-0.62, 2.15, 0.14))
+_sig_pocket_r = cyl(0.052, 0.14, segs=14, axis=y, at=(0.62, 2.15, 0.14))
+
+# Roof drip rail ridge
+_drip_rail = extrude2d([
+    (0.32, 1.44),
+    (1.88, 1.41),
+    (1.90, 1.44),
+    (0.32, 1.47),
+], -0.82, 0.82) | rot(90, 0, 90) | cut(box(1.56, 1.48, 0.10, at=(0, 1.10, 1.44)))
+
+# Engine doghouse base frame on cab floor (between front seats)
+_doghouse_base = box(0.46, 0.72, 0.34, at=(0, 1.24, 0.17)) | cut(box(0.38, 0.62, 0.38, at=(0, 1.24, 0.22)))
+
+# Low floor pan across cab
+_cab_floor = box(1.66, 1.62, 0.08, at=(0, 1.18, 0.02))
+
+cab_shell = _cab_solid
+  | cut(_cab_void_lo)
+  | cut(_cab_void_hi)
+  | cut(_ws_cut)
+  | cut(_rw_center_cut)
+  | cut(_rw_left_cut)
+  | cut(_rw_right_cut)
+  | cut(_door_portal_lo)
+  | cut(_door_portal_hi)
+  | cut(_arch_f)
+  | cut(_grille_cut)
+  | cut(_hl_pocket_l)
+  | cut(_hl_pocket_r)
+  | cut(_sig_pocket_l)
+  | cut(_sig_pocket_r)
+  | add(_cab_floor)
+  | add(_doghouse_base)
+  | add(_drip_rail)
+  | smooth(34)
+  | mat("barkas_paint", color=(0.56, 0.52, 0.49), metallic=0.06, roughness=0.48)
+
+# ---- 2. Grille, Bumpers, Signals & Cab Glass ----
+_grille_frame = box(0.70, 0.06, 0.37, at=(0, 2.13, 0.32)) | bevel(sharp, 0.015, segs=2)
+grille_black = _grille_frame
+  | cut(box(0.60, 0.10, 0.028, at=[(0, 2.13, 0.19 + i * 0.052) for i in range(6)]))
+  | mat("grille_black", color=(0.08, 0.08, 0.09), metallic=0.15, roughness=0.48)
+
+_bumper_prof = [
+    (-0.88, 2.14),
+    (-0.84, 2.24),
+    (0.84, 2.24),
+    (0.88, 2.14),
+    (0.84, 2.09),
+    (0.74, 2.16),
+    (-0.74, 2.16),
+    (-0.84, 2.09),
+]
+front_bumper = extrude2d(_bumper_prof, -0.02, 0.11)
+  | bevel(sharp, 0.012, segs=1)
+  | smooth(28)
+  | mat("dark_steel", color=(0.14, 0.14, 0.16), metallic=0.55, roughness=0.42)
+
+rear_bumper = box(1.74, 0.09, 0.11, at=(0, -2.26, 0.08))
+  | bevel(sharp, 0.012, segs=1)
+  | mat("dark_steel", color=(0.14, 0.14, 0.16), metallic=0.55, roughness=0.42)
+
+front_signals = cyl(0.044, 0.045, segs=16, axis=y, at=(-0.62, 2.16, 0.14))
+  | add(cyl(0.044, 0.045, segs=16, axis=y, at=(0.62, 2.16, 0.14)))
+  | smooth(32)
+  | mat("amber", color=(0.95, 0.48, 0.05), metallic=0.05, roughness=0.22)
+
+taillights_red = box(0.14, 0.045, 0.09, at=(-0.66, -2.27, 0.22))
+  | add(box(0.14, 0.045, 0.09, at=(0.66, -2.27, 0.22)))
+  | bevel(sharp, 0.008, segs=1)
+  | mat("taillight_red", color=(0.82, 0.09, 0.09), metallic=0.05, roughness=0.22)
+
+taillights_amber = box(0.09, 0.045, 0.09, at=(-0.79, -2.27, 0.22))
+  | add(box(0.09, 0.045, 0.09, at=(0.79, -2.27, 0.22)))
+  | bevel(sharp, 0.008, segs=1)
+  | mat("amber", color=(0.95, 0.48, 0.05), metallic=0.05, roughness=0.22)
+
+_ws_pane = extrude2d([
+    (1.98, 0.72),
+    (2.005, 0.72),
+    (1.895, 1.38),
+    (1.87, 1.38),
+], -0.69, 0.69) | rot(90, 0, 90)
+_rw_panes = box(0.70, 0.016, 0.34, at=(0, 0.35, 1.06))
+  | add(box(0.24, 0.016, 0.34, at=(-0.54, 0.35, 1.06)))
+  | add(box(0.24, 0.016, 0.34, at=(0.54, 0.35, 1.06)))
+cab_glass = _ws_pane | add(_rw_panes)
+  | mat("glass", color=(0.62, 0.76, 0.84), metallic=0.0, roughness=0.06, alpha=0.38, transmission=0.6)
+
+# ---- 3. Flatbed Chassis Frame & Wooden Plank Deck ----
+_rail_l = box(0.08, 2.66, 0.14, at=(-0.50, -0.92, 0.22))
+_rail_r = box(0.08, 2.66, 0.14, at=(0.50, -0.92, 0.22))
+_xmem = box(1.74, 0.07, 0.09, at=[(0, -2.14 + i * 0.62, 0.32) for i in range(5)])
+_mudguard_l = box(0.26, 0.86, 0.04, at=(-0.78, -1.18, 0.35))
+_mudguard_r = box(0.26, 0.86, 0.04, at=(0.78, -1.18, 0.35))
+_rear_axle_beam = cyl(0.045, 1.56, segs=12, axis=x, at=(0, rear_axle_y, wheel_z))
+_headboard = box(1.80, 0.055, 0.44, at=(0, 0.26, 0.64)) | bevel(sharp, 0.008, segs=1)
+_headboard_rib = box(0.05, 0.075, 0.46, at=[(-0.86 + i * 0.573, 0.255, 0.64) for i in range(4)])
+_tl_bar = box(1.72, 0.06, 0.12, at=(0, -2.23, 0.22))
+_fuel_tank_box = box(0.36, 0.66, 0.24, at=(0.64, -0.32, 0.18)) | bevel(sharp, 0.015, segs=1)
+
+flatbed_frame = _rail_l
+  | add(_rail_r)
+  | add(_xmem)
+  | add(_mudguard_l)
+  | add(_mudguard_r)
+  | add(_rear_axle_beam)
+  | add(_headboard)
+  | add(_headboard_rib)
+  | add(_tl_bar)
+  | add(_fuel_tank_box)
+  | mat("dark_steel", color=(0.14, 0.14, 0.15), metallic=0.60, roughness=0.52)
+
+# Wooden flatbed plank floor
+flatbed_floor = box(0.152, 2.52, 0.045, at=[(-0.80 + i * 0.16, -0.99, 0.405) for i in range(11)])
+  | bevel(sharp, 0.004, segs=1)
+  | mat("wood_dark", color=(0.30, 0.19, 0.12), metallic=0.0, roughness=0.78)
+
+# ---- 4. Hinged & Dismountable Wooden Flatbed Drop-Sides (origin at bottom hinge axis!) ----
+_side_planks_local = box(0.046, 2.48, 0.125, at=(0, 0, 0.075))
+  | add(box(0.046, 2.48, 0.125, at=(0, 0, 0.215)))
+  | add(box(0.046, 2.48, 0.125, at=(0, 0, 0.355)))
+_side_ribs_local = box(0.064, 0.048, 0.44, at=[(0, -1.21 + i * 0.605, 0.22) for i in range(5)])
+_side_top_cap = box(0.066, 2.50, 0.026, at=(0, 0, 0.425))
+
+bed_side_left_local = _side_planks_local
+  | add(_side_ribs_local)
+  | add(_side_top_cap)
+  | mat("wood_side", color=(0.34, 0.21, 0.13), metallic=0.0, roughness=0.74)
+
+bed_side_right_local = bed_side_left_local
+
+_tg_planks_local = box(1.74, 0.046, 0.125, at=(0, 0, 0.075))
+  | add(box(1.74, 0.046, 0.125, at=(0, 0, 0.215)))
+  | add(box(1.74, 0.046, 0.125, at=(0, 0, 0.355)))
+_tg_ribs_local = box(0.048, 0.064, 0.44, at=[(-0.84 + i * 0.56, 0, 0.22) for i in range(4)])
+_tg_top_cap = box(1.78, 0.066, 0.026, at=(0, 0, 0.425))
+
+bed_tailgate_local = _tg_planks_local
+  | add(_tg_ribs_local)
+  | add(_tg_top_cap)
+  | mat("wood_side", color=(0.34, 0.21, 0.13), metallic=0.0, roughness=0.74)
+
+bed_side_left_preview = bed_side_left_local | move(-0.88, -0.99, 0.43)
+bed_side_right_preview = bed_side_right_local | move(0.88, -0.99, 0.43)
+bed_tailgate_preview = bed_tailgate_local | move(0, -2.24, 0.43)
+
+# ---- 5. Hinged Front Doors (Origin-Centered at front hinge X=0, Y=0, Z=0 -> extends -Y!) ----
+# World hinge position: Left (-0.86, 1.76, 0.44), Right (+0.86, 1.76, 0.44)
+_dl_outer = box(0.065, 1.04, 0.72, at=(0, -0.52, -0.10))
+  | bevel(sharp, 0.015, segs=1)
+_dl_arch_cut = cyl(arch_r - 0.01, 0.20, segs=24, axis=x, at=(0, -0.54, -0.46))
+_dl_frame_outer = extrude2d([
+    (-1.04, 0.24),
+    (0.00, 0.24),
+    (-0.08, 0.94),
+    (-1.04, 0.94),
+], -0.032, 0.032) | rot(90, 0, 90)
+_dl_win_cut = extrude2d([
+    (-0.96, 0.30),
+    (-0.09, 0.30),
+    (-0.14, 0.87),
+    (-0.96, 0.87),
+], -0.08, 0.08) | rot(90, 0, 90)
+_dl_handle = box(0.042, 0.14, 0.036, at=(-0.052, -0.86, 0.12)) | bevel(sharp, 0.006, segs=1)
+_dl_mullion = box(0.036, 0.026, 0.58, at=(0, -0.54, 0.58))
+
+door_left_local = _dl_outer
+  | cut(_dl_arch_cut)
+  | add(_dl_frame_outer | cut(_dl_win_cut))
+  | add(_dl_mullion)
+  | add(_dl_handle)
+  | smooth(28)
+  | mat("barkas_door", color=(0.56, 0.52, 0.49), metallic=0.06, roughness=0.48)
+
+door_left_card_local = box(0.024, 0.88, 0.40, at=(0.040, -0.54, 0.02))
+  | cut(cyl(arch_r, 0.08, segs=20, axis=x, at=(0.040, -0.54, -0.46)))
+  | mat("maroon_card", color=(0.36, 0.11, 0.10), metallic=0.02, roughness=0.68)
+
+door_right_local = door_left_local | mirror(x) | mat("barkas_door", color=(0.56, 0.52, 0.49), metallic=0.06, roughness=0.48)
+door_right_card_local = door_left_card_local | mirror(x) | mat("maroon_card", color=(0.36, 0.11, 0.10), metallic=0.02, roughness=0.68)
+
+# Split horizontal sliding door window panes (matches raked front edge of _dl_win_cut!)
+door_glass_fixed_local = box(0.012, 0.42, 0.575, at=(0.008, -0.75, 0.585))
+  | mat("glass", color=(0.62, 0.76, 0.84), metallic=0.0, roughness=0.06, alpha=0.38)
+door_glass_sliding_local = extrude2d([
+    (-0.545, 0.295),
+    (-0.088, 0.295),
+    (-0.140, 0.875),
+    (-0.545, 0.875),
+], -0.014, -0.002) | rot(90, 0, 90)
+  | add(box(0.032, 0.024, 0.08, at=(0.018, -0.48, 0.46)))
+  | mat("glass", color=(0.62, 0.76, 0.84), metallic=0.0, roughness=0.06, alpha=0.38)
+
+door_left_preview = door_left_local | move(-0.86, 1.76, 0.44)
+door_right_preview = door_right_local | move(0.86, 1.76, 0.44)
+
+# ---- 6. Cab Interior (Dashboard, Doghouse Hatch, Seats, Shifter, Handbrake, Steering Wheel) ----
+dashboard = box(1.52, 0.32, 0.24, at=(0, 1.84, 0.66))
+  | add(box(0.46, 0.22, 0.14, at=(-0.44, 1.78, 0.76)) | bevel(sharp, 0.015, segs=1))
+  | bevel(sharp, 0.012, segs=1)
+  | mat("dash_black", color=(0.10, 0.10, 0.11), metallic=0.05, roughness=0.62)
+
+engine_hatch_local = box(0.46, 0.68, 0.18, at=(0, 0.34, 0.09))
+  | bevel(sharp, 0.025, segs=2)
+  | mat("dark_vinyl", color=(0.14, 0.14, 0.15), metallic=0.05, roughness=0.68)
+engine_hatch_preview = engine_hatch_local | move(0, 0.88, 0.32)
+
+_seat_base = box(0.48, 0.46, 0.13, at=(0, 0, 0.30)) | bevel(sharp, 0.025, segs=2)
+_seat_back = box(0.46, 0.12, 0.56, at=(0, -0.20, 0.62)) | rot(-10, 0, 0) | bevel(sharp, 0.025, segs=2)
+_seat_pedestal = box(0.36, 0.34, 0.24, at=(0, 0, 0.12))
+seat_barkas = _seat_base | add(_seat_back) | add(_seat_pedestal)
+  | smooth(28)
+  | mat("seat_plaid", color=(0.74, 0.40, 0.24), metallic=0.0, roughness=0.82)
+seat_l_preview = seat_barkas | move(-0.46, 1.04, 0.06)
+seat_r_preview = seat_barkas | move(0.46, 1.04, 0.06)
+
+handbrake_lever_local = cyl(0.012, 0.40, segs=10, axis=z, at=(0, 0, 0.20))
+  | rot(48, 0, 0)
+  | add(cyl(0.020, 0.09, segs=12, axis=y, at=(0, 0.31, 0.28)) | rot(42, 0, 0))
+  | mat("dark_steel", color=(0.12, 0.12, 0.13), metallic=0.6, roughness=0.4)
+
+gear_shifter_local = cyl(0.010, 0.52, segs=10, axis=z, at=(0, 0, 0.26))
+  | rot(14, 0, 0)
+  | add(sphere(0.028, segs=14, at=(0, 0.06, 0.52)))
+  | mat("dark_steel", color=(0.12, 0.12, 0.13), metallic=0.6, roughness=0.35)
+
+steering_wheel_barkas_local = torus(0.205, 0.018, segs=28)
+  | add(box(0.39, 0.036, 0.024))
+  | add(cyl(0.052, 0.048, segs=16))
+  | rot(90, 0, 0)
+  | smooth(32)
+  | mat("bakelite", color=(0.09, 0.09, 0.10), metallic=0.1, roughness=0.40)
+
+steering_wheel_preview = steering_wheel_barkas_local | rot(-22, 0, 0) | move(-0.46, 1.56, 0.78)
+
+# ---- 7. Barkas B1000 992cc Inline-3 2-Stroke Engine ----
+_eng_block = box(0.26, 0.44, 0.30, at=(0, 0, 0.15)) | bevel(sharp, 0.015, segs=1)
+_eng_head = box(0.24, 0.42, 0.09, at=(0, 0, 0.34)) | bevel(sharp, 0.012, segs=1)
+_eng_sump = box(0.22, 0.40, 0.08, at=(0, 0, -0.02)) | bevel(sharp, 0.012, segs=1)
+_eng_cyls = cyl(0.055, 0.07, segs=14, at=[(0, -0.13 + i * 0.13, 0.40) for i in range(3)])
+_eng_carb = box(0.11, 0.12, 0.10, at=(0.17, 0.0, 0.28))
+_eng_fan = cyl(0.11, 0.03, segs=16, axis=y, at=(0, 0.25, 0.22))
+_eng_pulley = cyl(0.055, 0.03, segs=16, axis=y, at=(0, 0.25, 0.06))
+_eng_exh = tube([(-0.14, -0.13, 0.24), (-0.21, -0.13, 0.18), (-0.21, 0.13, 0.18), (-0.14, 0.13, 0.24)], r=0.028, segs=10)
+engine_barkas_i3 = _eng_block
+  | add(_eng_head)
+  | add(_eng_sump)
+  | add(_eng_cyls)
+  | add(_eng_carb)
+  | add(_eng_fan)
+  | add(_eng_pulley)
+  | add(_eng_exh)
+  | smooth(28)
+  | mat("engine_barkas", color=(0.28, 0.38, 0.36), metallic=0.55, roughness=0.45)
+
+# Wheel placement preview (matches R=0.34m Barkas wheels)
+_prev_tire = revolve([
+    (0.196, -0.098), (0.260, -0.116), (0.312, -0.112), (0.338, -0.084), (0.340, -0.036),
+    (0.340, 0.036), (0.338, 0.084), (0.312, 0.112), (0.260, 0.116), (0.196, 0.098),
+    (0.190, 0.056), (0.190, -0.056), (0.196, -0.098),
+], segs=28) | rot(0, 90, 0) | smooth(36) | mat("rubber", color=(0.11, 0.11, 0.12), roughness=0.84)
+wheels_preview = inst(_prev_tire, at=[
+    (-0.78, front_axle_y, wheel_z),
+    (0.78, front_axle_y, wheel_z),
+    (-0.78, rear_axle_y, wheel_z),
+    (0.78, rear_axle_y, wheel_z),
+])

@@ -1,0 +1,7 @@
+side_mirror_barkas_glass=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/SideMirror_Barkas_Glass.obj:planar_uv_xy
+side_mirror_wartburg_glass=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/SideMirror_Wartburg_Glass.obj:planar_uv_xy
+side_mirror_volks_glass=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/SideMirror_Volks_Glass.obj:planar_uv_xy
+volks_door_glass_l=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/Volks601_DoorGlass_L.obj
+volks_door_glass_r=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/Volks601_DoorGlass_R.obj
+wartburg_door_glass_l=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/Wartburg353_DoorGlass_L.obj
+wartburg_door_glass_r=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/Wartburg353_DoorGlass_R.obj

@@ -34,6 +34,8 @@ namespace RoadTrip.Vehicle
         [SerializeField] private MeshRenderer lowFuelLampRenderer;
         [SerializeField] private MeshRenderer mixWarnLampRenderer;
         [SerializeField] private MeshRenderer ignitionLampRenderer;
+        [SerializeField] private MeshRenderer lowBeamLampRenderer;
+        [SerializeField] private MeshRenderer highBeamLampRenderer;
 
         private MaterialPropertyBlock _mpb;
 
@@ -83,6 +85,12 @@ namespace RoadTrip.Vehicle
             ignitionLampRenderer = ignitionLamp;
         }
 
+        public void ConfigureLightLamps(MeshRenderer lowBeam, MeshRenderer highBeam)
+        {
+            lowBeamLampRenderer = lowBeam;
+            highBeamLampRenderer = highBeam;
+        }
+
         private void LateUpdate()
         {
             if (vehicle == null)
@@ -125,6 +133,10 @@ namespace RoadTrip.Vehicle
             SetLamp(lowFuelLampRenderer, IsLowFuelLampOn, new Color(1.0f, 0.62f, 0.08f), new Color(0.24f, 0.16f, 0.05f));
             SetLamp(mixWarnLampRenderer, IsFuelMixWarningOn, new Color(1.0f, 0.18f, 0.10f), new Color(0.24f, 0.06f, 0.05f));
             SetLamp(ignitionLampRenderer, ignOn, new Color(0.18f, 0.92f, 0.36f), new Color(0.06f, 0.22f, 0.08f));
+
+            HeadlightBeamMode hlMode = vehicle.HeadlightMode;
+            SetLamp(lowBeamLampRenderer, hlMode == HeadlightBeamMode.Short || hlMode == HeadlightBeamMode.Long, new Color(0.22f, 0.95f, 0.36f), new Color(0.06f, 0.18f, 0.08f));
+            SetLamp(highBeamLampRenderer, hlMode == HeadlightBeamMode.Long, new Color(0.24f, 0.54f, 1.0f), new Color(0.06f, 0.10f, 0.20f));
         }
 
         private void SetLamp(MeshRenderer r, bool on, Color onColor, Color offColor)

@@ -5,7 +5,8 @@ namespace RoadTrip.Vehicle
 {
     /// <summary>
     /// Custom zero-GC SphereCast suspension and tire friction module for a single wheel socket.
-    /// Designed to be completely floating-origin safe and modular across different wheel sizes.
+    /// Supports modular WheelHubSlot -> WheelRimPart -> (TireSlot -> WheelTirePart, HubcapSlot -> HubcapPart),
+    /// dynamic radius, grip degradation, rolling resistance, and live tire wear accumulation.
     /// </summary>
     public sealed class WheelSuspensionModule : MonoBehaviour
     {
@@ -15,9 +16,10 @@ namespace RoadTrip.Vehicle
         [SerializeField] private bool isDriven = true;
         [SerializeField] private bool isLeftSide = true;
 
-        [Header("Visual Pivots")]
+        [Header("Visual Pivots & Modular Hub")]
         [SerializeField] private Transform steerPivot;
         [SerializeField] private Transform spinPivot;
+        [SerializeField] private VehiclePartSlot wheelHubSlot;
 
         private readonly RaycastHit[] _hitBuffer = new RaycastHit[8];
         private float _previousCompression;
@@ -27,6 +29,12 @@ namespace RoadTrip.Vehicle
         public bool IsSteerable => isSteerable;
         public bool IsDriven => isDriven;
         public bool IsLeftSide => isLeftSide;
+        public VehiclePartSlot WheelHubSlot => wheelHubSlot;
+
+        public WheelRimPart MountedRim => wheelHubSlot != null ? wheelHubSlot.MountedPart as WheelRimPart : null;
+        public WheelTirePart MountedTire => MountedRim != null ? MountedRim.MountedTire : null;
+        public bool HasRim => MountedRim != null;
+        public bool HasTire => MountedTire != null;
 
         public bool IsGrounded { get; private set; }
         public float Compression { get; private set; }
@@ -42,7 +50,53 @@ namespace RoadTrip.Vehicle
         public float CompressionVelocity { get; private set; }
         public float AppliedBrakeTorqueNm { get; private set; }
 
-        public void ConfigureRole(bool front, bool steerable, bool driven, bool left, Transform steerTransform, Transform spinTransform)
+        public float GetEffectiveWheelRadius(VehiclePhysicsConfig config)
+        {
+            if (wheelHubSlot != null)
+            {
+                WheelTirePart tire = MountedTire;
+                if (tire != null) return tire.OuterRadius;
+                WheelRimPart rim = MountedRim;
+                if (rim != null) return rim.RimRadius;
+                return 0.13f; // Bare brake drum!
+            }
+            return config != null ? config.WheelRadius : 0.30f;
+        }
+
+        public float GetEffectiveGripMultiplier()
+        {
+            if (wheelHubSlot == null)
+            {
+                return 1.0f;
+            }
+
+            WheelTirePart tire = MountedTire;
+            if (tire != null) return tire.GetGripMultiplier();
+            if (MountedRim != null) return 0.22f; // Bare metal rim sparks/slides!
+            return 0.15f; // Bare brake drum!
+        }
+
+        public float GetEffectiveRollingResistanceBonus()
+        {
+            if (wheelHubSlot == null)
+            {
+                return 0f;
+            }
+
+            WheelTirePart tire = MountedTire;
+            if (tire != null) return tire.GetRollingResistanceBonus();
+            if (MountedRim != null) return 0.055f;
+            return 0.095f;
+        }
+
+        public void ConfigureRole(
+            bool front,
+            bool steerable,
+            bool driven,
+            bool left,
+            Transform steerTransform,
+            Transform spinTransform,
+            VehiclePartSlot hubSlot = null)
         {
             isFrontAxle = front;
             isSteerable = steerable;
@@ -50,6 +104,12 @@ namespace RoadTrip.Vehicle
             isLeftSide = left;
             steerPivot = steerTransform;
             spinPivot = spinTransform;
+            wheelHubSlot = hubSlot;
+        }
+
+        public void ConfigureHubSlot(VehiclePartSlot hubSlot)
+        {
+            wheelHubSlot = hubSlot;
         }
 
         public void StepSuspension(
@@ -60,9 +120,9 @@ namespace RoadTrip.Vehicle
             float brakeTorqueNm,
             float fixedDt)
         {
-            WheelRadius = config.WheelRadius;
-            float castRadius = Mathf.Clamp(config.WheelRadius * 0.50f, 0.08f, 0.25f);
-            float maxCastDistance = config.RestLength + config.WheelRadius - castRadius;
+            WheelRadius = GetEffectiveWheelRadius(config);
+            float castRadius = Mathf.Clamp(WheelRadius * 0.50f, 0.06f, 0.25f);
+            float maxCastDistance = config.RestLength + WheelRadius - castRadius;
 
             Vector3 hubWorldPos = transform.position;
             Vector3 upAxis = transform.up;
@@ -111,7 +171,7 @@ namespace RoadTrip.Vehicle
                 ContactNormal = hit.normal;
 
                 float contactDistFromHub = hit.distance + castRadius;
-                currentLength = Mathf.Clamp(contactDistFromHub - config.WheelRadius, config.RestLength - config.MaxTravel, config.RestLength);
+                currentLength = Mathf.Clamp(contactDistFromHub - WheelRadius, config.RestLength - config.MaxTravel, config.RestLength);
                 Compression = Mathf.Clamp(config.RestLength - currentLength, 0f, config.MaxTravel);
                 CompressionNormalized = config.MaxTravel > 0.0001f ? Compression / config.MaxTravel : 0f;
 
@@ -135,7 +195,6 @@ namespace RoadTrip.Vehicle
 
                 if (NormalLoad > 0f)
                 {
-                    // Align suspension force with surface normal (biased slightly upward on steep crests for stability).
                     Vector3 suspForceDir = Vector3.Lerp(hit.normal, upAxis, 0.2f).normalized;
                     chassisRb.AddForceAtPosition(suspForceDir * NormalLoad, hubWorldPos, ForceMode.Force);
 
@@ -162,8 +221,6 @@ namespace RoadTrip.Vehicle
                 AppliedBrakeTorqueNm = 0f;
                 ContactNormal = upAxis;
                 currentLength = config.RestLength;
-
-                // Gently decay free-spinning wheel when airborne.
                 WheelAngularVelocity = Mathf.Lerp(WheelAngularVelocity, 0f, fixedDt * 1.5f);
             }
 
@@ -198,11 +255,12 @@ namespace RoadTrip.Vehicle
 
             WheelAngularVelocity = forwardVel / Mathf.Max(0.05f, WheelRadius);
 
-            float maxTireForce = config.BaseGrip * surfaceGrip * NormalLoad;
+            float tireGripMult = GetEffectiveGripMultiplier();
+            float effectiveRolling = surfaceRolling + GetEffectiveRollingResistanceBonus();
+            float maxTireForce = config.BaseGrip * surfaceGrip * tireGripMult * NormalLoad;
 
-            // Longitudinal force: drive torque minus rolling resistance and braking.
             float desiredLongForce = driveTorqueNm / Mathf.Max(0.05f, WheelRadius);
-            float rollingForce = -Mathf.Sign(forwardVel) * Mathf.Min(Mathf.Abs(forwardVel) * 20f, 1f) * surfaceRolling * NormalLoad;
+            float rollingForce = -Mathf.Sign(forwardVel) * Mathf.Min(Mathf.Abs(forwardVel) * 20f, 1f) * effectiveRolling * NormalLoad;
             desiredLongForce += rollingForce;
 
             if (brakeTorqueNm > 0.01f)
@@ -213,7 +271,6 @@ namespace RoadTrip.Vehicle
                 desiredLongForce += brakeForce;
             }
 
-            // Lateral cornering force: impulse-clamped slip curve so parked cars never creep or oscillate.
             float speedMag = Mathf.Max(1.0f, Mathf.Abs(forwardVel));
             float normalizedSlip = Mathf.Clamp01(Mathf.Abs(lateralVel) / speedMag);
             float gripCurveFactor = config.LateralGripCurve != null ? config.LateralGripCurve.Evaluate(normalizedSlip) : normalizedSlip;
@@ -221,13 +278,11 @@ namespace RoadTrip.Vehicle
             float impulseCancelLatForce = -lateralVel * (chassisRb.mass * 0.25f) / fixedDt;
             float desiredLatForce = -Mathf.Sign(lateralVel) * maxTireForce * gripCurveFactor;
 
-            // At very low lateral speeds use pure damped impulse cancellation for crisp stability.
             if (Mathf.Abs(desiredLatForce) > Mathf.Abs(impulseCancelLatForce))
             {
                 desiredLatForce = impulseCancelLatForce;
             }
 
-            // Combined friction circle clamp so heavy braking + turning naturally understeers.
             float combinedSq = desiredLongForce * desiredLongForce + desiredLatForce * desiredLatForce;
             float maxSq = maxTireForce * maxTireForce;
             if (combinedSq > maxSq && combinedSq > 0.0001f)
@@ -240,6 +295,25 @@ namespace RoadTrip.Vehicle
             Vector3 tireForce = wheelFwd * desiredLongForce + wheelRight * desiredLatForce;
             Vector3 forcePoint = ContactPoint + ContactNormal * 0.06f;
             chassisRb.AddForceAtPosition(tireForce, forcePoint, ForceMode.Force);
+
+            // Accumulate realistic tire wear from distance, surface roughness, skids & hard braking.
+            WheelTirePart tire = MountedTire;
+            if (tire != null && (Mathf.Abs(forwardVel) > 0.35f || LateralSlipSpeed > 0.4f))
+            {
+                float distanceKm = Mathf.Abs(forwardVel) * fixedDt / 1000f;
+                float surfaceMult = CurrentSurface switch
+                {
+                    SurfaceType.Asphalt => 1.0f,
+                    SurfaceType.Dirt => 1.7f,
+                    SurfaceType.Gravel => 2.4f,
+                    SurfaceType.Mud => 1.4f,
+                    _ => 1.2f
+                };
+                float brakeLockFactor = (brakeTorqueNm > 600f && Mathf.Abs(forwardVel) > 2f) ? 3.5f : 0f;
+                float slipFactor = 1f + LateralSlipSpeed * 1.4f + brakeLockFactor;
+                float wearDelta = distanceKm * 0.015f * surfaceMult * slipFactor + LateralSlipSpeed * fixedDt * 0.00045f;
+                tire.AccumulateWear(wearDelta);
+            }
         }
 
         private void UpdateVisuals(float currentLength, float localSteerDeg, float fixedDt)

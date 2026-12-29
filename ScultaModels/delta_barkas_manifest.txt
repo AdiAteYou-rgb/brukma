@@ -1,0 +1,2 @@
+door_glass_fixed_local=d:/UnityGames/brukma/Assets/_Project/Art/Models/Vehicles/BarkasB1000/BarkasB1000_DoorGlassFixed.obj
+door_glass_sliding_local=d:/UnityGames/brukma/Assets/_Project/Art/Models/Vehicles/BarkasB1000/BarkasB1000_DoorGlassSliding.obj

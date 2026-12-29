@@ -501,6 +501,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 24928915}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &25802278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485205}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &26375580
 GameObject:
   m_ObjectHideFlags: 0
@@ -1613,6 +1636,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 45978164}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &46220296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485204}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &50464283
 GameObject:
   m_ObjectHideFlags: 0
@@ -2120,6 +2166,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 70245510}
   m_Mesh: {fileID: 4300000, guid: ef5fb9a16991ec64ea47baa96570a6ae, type: 2}
+--- !u!114 &73465289
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &77210242
 GameObject:
   m_ObjectHideFlags: 0
@@ -5662,6 +5731,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 165598983}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &166156520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &166554117
 GameObject:
   m_ObjectHideFlags: 0
@@ -6652,6 +6744,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 198266585}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &201918788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485208}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &202632721
 GameObject:
   m_ObjectHideFlags: 0
@@ -6888,7 +7003,67 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7442822797132835803, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 212485214}
+    - targetCorrespondingSourceObject: {fileID: 259692346766549695, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 212485218}
+    - targetCorrespondingSourceObject: {fileID: 911750423030261528, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1436849515}
+    - targetCorrespondingSourceObject: {fileID: 4982820075445737997, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 212485217}
+    - targetCorrespondingSourceObject: {fileID: 3232387490173076658, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 212485216}
+    - targetCorrespondingSourceObject: {fileID: 4685671848144700917, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 212485215}
+    - targetCorrespondingSourceObject: {fileID: 5198876230913885725, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 201918788}
+    - targetCorrespondingSourceObject: {fileID: 7383593053302217122, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1135221284}
+    - targetCorrespondingSourceObject: {fileID: 8565925368213391289, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 25802278}
+    - targetCorrespondingSourceObject: {fileID: 8828212985191198271, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 46220296}
+    - targetCorrespondingSourceObject: {fileID: 262870309032071086, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1951885154}
+    - targetCorrespondingSourceObject: {fileID: 8755916177310515952, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 327822702}
+    - targetCorrespondingSourceObject: {fileID: 8701810438072719150, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 700797407}
+    - targetCorrespondingSourceObject: {fileID: 8320667999301643442, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 525149613}
+    - targetCorrespondingSourceObject: {fileID: 221983656764716812, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 871012895}
+    - targetCorrespondingSourceObject: {fileID: 8765356325919551167, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 399877125}
+    - targetCorrespondingSourceObject: {fileID: 5751263406293944708, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 879774146}
+    - targetCorrespondingSourceObject: {fileID: 8431846792596604464, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1323059949}
+    - targetCorrespondingSourceObject: {fileID: 3563571775731234327, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 677486407}
+    - targetCorrespondingSourceObject: {fileID: 4168598274808713809, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1508855076}
   m_SourcePrefab: {fileID: 100100000, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
 --- !u!4 &212485192 stripped
 Transform:
@@ -6906,6 +7081,220 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 449189f6c46bef742a3b1217e329ffdc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.ModularVehicle
+--- !u!1 &212485194 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4168598274808713809, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485195 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3563571775731234327, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485196 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8431846792596604464, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485197 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5751263406293944708, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485198 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8765356325919551167, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485199 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 221983656764716812, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485200 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8320667999301643442, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485201 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8701810438072719150, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485202 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8755916177310515952, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485203 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 262870309032071086, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485204 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8828212985191198271, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485205 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8565925368213391289, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485206 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7383593053302217122, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485207 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 911750423030261528, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485208 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5198876230913885725, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485209 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7442822797132835803, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485210 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4685671848144700917, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485211 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3232387490173076658, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485212 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4982820075445737997, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &212485213 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 259692346766549695, guid: 0dc1a1bba8b0b2443abd575449d79440, type: 3}
+  m_PrefabInstance: {fileID: 212485191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &212485214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 5
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 319d7fd5cddeeda45a1cda5f0434712e, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &212485215
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &212485216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &212485217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &212485218
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &214583567
 GameObject:
   m_ObjectHideFlags: 0
@@ -7446,6 +7835,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 233428419}
   m_Mesh: {fileID: 4300000, guid: ef5fb9a16991ec64ea47baa96570a6ae, type: 2}
+--- !u!114 &233811828
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &237021324
 GameObject:
   m_ObjectHideFlags: 0
@@ -8438,6 +8850,98 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 255496216}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &258439019
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1446218840}
+    m_Modifications:
+    - target: {fileID: 2104330021272156065, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2104330021272156065, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 2104330021272156065, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -10.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2104330021272156065, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2104330021272156065, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2104330021272156065, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2104330021272156065, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2104330021272156065, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2104330021272156065, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2104330021272156065, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3208879135928612903, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+      propertyPath: m_Name
+      value: Spare_Hubcap_Barkas
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3208879135928612903, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 258439022}
+  m_SourcePrefab: {fileID: 100100000, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+--- !u!4 &258439020 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2104330021272156065, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+  m_PrefabInstance: {fileID: 258439019}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &258439021 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3208879135928612903, guid: 9447e4767a366d44994e9bccfc7d4cf7, type: 3}
+  m_PrefabInstance: {fileID: 258439019}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &258439022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 258439021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 8
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 9b0fd5f21509fa246be3c9e7eed79948, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &258523224
 GameObject:
   m_ObjectHideFlags: 0
@@ -8708,6 +9212,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 263700805}
   m_Mesh: {fileID: 4300000, guid: 70058bb944ae80044aa781250af36134, type: 2}
+--- !u!114 &270433890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &277449903
 GameObject:
   m_ObjectHideFlags: 0
@@ -11041,6 +11568,7 @@ Transform:
   - {fileID: 2097766127}
   - {fileID: 1944347136}
   - {fileID: 928790834}
+  - {fileID: 937513151}
   m_Father: {fileID: 2144976288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &279330047
@@ -12200,6 +12728,29 @@ Transform:
   - {fileID: 298732028}
   m_Father: {fileID: 2144976288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &327822702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485202}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &330005353
 GameObject:
   m_ObjectHideFlags: 0
@@ -15309,6 +15860,28 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
+--- !u!114 &361112429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 5
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 319d7fd5cddeeda45a1cda5f0434712e, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &364426581
 GameObject:
   m_ObjectHideFlags: 0
@@ -15399,6 +15972,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 364426581}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &365669897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &369127733
 GameObject:
   m_ObjectHideFlags: 0
@@ -16209,6 +16805,99 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 398035715}
   m_Mesh: {fileID: 4300000, guid: 70058bb944ae80044aa781250af36134, type: 2}
+--- !u!1001 &398750735
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1446218840}
+    m_Modifications:
+    - target: {fileID: 6736946805478106645, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6736946805478106645, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 6736946805478106645, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -10.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6736946805478106645, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6736946805478106645, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6736946805478106645, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6736946805478106645, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6736946805478106645, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6736946805478106645, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6736946805478106645, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9051857172039433225, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+      propertyPath: m_Name
+      value: Spare_Radio_Wartburg
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9051857172039433225, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 398750738}
+  m_SourcePrefab: {fileID: 100100000, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+--- !u!4 &398750736 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6736946805478106645, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+  m_PrefabInstance: {fileID: 398750735}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &398750737 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9051857172039433225, guid: bdb63c12ec7fb484cbb74056195fe542, type: 3}
+  m_PrefabInstance: {fileID: 398750735}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &398750738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 398750737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &399066951
 GameObject:
   m_ObjectHideFlags: 0
@@ -16390,6 +17079,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 399522947}
   m_Mesh: {fileID: 4300000, guid: 015607fa6a7922b4084404910630c7d9, type: 2}
+--- !u!114 &399877125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485198}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &400165297
 GameObject:
   m_ObjectHideFlags: 0
@@ -17222,6 +17934,99 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 434289257}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &436220171
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1446218840}
+    m_Modifications:
+    - target: {fileID: 998701283126675076, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+      propertyPath: m_Name
+      value: Spare_SideMirror_Volks
+      objectReference: {fileID: 0}
+    - target: {fileID: 1285897468664557397, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1285897468664557397, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 1285897468664557397, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -12.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1285897468664557397, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1285897468664557397, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1285897468664557397, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1285897468664557397, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1285897468664557397, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1285897468664557397, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1285897468664557397, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 998701283126675076, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 436220174}
+  m_SourcePrefab: {fileID: 100100000, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+--- !u!4 &436220172 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1285897468664557397, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+  m_PrefabInstance: {fileID: 436220171}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &436220173 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 998701283126675076, guid: 514fae9b20e638e478a69ccec12542da, type: 3}
+  m_PrefabInstance: {fileID: 436220171}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &436220174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 436220173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &439361619
 GameObject:
   m_ObjectHideFlags: 0
@@ -20470,6 +21275,99 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 479645423}
   m_Mesh: {fileID: 4300000, guid: ef5fb9a16991ec64ea47baa96570a6ae, type: 2}
+--- !u!1001 &479662247
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1446218840}
+    m_Modifications:
+    - target: {fileID: 2657505896671064611, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+      propertyPath: m_Name
+      value: Spare_Headlight_Wartburg
+      objectReference: {fileID: 0}
+    - target: {fileID: 5999857312956174380, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5999857312956174380, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 5999857312956174380, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -11.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5999857312956174380, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5999857312956174380, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5999857312956174380, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5999857312956174380, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5999857312956174380, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5999857312956174380, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5999857312956174380, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2657505896671064611, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 479662250}
+  m_SourcePrefab: {fileID: 100100000, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+--- !u!4 &479662248 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5999857312956174380, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+  m_PrefabInstance: {fileID: 479662247}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &479662249 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2657505896671064611, guid: 9a8fb74b015a5f9408a2d35912f8b0ca, type: 3}
+  m_PrefabInstance: {fileID: 479662247}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &479662250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 479662249}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &480294592
 GameObject:
   m_ObjectHideFlags: 0
@@ -20560,6 +21458,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 480294592}
   m_Mesh: {fileID: 4300000, guid: ef5fb9a16991ec64ea47baa96570a6ae, type: 2}
+--- !u!114 &485905000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &497723004
 GameObject:
   m_ObjectHideFlags: 0
@@ -21628,6 +22549,51 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 521263397}
   m_Mesh: {fileID: 4300000, guid: 415d7d4690689164ca5e2330dae4fd89, type: 2}
+--- !u!114 &525149613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 8
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 9b0fd5f21509fa246be3c9e7eed79948, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &528182011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701299}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &530322125
 GameObject:
   m_ObjectHideFlags: 0
@@ -22821,6 +23787,137 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 564867932}
   m_Mesh: {fileID: 4300000, guid: ef5fb9a16991ec64ea47baa96570a6ae, type: 2}
+--- !u!1 &566832527
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 566832528}
+  - component: {fileID: 566832532}
+  - component: {fileID: 566832531}
+  - component: {fileID: 566832530}
+  - component: {fileID: 566832529}
+  m_Layer: 0
+  m_Name: GarageLightSwitch
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &566832528
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 566832527}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -4.06, y: 1.38, z: 3.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 937513151}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &566832529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 566832527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 024d8fefba348d94fa91cb804ace29db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehicleInteractiveControl
+  controlKind: 5
+  targetVehicle: {fileID: 0}
+  targetLights:
+  - {fileID: 622340553}
+  switchIndicatorRenderer: {fileID: 1862484300}
+  clickClip: {fileID: 0}
+--- !u!65 &566832530
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 566832527}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.14, y: 0.2, z: 0.08}
+  m_Center: {x: 0.0000009536743, y: 0, z: -0.009371001}
+--- !u!23 &566832531
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 566832527}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a18082e9468dcaa4fae4e30f831221db, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &566832532
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 566832527}
+  m_Mesh: {fileID: -2432090755550338912, guid: a475d2a2963a1e9449ae1953c7678b2a, type: 3}
 --- !u!1 &567947387
 GameObject:
   m_ObjectHideFlags: 0
@@ -23182,6 +24279,99 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 585375025}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &590120371
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1446218840}
+    m_Modifications:
+    - target: {fileID: 85855761987823733, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+      propertyPath: m_Name
+      value: Spare_Headlight_Volks
+      objectReference: {fileID: 0}
+    - target: {fileID: 7339257134223843491, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7339257134223843491, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 7339257134223843491, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -10.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 7339257134223843491, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7339257134223843491, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7339257134223843491, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7339257134223843491, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7339257134223843491, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7339257134223843491, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7339257134223843491, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 85855761987823733, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 590120374}
+  m_SourcePrefab: {fileID: 100100000, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+--- !u!4 &590120372 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7339257134223843491, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+  m_PrefabInstance: {fileID: 590120371}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &590120373 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 85855761987823733, guid: 5be0f8a7971879f45b5df844a4020fe7, type: 3}
+  m_PrefabInstance: {fileID: 590120371}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &590120374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590120373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &592900938
 GameObject:
   m_ObjectHideFlags: 0
@@ -24572,6 +25762,133 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 620314889}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &622340552
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 622340554}
+  - component: {fileID: 622340553}
+  - component: {fileID: 622340555}
+  m_Layer: 0
+  m_Name: GarageCeilingLight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!108 &622340553
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 622340552}
+  m_Enabled: 1
+  serializedVersion: 13
+  m_Type: 2
+  m_Color: {r: 1, g: 0.95, b: 0.86, a: 1}
+  m_Intensity: 14
+  m_Range: 16
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize2D: {x: 0.5, y: 0.5}
+  m_Shadows:
+    m_Type: 0
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShapeRadius: 0.025
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!4 &622340554
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 622340552}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 3.65, z: 0.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 937513151}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &622340555
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 622340552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &622531048
 GameObject:
   m_ObjectHideFlags: 0
@@ -25958,6 +27275,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 652732578}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &657211054
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &658372939
 GameObject:
   m_ObjectHideFlags: 0
@@ -26386,6 +27726,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 675979065}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &677486407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485195}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &683038554
 GameObject:
   m_ObjectHideFlags: 0
@@ -27236,6 +28599,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 699951429}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &700797407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &701868470
 GameObject:
   m_ObjectHideFlags: 0
@@ -27416,6 +28802,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 706734744}
   m_Mesh: {fileID: 4300000, guid: 415d7d4690689164ca5e2330dae4fd89, type: 2}
+--- !u!114 &708037472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 8
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 9b0fd5f21509fa246be3c9e7eed79948, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &710660450
 GameObject:
   m_ObjectHideFlags: 0
@@ -27506,6 +28914,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 710660450}
   m_Mesh: {fileID: 4300000, guid: 415d7d4690689164ca5e2330dae4fd89, type: 2}
+--- !u!114 &718318911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &720378644
 GameObject:
   m_ObjectHideFlags: 0
@@ -29240,6 +30671,99 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 776723144}
   m_Mesh: {fileID: 4300000, guid: 015607fa6a7922b4084404910630c7d9, type: 2}
+--- !u!1001 &777017928
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1446218840}
+    m_Modifications:
+    - target: {fileID: 6283983659110561766, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+      propertyPath: m_Name
+      value: Spare_SideMirror_Wartburg
+      objectReference: {fileID: 0}
+    - target: {fileID: 9096766002065304694, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 9096766002065304694, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9096766002065304694, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -12.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 9096766002065304694, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9096766002065304694, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9096766002065304694, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9096766002065304694, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9096766002065304694, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9096766002065304694, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9096766002065304694, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6283983659110561766, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 777017931}
+  m_SourcePrefab: {fileID: 100100000, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+--- !u!4 &777017929 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 9096766002065304694, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+  m_PrefabInstance: {fileID: 777017928}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &777017930 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6283983659110561766, guid: 91705cb5e6e5d0b46af1b13f04d5ff91, type: 3}
+  m_PrefabInstance: {fileID: 777017928}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &777017931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 777017930}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &779380723
 GameObject:
   m_ObjectHideFlags: 0
@@ -30810,6 +32334,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 839122314}
   m_Mesh: {fileID: 4300000, guid: 70058bb944ae80044aa781250af36134, type: 2}
+--- !u!114 &843605752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &844035176
 GameObject:
   m_ObjectHideFlags: 0
@@ -31987,6 +33534,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 869886035}
   m_Mesh: {fileID: 4300000, guid: ef5fb9a16991ec64ea47baa96570a6ae, type: 2}
+--- !u!114 &871012895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485199}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &872237749
 GameObject:
   m_ObjectHideFlags: 0
@@ -32347,6 +33917,50 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 878384797}
   m_Mesh: {fileID: 4300000, guid: 70058bb944ae80044aa781250af36134, type: 2}
+--- !u!114 &879774146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485197}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 8
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 9b0fd5f21509fa246be3c9e7eed79948, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &883404496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 8
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 9b0fd5f21509fa246be3c9e7eed79948, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &890784223
 GameObject:
   m_ObjectHideFlags: 0
@@ -33731,6 +35345,41 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 935722756}
   m_Mesh: {fileID: 4300000, guid: 415d7d4690689164ca5e2330dae4fd89, type: 2}
+--- !u!1 &937513150
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 937513151}
+  m_Layer: 0
+  m_Name: GarageInteractiveExtras
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &937513151
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 937513150}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1862484302}
+  - {fileID: 622340554}
+  - {fileID: 566832528}
+  - {fileID: 2048724676}
+  m_Father: {fileID: 279043846}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &937684004
 GameObject:
   m_ObjectHideFlags: 0
@@ -34753,6 +36402,28 @@ Transform:
   m_Children: []
   m_Father: {fileID: 750237680}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &999329396
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361232}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 8
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 9b0fd5f21509fa246be3c9e7eed79948, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1000092967
 GameObject:
   m_ObjectHideFlags: 0
@@ -34934,6 +36605,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1010191137}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1015658612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361224}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1001 &1019701293
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -34989,8 +36683,282 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3660931170729473031, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1496691866}
+    - targetCorrespondingSourceObject: {fileID: 7650856578374659626, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1981264248}
+    - targetCorrespondingSourceObject: {fileID: 6779106055854409855, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1404879524}
+    - targetCorrespondingSourceObject: {fileID: 6685898261958034257, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 485905000}
+    - targetCorrespondingSourceObject: {fileID: 594534950399304432, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 528182011}
+    - targetCorrespondingSourceObject: {fileID: 1191606833783458016, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1543248873}
+    - targetCorrespondingSourceObject: {fileID: 1200205106519698669, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1217676261}
+    - targetCorrespondingSourceObject: {fileID: 7235068566558348462, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 73465289}
+    - targetCorrespondingSourceObject: {fileID: 1484269346241498196, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1019701318}
+    - targetCorrespondingSourceObject: {fileID: 7723464672902988876, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1019701317}
+    - targetCorrespondingSourceObject: {fileID: 2274178555087762478, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1019701316}
+    - targetCorrespondingSourceObject: {fileID: 1753535619016411974, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1019701315}
+    - targetCorrespondingSourceObject: {fileID: 1913783972234811253, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1019701314}
+    - targetCorrespondingSourceObject: {fileID: 1644345786743452853, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 708037472}
+    - targetCorrespondingSourceObject: {fileID: 3853489916343869023, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1823232277}
+    - targetCorrespondingSourceObject: {fileID: 1839808379578762693, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1597993474}
+    - targetCorrespondingSourceObject: {fileID: 4880739810667858692, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1820055362}
+    - targetCorrespondingSourceObject: {fileID: 5895764107198715057, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 657211054}
+    - targetCorrespondingSourceObject: {fileID: 2484100769481305978, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 166156520}
+    - targetCorrespondingSourceObject: {fileID: 3318596878598358153, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1292881664}
   m_SourcePrefab: {fileID: 100100000, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+--- !u!1 &1019701294 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7235068566558348462, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701295 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6779106055854409855, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701296 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1200205106519698669, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701297 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3660931170729473031, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701298 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1191606833783458016, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701299 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 594534950399304432, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701300 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6685898261958034257, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701301 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7650856578374659626, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701302 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3318596878598358153, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701303 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2484100769481305978, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701304 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5895764107198715057, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701305 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4880739810667858692, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701306 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1839808379578762693, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701307 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3853489916343869023, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701308 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1644345786743452853, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701309 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1913783972234811253, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701310 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1753535619016411974, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701311 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2274178555087762478, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701312 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7723464672902988876, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019701313 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1484269346241498196, guid: 35dc7328f2d19ec48849079911e1b80d, type: 3}
+  m_PrefabInstance: {fileID: 1019701293}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1019701314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701309}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &1019701315
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &1019701316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 8
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 9b0fd5f21509fa246be3c9e7eed79948, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &1019701317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &1019701318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701313}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1023112953
 GameObject:
   m_ObjectHideFlags: 0
@@ -38347,6 +40315,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1131649057}
   m_Mesh: {fileID: 4300000, guid: 415d7d4690689164ca5e2330dae4fd89, type: 2}
+--- !u!114 &1135221284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1137525957
 GameObject:
   m_ObjectHideFlags: 0
@@ -39985,6 +41976,103 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1177324480}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &1177498980
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1446218840}
+    m_Modifications:
+    - target: {fileID: 1124470859619902915, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+      propertyPath: wear01
+      value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 5663737052507468488, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+      propertyPath: m_Name
+      value: Spare_Tire_Volks
+      objectReference: {fileID: 0}
+    - target: {fileID: 8134988905768712197, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8134988905768712197, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 8134988905768712197, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -13.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8134988905768712197, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 8134988905768712197, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8134988905768712197, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8134988905768712197, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 8134988905768712197, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8134988905768712197, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8134988905768712197, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5663737052507468488, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1177498983}
+  m_SourcePrefab: {fileID: 100100000, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+--- !u!4 &1177498981 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8134988905768712197, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+  m_PrefabInstance: {fileID: 1177498980}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1177498982 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5663737052507468488, guid: 335ff102389c4914ebadbaaa995e854d, type: 3}
+  m_PrefabInstance: {fileID: 1177498980}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1177498983
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1177498982}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1188925480
 GameObject:
   m_ObjectHideFlags: 0
@@ -40593,6 +42681,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1208298532}
   m_Mesh: {fileID: 4300000, guid: 415d7d4690689164ca5e2330dae4fd89, type: 2}
+--- !u!114 &1217676261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701296}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1221517701
 GameObject:
   m_ObjectHideFlags: 0
@@ -41134,6 +43245,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1234467156}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1234774671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361222}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1239307887
 GameObject:
   m_ObjectHideFlags: 0
@@ -42504,6 +44638,28 @@ Transform:
   - {fileID: 1450550219}
   m_Father: {fileID: 2144976288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1292881664
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701302}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 8
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 9b0fd5f21509fa246be3c9e7eed79948, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1297844818
 GameObject:
   m_ObjectHideFlags: 0
@@ -42594,6 +44750,361 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1297844818}
   m_Mesh: {fileID: 4300000, guid: 415d7d4690689164ca5e2330dae4fd89, type: 2}
+--- !u!1001 &1302361217
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2967237187161968738, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2967237187161968738, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.44
+      objectReference: {fileID: 0}
+    - target: {fileID: 2967237187161968738, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -11.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2967237187161968738, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2967237187161968738, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2967237187161968738, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2967237187161968738, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2967237187161968738, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2967237187161968738, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2967237187161968738, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7550032446455817964, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      propertyPath: m_Name
+      value: BarkasB1000_Truck
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8872109704966874449, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2094328997}
+    - targetCorrespondingSourceObject: {fileID: 5775306914287249017, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 233811828}
+    - targetCorrespondingSourceObject: {fileID: 7835095719428876422, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 361112429}
+    - targetCorrespondingSourceObject: {fileID: 3183747326065820566, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 365669897}
+    - targetCorrespondingSourceObject: {fileID: 9185273528678172658, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1015658612}
+    - targetCorrespondingSourceObject: {fileID: 4839703852778140979, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1720700886}
+    - targetCorrespondingSourceObject: {fileID: 5263130456241704428, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1234774671}
+    - targetCorrespondingSourceObject: {fileID: 2073867476843420064, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1941654038}
+    - targetCorrespondingSourceObject: {fileID: 8990345779895886211, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1315084228}
+    - targetCorrespondingSourceObject: {fileID: 5152338424341689416, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 718318911}
+    - targetCorrespondingSourceObject: {fileID: 3117786844350397051, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1605154456}
+    - targetCorrespondingSourceObject: {fileID: 3389415093958653155, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1302361245}
+    - targetCorrespondingSourceObject: {fileID: 6517993667277823957, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1302361244}
+    - targetCorrespondingSourceObject: {fileID: 8619434473754883229, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1302361243}
+    - targetCorrespondingSourceObject: {fileID: 2725875091196229860, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1302361242}
+    - targetCorrespondingSourceObject: {fileID: 3325671206829206019, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1302361241}
+    - targetCorrespondingSourceObject: {fileID: 8398499942163702965, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1714654392}
+    - targetCorrespondingSourceObject: {fileID: 605041399493337912, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1363604413}
+    - targetCorrespondingSourceObject: {fileID: 1884853366025777677, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 843605752}
+    - targetCorrespondingSourceObject: {fileID: 2663164781686013030, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 999329396}
+    - targetCorrespondingSourceObject: {fileID: 6222956171289892476, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1618667290}
+    - targetCorrespondingSourceObject: {fileID: 5764366667108178077, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 270433890}
+    - targetCorrespondingSourceObject: {fileID: 6973920005484493441, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 883404496}
+  m_SourcePrefab: {fileID: 100100000, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+--- !u!1 &1302361218 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3117786844350397051, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361219 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5152338424341689416, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361220 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8990345779895886211, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361221 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2073867476843420064, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361222 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5263130456241704428, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361223 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4839703852778140979, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361224 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9185273528678172658, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361225 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3183747326065820566, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361226 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7835095719428876422, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361227 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5775306914287249017, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361228 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8872109704966874449, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361229 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6973920005484493441, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361230 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5764366667108178077, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361231 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6222956171289892476, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361232 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2663164781686013030, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361233 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1884853366025777677, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361234 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 605041399493337912, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361235 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8398499942163702965, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361236 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3325671206829206019, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361237 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2725875091196229860, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361238 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8619434473754883229, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361239 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6517993667277823957, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302361240 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3389415093958653155, guid: 5b0029a11ca807e4a9f459fad181478b, type: 3}
+  m_PrefabInstance: {fileID: 1302361217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1302361241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &1302361242
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361237}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &1302361243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361238}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 8
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 9b0fd5f21509fa246be3c9e7eed79948, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &1302361244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &1302361245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1304564825
 GameObject:
   m_ObjectHideFlags: 0
@@ -42955,6 +45466,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1308513177}
   m_Mesh: {fileID: 4300000, guid: 23b9d209178377e40b70696f22c24d73, type: 2}
+--- !u!114 &1315084228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1317240648
 GameObject:
   m_ObjectHideFlags: 0
@@ -43405,6 +45939,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1320766462}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1323059949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485196}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1328900482
 GameObject:
   m_ObjectHideFlags: 0
@@ -44342,6 +46899,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1361325748}
   m_Mesh: {fileID: 4300000, guid: 70058bb944ae80044aa781250af36134, type: 2}
+--- !u!114 &1363604413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1365244230
 GameObject:
   m_ObjectHideFlags: 0
@@ -45356,6 +47936,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1400390689}
   m_Mesh: {fileID: 4300000, guid: a13851a40770ec6408cfdf96635c5eed, type: 2}
+--- !u!114 &1404879524
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 5
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 319d7fd5cddeeda45a1cda5f0434712e, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1406449121
 GameObject:
   m_ObjectHideFlags: 0
@@ -45898,6 +48500,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1433169348}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1436849515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 5
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 319d7fd5cddeeda45a1cda5f0434712e, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1437948505
 GameObject:
   m_ObjectHideFlags: 0
@@ -46169,6 +48793,46 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1441384316}
   m_Mesh: {fileID: 4300000, guid: 6e7e8edb8f2ffe34ea949379ba792b48, type: 2}
+--- !u!1 &1446218839
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1446218840}
+  m_Layer: 0
+  m_Name: ModularSpareParts
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1446218840
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1446218839}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1763066669}
+  - {fileID: 777017929}
+  - {fileID: 436220172}
+  - {fileID: 479662248}
+  - {fileID: 590120372}
+  - {fileID: 398750736}
+  - {fileID: 1749932942}
+  - {fileID: 1177498981}
+  - {fileID: 258439020}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1450550218
 GameObject:
   m_ObjectHideFlags: 0
@@ -46967,6 +49631,50 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1490707314}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1496691866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701297}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 5
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 319d7fd5cddeeda45a1cda5f0434712e, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
+--- !u!114 &1508855076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485194}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 8
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 9b0fd5f21509fa246be3c9e7eed79948, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1517043412
 GameObject:
   m_ObjectHideFlags: 0
@@ -47619,6 +50327,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1532497883}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1543248873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1545586391
 GameObject:
   m_ObjectHideFlags: 0
@@ -51324,6 +54055,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1591308991}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1597993474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1600534567
 GameObject:
   m_ObjectHideFlags: 0
@@ -51504,6 +54258,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1604764133}
   m_Mesh: {fileID: 4300000, guid: a13851a40770ec6408cfdf96635c5eed, type: 2}
+--- !u!114 &1605154456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361218}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1612291156
 GameObject:
   m_ObjectHideFlags: 0
@@ -52084,6 +54861,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1618072878}
   m_Mesh: {fileID: 4300000, guid: ef5fb9a16991ec64ea47baa96570a6ae, type: 2}
+--- !u!114 &1618667290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1620040351
 GameObject:
   m_ObjectHideFlags: 0
@@ -55615,6 +58415,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1708855360}
   m_Mesh: {fileID: 4300000, guid: 415d7d4690689164ca5e2330dae4fd89, type: 2}
+--- !u!114 &1714654392
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 8
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 9b0fd5f21509fa246be3c9e7eed79948, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1720580029
 GameObject:
   m_ObjectHideFlags: 0
@@ -55706,6 +58528,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1720580029}
   m_Mesh: {fileID: 4300000, guid: 6133af64859659849ae4e734d60d280a, type: 2}
+--- !u!114 &1720700886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1726693646
 GameObject:
   m_ObjectHideFlags: 0
@@ -56337,6 +59182,99 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1749713808}
   m_Mesh: {fileID: 4300000, guid: 415d7d4690689164ca5e2330dae4fd89, type: 2}
+--- !u!1001 &1749932941
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1446218840}
+    m_Modifications:
+    - target: {fileID: 8181726853858838900, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+      propertyPath: m_Name
+      value: Spare_Rim_Wartburg
+      objectReference: {fileID: 0}
+    - target: {fileID: 8289828724487196935, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8289828724487196935, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 8289828724487196935, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -12.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8289828724487196935, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 8289828724487196935, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8289828724487196935, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8289828724487196935, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 8289828724487196935, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8289828724487196935, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8289828724487196935, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8181726853858838900, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1749932944}
+  m_SourcePrefab: {fileID: 100100000, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+--- !u!4 &1749932942 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8289828724487196935, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+  m_PrefabInstance: {fileID: 1749932941}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1749932943 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8181726853858838900, guid: a5a91da78c172bb408908279400d6ccc, type: 3}
+  m_PrefabInstance: {fileID: 1749932941}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1749932944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1749932943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1753848122
 GameObject:
   m_ObjectHideFlags: 0
@@ -56607,6 +59545,103 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1762048502}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &1763066668
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1446218840}
+    m_Modifications:
+    - target: {fileID: 2132361628320678959, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132361628320678959, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132361628320678959, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -12.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132361628320678959, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132361628320678959, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132361628320678959, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132361628320678959, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132361628320678959, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132361628320678959, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132361628320678959, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706796198819613918, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+      propertyPath: wear01
+      value: 0.78
+      objectReference: {fileID: 0}
+    - target: {fileID: 8739527690084406379, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+      propertyPath: m_Name
+      value: SpareWornTire_Barkas
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8739527690084406379, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1763066671}
+  m_SourcePrefab: {fileID: 100100000, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+--- !u!4 &1763066669 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2132361628320678959, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+  m_PrefabInstance: {fileID: 1763066668}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1763066670 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8739527690084406379, guid: d03cc0801a11816458ab24b7ae8dfaac, type: 3}
+  m_PrefabInstance: {fileID: 1763066668}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1763066671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1763066670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1769120497
 GameObject:
   m_ObjectHideFlags: 0
@@ -57958,6 +60993,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1817455067}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1820055362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 8
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 9b0fd5f21509fa246be3c9e7eed79948, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1820789698
 GameObject:
   m_ObjectHideFlags: 0
@@ -58048,6 +61105,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1820789698}
   m_Mesh: {fileID: 4300000, guid: a13851a40770ec6408cfdf96635c5eed, type: 2}
+--- !u!114 &1823232277
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 3
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: d6721733218320842bbeadb7f5a958b4, type: 3}
+  - {fileID: 8300000, guid: 97a12dc7a1ceccf4e9dd329921939641, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1823823709
 GameObject:
   m_ObjectHideFlags: 0
@@ -58990,6 +62070,96 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1858467362}
   m_Mesh: {fileID: 4300000, guid: 415d7d4690689164ca5e2330dae4fd89, type: 2}
+--- !u!1 &1862484299
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1862484302}
+  - component: {fileID: 1862484301}
+  - component: {fileID: 1862484300}
+  m_Layer: 0
+  m_Name: GarageFluorescentBar
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!23 &1862484300
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1862484299}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: c8899322a5321ff47ad369c99616751a, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1862484301
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1862484299}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1862484302
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1862484299}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 3.88, z: 0.8}
+  m_LocalScale: {x: 2.2, y: 0.08, z: 0.16}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 937513151}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1863543713
 GameObject:
   m_ObjectHideFlags: 0
@@ -61536,6 +64706,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1941042339}
   m_Mesh: {fileID: 4300000, guid: a895d430675245545af6d9abcca5d3d7, type: 2}
+--- !u!114 &1941654038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1941953175
 GameObject:
   m_ObjectHideFlags: 0
@@ -62310,6 +65503,28 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2128388338}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1951885154
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212485203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 8
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 9b0fd5f21509fa246be3c9e7eed79948, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1955366535
 GameObject:
   m_ObjectHideFlags: 0
@@ -63494,6 +66709,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1981098896}
   m_Mesh: {fileID: 4300000, guid: 415d7d4690689164ca5e2330dae4fd89, type: 2}
+--- !u!114 &1981264248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019701301}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 4
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 0af1cb8713a28a0439aba165b149eb59, type: 3}
+  - {fileID: 8300000, guid: 3382c73547abade4fb78f39584b3179f, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &1984703894
 GameObject:
   m_ObjectHideFlags: 0
@@ -65630,6 +68868,144 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2047484163}
   m_Mesh: {fileID: 4300000, guid: 415d7d4690689164ca5e2330dae4fd89, type: 2}
+--- !u!1 &2048724675
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2048724676}
+  - component: {fileID: 2048724680}
+  - component: {fileID: 2048724679}
+  - component: {fileID: 2048724678}
+  - component: {fileID: 2048724677}
+  m_Layer: 0
+  m_Name: GarageSwingDoor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2048724676
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048724675}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 4.06, y: 0.08, z: 2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 937513151}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2048724677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048724675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7191c5ba280c1d43b016f397a7a9f32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehicleHingedPart
+  displayName: Garage Door
+  panelKind: 0
+  localHingeAxis: {x: 0, y: 1, z: 0}
+  openAngleDeg: -95
+  localCenterOfMass: {x: 0.48, y: 1.04, z: 0}
+  panelMassKg: 22
+  momentOfInertia: 3.5
+  hingeDamping: 10
+  latchAngleThresholdDeg: 3
+  unlatchPopAngleDeg: 0.8
+  gravityTorqueScale: 0
+  vehicleAccelCoupling: 0.35
+  stopBounce: 0.08
+--- !u!65 &2048724678
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048724675}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.96, y: 2.08, z: 0.08}
+  m_Center: {x: 0.48, y: 1.04, z: 0}
+--- !u!23 &2048724679
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048724675}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 348ceb440d2381a4c9a7e1d1ce4f9b58, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &2048724680
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048724675}
+  m_Mesh: {fileID: -2432090755550338912, guid: e97987063f44b3245ba4e06d2de77376, type: 3}
 --- !u!1 &2053000103
 GameObject:
   m_ObjectHideFlags: 0
@@ -67379,6 +70755,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2083963212}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &2094328997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302361228}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331546d707d470a4fa457eefaa663846, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.Interaction::RoadTrip.Interaction.PropImpactAudio
+  material: 5
+  pickupClip: {fileID: 8300000, guid: d6fa186a5c845914ea76432fb7aeb8f4, type: 3}
+  impactClips:
+  - {fileID: 8300000, guid: 319d7fd5cddeeda45a1cda5f0434712e, type: 3}
+  scrapeClip: {fileID: 8300000, guid: 40237d571745a7845ade9ad5b6095079, type: 3}
+  minImpactSpeed: 0.55
+  fullVolumeSpeed: 7
+  volumeScale: 0.85
+  impactCooldown: 0.14
+  pitchRange: {x: 0.92, y: 1.08}
 --- !u!1 &2095350126
 GameObject:
   m_ObjectHideFlags: 0
@@ -67863,7 +71261,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 1, y: 0.08, z: 3.2}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!33 &2100865972
 MeshFilter:
@@ -69256,3 +72654,5 @@ SceneRoots:
   - {fileID: 1863869874}
   - {fileID: 1284239775}
   - {fileID: 439361621}
+  - {fileID: 1302361217}
+  - {fileID: 1446218840}

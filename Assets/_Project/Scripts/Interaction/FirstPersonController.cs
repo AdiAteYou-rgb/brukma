@@ -88,10 +88,14 @@ namespace RoadTrip.Interaction
         private float _smoothedVehicleYaw;
         private bool _isCursorLocked = true;
         private bool _isThirdPerson;
+        private SeatRole _currentSeatRole = SeatRole.Driver;
         private Vector3 _lastVehicleVelocity;
         private Vector3 _cameraGForceOffset;
 
         public bool IsSeated { get; private set; }
+        public SeatRole CurrentSeatRole => _currentSeatRole;
+        public bool IsDriverSeat => IsSeated && _currentSeatRole == SeatRole.Driver;
+        public bool IsPassengerSeat => IsSeated && _currentSeatRole == SeatRole.Passenger;
         public bool IsThirdPerson => _isThirdPerson;
         public bool IsChaseCamera => _isThirdPerson;
         public bool CanEnterVehicle { get; private set; }
@@ -264,7 +268,7 @@ namespace RoadTrip.Interaction
                 ToggleCameraMode();
             }
 
-            bool suppressLook = _grabController != null && (_grabController.IsRotatingHeldObject || _grabController.IsHoldingPanel);
+            bool suppressLook = _grabController != null && (_grabController.IsRotatingHeldObject || _grabController.IsDraggingAnyControl);
             bool isHoldingObject = _grabController != null && _grabController.IsHoldingAnything;
 
             if (_isCursorLocked && !suppressLook)
@@ -371,15 +375,9 @@ namespace RoadTrip.Interaction
             Vector3 velocity = horizontalVel + Vector3.up * _verticalVelocity;
             _cc.Move(velocity * Time.deltaTime);
 
-            bool grabBlocksEnter = _grabController != null &&
-                (_grabController.IsHoldingAnything || _grabController.HasSlotInteractAction || _grabController.IsHoveringFuelCap);
+            // Sitting is strictly triggered by aiming directly at a VehicleSeatSpot ([E/F]), never proximity!
             NearbyVehicle = FindNearestEnterableVehicle();
-            CanEnterVehicle = !grabBlocksEnter && NearbyVehicle != null;
-
-            if (CanEnterVehicle && inputReader.WasInteractPressed())
-            {
-                EnterVehicle();
-            }
+            CanEnterVehicle = false;
         }
 
         private ModularVehicle FindNearestEnterableVehicle()
@@ -453,24 +451,27 @@ namespace RoadTrip.Interaction
                 ToggleCameraMode();
             }
 
-            bool suppressLook = _grabController != null && _grabController.IsHoldingPanel;
+            bool suppressLook = _grabController != null && _grabController.IsDraggingAnyControl;
 
             if (_isCursorLocked && !suppressLook && !_isThirdPerson)
             {
-                Vector2 lookDelta = inputReader.ReadDrivingLook() * mouseSensitivity;
-                _cockpitYaw = Mathf.Clamp(_cockpitYaw + lookDelta.x, -110f, 110f);
-                _cockpitPitch = Mathf.Clamp(_cockpitPitch - lookDelta.y, -55f, 55f);
+                Vector2 lookDelta = _currentSeatRole == SeatRole.Driver ? inputReader.ReadDrivingLook() : inputReader.ReadOnFootLook();
+                lookDelta *= mouseSensitivity;
+                float yawLimit = _currentSeatRole == SeatRole.Passenger ? 130f : 110f;
+                float pitchLimit = _currentSeatRole == SeatRole.Passenger ? 60f : 55f;
+                _cockpitYaw = Mathf.Clamp(_cockpitYaw + lookDelta.x, -yawLimit, yawLimit);
+                _cockpitPitch = Mathf.Clamp(_cockpitPitch - lookDelta.y, -pitchLimit, pitchLimit);
             }
             else if (_isCursorLocked && !suppressLook && _isThirdPerson)
             {
-                Vector2 lookDelta = inputReader.ReadDrivingLook() * mouseSensitivity;
+                Vector2 lookDelta = (_currentSeatRole == SeatRole.Driver ? inputReader.ReadDrivingLook() : inputReader.ReadOnFootLook()) * mouseSensitivity;
                 _vehicleOrbitYaw = Mathf.Repeat(_vehicleOrbitYaw + lookDelta.x + 180f, 360f) - 180f;
                 _vehicleOrbitPitch = Mathf.Clamp(_vehicleOrbitPitch - lookDelta.y, vehicleMinPitch, vehicleMaxPitch);
             }
 
             if (_isThirdPerson)
             {
-                float scrollY = inputReader.ReadDrivingScrollY();
+                float scrollY = _currentSeatRole == SeatRole.Driver ? inputReader.ReadDrivingScrollY() : inputReader.ReadScrollY();
                 if (Mathf.Abs(scrollY) > 0.01f)
                 {
                     _vehicleOrbitDistance = Mathf.Clamp(
@@ -480,7 +481,8 @@ namespace RoadTrip.Interaction
                 }
             }
 
-            if (inputReader.WasExitVehiclePressed())
+            bool blockExit = _grabController != null && _grabController.IsHoveringDismountablePart;
+            if (!blockExit && (_currentSeatRole == SeatRole.Driver ? inputReader.WasExitVehiclePressed() : inputReader.WasDismountKeyPressed()))
             {
                 ExitVehicle();
             }
@@ -508,7 +510,9 @@ namespace RoadTrip.Interaction
                 return;
             }
 
-            Transform seat = activeVehicle.DriverSeatAnchor != null ? activeVehicle.DriverSeatAnchor : activeVehicle.transform;
+            Transform seat = (_currentSeatRole == SeatRole.Passenger && activeVehicle.PassengerSeatAnchor != null)
+                ? activeVehicle.PassengerSeatAnchor
+                : (activeVehicle.DriverSeatAnchor != null ? activeVehicle.DriverSeatAnchor : activeVehicle.transform);
 
             // Compute subtle G-force head sway inside the cabin.
             Vector3 currentVel = activeVehicle.Body != null ? activeVehicle.Body.linearVelocity : Vector3.zero;
@@ -588,7 +592,11 @@ namespace RoadTrip.Interaction
 
         public void EnterVehicle()
         {
-            ModularVehicle target = NearbyVehicle != null ? NearbyVehicle : activeVehicle;
+            EnterVehicle(NearbyVehicle != null ? NearbyVehicle : activeVehicle, SeatRole.Driver);
+        }
+
+        public void EnterVehicle(ModularVehicle target, SeatRole role)
+        {
             if (target == null)
             {
                 return;
@@ -598,6 +606,7 @@ namespace RoadTrip.Interaction
             _grabController?.DropHeldObject();
 
             IsSeated = true;
+            _currentSeatRole = role;
             CanEnterVehicle = false;
             _cockpitYaw = 0f;
             _cockpitPitch = 0f;
@@ -615,12 +624,24 @@ namespace RoadTrip.Interaction
             }
 
             UpdatePlayerVisualVisibility();
-            inputReader.SetMode(ControlMode.Driving);
 
-            if (vehicleInputBridge != null)
+            if (role == SeatRole.Driver)
             {
-                vehicleInputBridge.TargetVehicle = activeVehicle;
-                vehicleInputBridge.IsActiveDriver = true;
+                inputReader.SetMode(ControlMode.Driving);
+                if (vehicleInputBridge != null)
+                {
+                    vehicleInputBridge.TargetVehicle = activeVehicle;
+                    vehicleInputBridge.IsActiveDriver = true;
+                }
+            }
+            else
+            {
+                // Passenger seat keeps OnFoot controls so WASD never drives the vehicle.
+                inputReader.SetMode(ControlMode.OnFoot);
+                if (vehicleInputBridge != null)
+                {
+                    vehicleInputBridge.IsActiveDriver = false;
+                }
             }
 
             if (floatingOrigin != null)
@@ -646,7 +667,9 @@ namespace RoadTrip.Interaction
 
         public void ExitVehicle()
         {
+            SeatRole exitingRole = _currentSeatRole;
             IsSeated = false;
+            _currentSeatRole = SeatRole.Driver;
 
             if (vehicleInputBridge != null)
             {
@@ -658,7 +681,12 @@ namespace RoadTrip.Interaction
             Vector3 exitPos = transform.position;
             Quaternion exitRot = transform.rotation;
 
-            if (activeVehicle != null && activeVehicle.ExitDoorAnchor != null)
+            if (activeVehicle != null && exitingRole == SeatRole.Passenger)
+            {
+                exitPos = activeVehicle.transform.position + activeVehicle.transform.right * 1.85f + Vector3.up * 0.15f;
+                exitRot = Quaternion.Euler(0f, activeVehicle.transform.eulerAngles.y, 0f);
+            }
+            else if (activeVehicle != null && activeVehicle.ExitDoorAnchor != null)
             {
                 exitPos = activeVehicle.ExitDoorAnchor.position;
                 exitRot = Quaternion.Euler(0f, activeVehicle.transform.eulerAngles.y, 0f);

@@ -122,6 +122,36 @@ namespace RoadTrip.Editor
                 EditorUtility.SetDirty(caps[i]);
             }
 
+            AudioClip clickClip = LoadClip("Engine/vehicle_ignition_click.wav");
+            VehicleLightingController vlc = root.GetComponent<VehicleLightingController>();
+            if (vlc != null)
+            {
+                vlc.ConfigureAudio(clickClip);
+                EditorUtility.SetDirty(vlc);
+            }
+
+            VehicleWindowController[] wins = root.GetComponentsInChildren<VehicleWindowController>(true);
+            for (int i = 0; i < wins.Length; i++)
+            {
+                wins[i].ConfigureAudio(clickClip);
+                EditorUtility.SetDirty(wins[i]);
+            }
+
+            AudioClip seatRatchet = LoadClip("DoorsAndCaps/door_open_latch.wav");
+            VehicleSeatSpot[] seatSpots = root.GetComponentsInChildren<VehicleSeatSpot>(true);
+            for (int i = 0; i < seatSpots.Length; i++)
+            {
+                seatSpots[i].ConfigureAudio(seatRatchet);
+                EditorUtility.SetDirty(seatSpots[i]);
+            }
+
+            VehicleInteractiveControl[] ctrls = root.GetComponentsInChildren<VehicleInteractiveControl>(true);
+            for (int i = 0; i < ctrls.Length; i++)
+            {
+                // Keep existing vehicle reference & kind; audio is played via VehicleAudioController or UI click.
+                EditorUtility.SetDirty(ctrls[i]);
+            }
+
             DriverSeatController seat = root.GetComponent<DriverSeatController>();
             if (seat != null)
             {

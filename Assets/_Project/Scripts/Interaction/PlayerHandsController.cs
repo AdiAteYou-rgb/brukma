@@ -302,9 +302,68 @@ namespace RoadTrip.Interaction
             float rightTargetCurl = isThirdPerson ? 0.20f : 0.18f;
 
             VehicleHingedPart heldPanel = grabController != null ? grabController.HeldPanel : null;
+            SideMirrorPart heldMirror = grabController != null ? grabController.HeldMirror : null;
+            VehicleWindowController heldWindow = grabController != null ? grabController.HeldWindow : null;
+            VehicleSeatSpot heldSeat = grabController != null ? grabController.HeldSeat : null;
             GrabbableProp heldProp = grabController != null ? grabController.HeldProp : null;
 
-            if (heldPanel != null)
+            if (heldSeat != null)
+            {
+                Vector3 grabPos = heldSeat.GetWorldGrabPoint();
+                ComputeSurfaceAlignedHandPose(rightShoulder, grabPos, refUp, refUp, refForward, out rightTargetWrist, out rightTargetRot);
+                rightTargetGrab = grabPos;
+                rightTargetCurl = 0.72f;
+                rightActive = true;
+            }
+            else if (heldMirror != null)
+            {
+                Vector3 grabPos = heldMirror.GetWorldAdjustPoint();
+                bool useLeft = isSeated && vehicle != null && vehicle.DriverSeatAnchor != null &&
+                    vehicle.DriverSeatAnchor.InverseTransformPoint(grabPos).x < 0f;
+                if (useLeft)
+                {
+                    ComputeSurfaceAlignedHandPose(leftShoulder, grabPos, refForward, refUp, refForward, out leftTargetWrist, out leftTargetRot);
+                    leftTargetGrab = grabPos;
+                    leftTargetCurl = 0.62f;
+                    leftActive = true;
+                }
+                else
+                {
+                    ComputeSurfaceAlignedHandPose(rightShoulder, grabPos, refForward, refUp, refForward, out rightTargetWrist, out rightTargetRot);
+                    rightTargetGrab = grabPos;
+                    rightTargetCurl = 0.62f;
+                    rightActive = true;
+                }
+            }
+            else if (heldWindow != null)
+            {
+                Vector3 grabPos = heldWindow.GetWorldGrabPoint();
+                bool useLeft = isSeated && vehicle != null && vehicle.DriverSeatAnchor != null &&
+                    vehicle.DriverSeatAnchor.InverseTransformPoint(grabPos).x < 0f;
+                if (useLeft)
+                {
+                    ComputeSurfaceAlignedHandPose(leftShoulder, grabPos, -refRight, refUp, refForward, out leftTargetWrist, out leftTargetRot);
+                    leftTargetGrab = grabPos;
+                    leftTargetCurl = 0.68f;
+                    leftActive = true;
+                }
+                else
+                {
+                    ComputeSurfaceAlignedHandPose(rightShoulder, grabPos, refRight, refUp, refForward, out rightTargetWrist, out rightTargetRot);
+                    rightTargetGrab = grabPos;
+                    rightTargetCurl = 0.68f;
+                    rightActive = true;
+                }
+            }
+            else if (grabController != null && (Time.unscaledTime - grabController.LastControlInteractTime) < 0.28f)
+            {
+                Vector3 grabPos = grabController.LastControlInteractPoint;
+                ComputeSurfaceAlignedHandPose(rightShoulder, grabPos, -refForward, refUp, refForward, out rightTargetWrist, out rightTargetRot);
+                rightTargetGrab = grabPos;
+                rightTargetCurl = 0.70f;
+                rightActive = true;
+            }
+            else if (heldPanel != null)
             {
                 Vector3 grabPos = heldPanel.GetWorldGrabPoint();
                 Vector3 grabNormal = heldPanel.GetWorldGrabNormal();
@@ -424,8 +483,8 @@ namespace RoadTrip.Interaction
                 }
             }
 
-            // Seated cockpit idle: left hand grips steering wheel; right hand reaches onto the column shift knob while shifting.
-            if (isSeated && !isThirdPerson && vehicle != null)
+            // Seated cockpit idle (DRIVER seat only): left hand grips steering wheel; right hand reaches onto the column shift knob while shifting.
+            if (isSeated && fpsController != null && fpsController.IsDriverSeat && !isThirdPerson && vehicle != null)
             {
                 if (!leftActive && vehicle.TryGetSteeringWheelGripPose(true, out Vector3 lwPos, out Vector3 lwFwd, out Vector3 lwUp))
                 {

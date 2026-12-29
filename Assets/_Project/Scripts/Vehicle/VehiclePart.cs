@@ -5,7 +5,7 @@ namespace RoadTrip.Vehicle
 {
     /// <summary>
     /// Base class for any physical vehicle component that can be picked up loosely in the world
-    /// and snapped into a compatible VehiclePartSlot on a ModularVehicle.
+    /// and snapped into a compatible VehiclePartSlot on a ModularVehicle (or nested slot on another VehiclePart).
     /// </summary>
     public class VehiclePart : MonoBehaviour
     {
@@ -31,7 +31,22 @@ namespace RoadTrip.Vehicle
 
         public virtual string GetSpecsSummary()
         {
-            return $"{MassKg:0} kg";
+            return $"{MassKg:0.#} kg";
+        }
+
+        public float GetTotalMassWithChildren()
+        {
+            float total = Mathf.Max(0.1f, MassKg);
+            VehiclePartSlot[] childSlots = GetComponentsInChildren<VehiclePartSlot>(true);
+            for (int i = 0; i < childSlots.Length; i++)
+            {
+                VehiclePartSlot s = childSlots[i];
+                if (s != null && s.IsOccupied && s.MountedPart != null && s.MountedPart != this)
+                {
+                    total += Mathf.Max(0.1f, s.MountedPart.MassKg);
+                }
+            }
+            return total;
         }
 
         public void ConfigurePart(
@@ -48,11 +63,24 @@ namespace RoadTrip.Vehicle
             mountLocalEulerOffset = mountEulerOffset;
         }
 
+        public void RefreshLooseRigidbodyMass()
+        {
+            if (IsMounted)
+            {
+                return;
+            }
+
+            if (TryGetComponent<Rigidbody>(out var rb))
+            {
+                rb.mass = GetTotalMassWithChildren();
+            }
+        }
+
         internal void AttachToSlot(VehiclePartSlot slot)
         {
             CurrentSlot = slot;
 
-            // Remove any loose Rigidbody so this part's collider joins the vehicle's single compound body.
+            // Remove only THIS part's Rigidbody so its colliders join the parent/vehicle's compound body.
             if (TryGetComponent<Rigidbody>(out var existingRb))
             {
                 if (Application.isPlaying)
@@ -73,6 +101,7 @@ namespace RoadTrip.Vehicle
                 transform.localRotation = Quaternion.Euler(mountLocalEulerOffset);
             }
 
+            OnAttachedToSlot(slot);
             Mounted?.Invoke(slot);
         }
 
@@ -84,13 +113,15 @@ namespace RoadTrip.Vehicle
             transform.SetParent(null, worldPositionStays: true);
             transform.SetPositionAndRotation(worldPos, worldRot);
 
+            OnDetachedFromSlot(oldSlot);
+
             Rigidbody rb = GetComponent<Rigidbody>();
             if (rb == null)
             {
                 rb = gameObject.AddComponent<Rigidbody>();
             }
 
-            rb.mass = MassKg;
+            rb.mass = GetTotalMassWithChildren();
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.useGravity = true;
@@ -99,5 +130,21 @@ namespace RoadTrip.Vehicle
             Detached?.Invoke(oldSlot);
             return rb;
         }
+
+        protected void SetMountedTriggerMode(bool asTrigger)
+        {
+            Collider[] cols = GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < cols.Length; i++)
+            {
+                Collider c = cols[i];
+                if (c == null) continue;
+                // Never modify child VehiclePartSlot trigger volumes.
+                if (c.GetComponent<VehiclePartSlot>() != null) continue;
+                c.isTrigger = asTrigger;
+            }
+        }
+
+        internal virtual void OnAttachedToSlot(VehiclePartSlot slot) { }
+        internal virtual void OnDetachedFromSlot(VehiclePartSlot oldSlot) { }
     }
 }

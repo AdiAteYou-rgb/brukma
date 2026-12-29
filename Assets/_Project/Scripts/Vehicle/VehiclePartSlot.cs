@@ -4,8 +4,9 @@ using UnityEngine;
 namespace RoadTrip.Vehicle
 {
     /// <summary>
-    /// Spatial mounting slot on a ModularVehicle (e.g., Engine Bay, Radiator, Battery).
-    /// Enforces part-type matching, single occupancy, and optional access panel checks (e.g., open hood).
+    /// Spatial mounting slot on a ModularVehicle or nested inside another VehiclePart
+    /// (e.g., TireSlot &amp; HubcapSlot inside WheelRimPart, SideMirrorSlot inside DoorPart).
+    /// Enforces part-type matching, single occupancy, and optional access panel checks.
     /// </summary>
     public sealed class VehiclePartSlot : MonoBehaviour
     {
@@ -15,9 +16,10 @@ namespace RoadTrip.Vehicle
         [SerializeField] private Transform mountPoint;
         [SerializeField] private VehicleHingedPart requiredOpenPanel;
         [SerializeField, Range(0.05f, 0.95f)] private float minPanelOpenNormalized = 0.25f;
-        [SerializeField, Min(0.2f)] private float snapRadius = 0.85f;
+        [SerializeField, Min(0.15f)] private float snapRadius = 0.85f;
         [SerializeField] private Vector3 detachLocalOffset = new Vector3(0f, 0.26f, 0f);
         [SerializeField] private VehiclePart initialMountedPart;
+        [SerializeField] private bool isLeftSideSlot;
 
         private bool _initialized;
 
@@ -26,11 +28,12 @@ namespace RoadTrip.Vehicle
         public Transform MountPoint => mountPoint != null ? mountPoint : transform;
         public VehicleHingedPart RequiredOpenPanel => requiredOpenPanel;
         public float SnapRadius => snapRadius;
+        public bool IsLeftSideSlot => isLeftSideSlot;
         public VehiclePart MountedPart { get; private set; }
         public bool IsOccupied => MountedPart != null;
         public bool IsAccessible => requiredOpenPanel == null || requiredOpenPanel.OpenNormalized >= minPanelOpenNormalized;
         public string RequiredPanelName => requiredOpenPanel != null ? requiredOpenPanel.DisplayName : null;
-        public ModularVehicle OwnerVehicle { get; private set; }
+        public ModularVehicle OwnerVehicle => GetComponentInParent<ModularVehicle>();
 
         public event Action<VehiclePartSlot, VehiclePart> PartMounted;
         public event Action<VehiclePartSlot, VehiclePart> PartDetached;
@@ -48,7 +51,6 @@ namespace RoadTrip.Vehicle
             }
 
             _initialized = true;
-            OwnerVehicle = GetComponentInParent<ModularVehicle>();
             if (mountPoint == null)
             {
                 mountPoint = transform;
@@ -68,15 +70,17 @@ namespace RoadTrip.Vehicle
             VehicleHingedPart panel,
             float radius,
             Vector3 detachOffset,
-            VehiclePart initialPart)
+            VehiclePart initialPart,
+            bool leftSide = false)
         {
             slotName = name;
             acceptedPartType = type;
             mountPoint = mount != null ? mount : transform;
             requiredOpenPanel = panel;
-            snapRadius = Mathf.Max(0.2f, radius);
+            snapRadius = Mathf.Max(0.15f, radius);
             detachLocalOffset = detachOffset;
             initialMountedPart = initialPart;
+            isLeftSideSlot = leftSide;
         }
 
         public bool CanAcceptPart(VehiclePart part, out string blockedReason)
@@ -86,6 +90,13 @@ namespace RoadTrip.Vehicle
             if (part == null)
             {
                 blockedReason = "No part selected";
+                return false;
+            }
+
+            // Never allow mounting a part into a slot inside itself.
+            if (transform.IsChildOf(part.transform))
+            {
+                blockedReason = "Cannot mount part onto itself";
                 return false;
             }
 
@@ -138,6 +149,11 @@ namespace RoadTrip.Vehicle
                 return false;
             }
 
+            if (transform.IsChildOf(part.transform))
+            {
+                return false;
+            }
+
             if (!ignoreAccessCheck && !IsAccessible)
             {
                 return false;
@@ -150,6 +166,7 @@ namespace RoadTrip.Vehicle
 
             MountedPart = part;
             part.AttachToSlot(this);
+            NotifyOwnerMassChanged();
             PartMounted?.Invoke(this, part);
             return true;
         }
@@ -177,8 +194,26 @@ namespace RoadTrip.Vehicle
             Quaternion worldRot = part.transform.rotation;
 
             part.DetachFromSlot(worldPos, worldRot);
+            NotifyOwnerMassChanged();
             PartDetached?.Invoke(this, part);
             return part;
+        }
+
+        private void NotifyOwnerMassChanged()
+        {
+            ModularVehicle v = OwnerVehicle;
+            if (v != null)
+            {
+                v.RecalculateMassProperties();
+                return;
+            }
+
+            // If this slot is nested on a loose VehiclePart (e.g., TireSlot on a loose rim), update its Rigidbody mass.
+            VehiclePart parentPart = GetComponentInParent<VehiclePart>();
+            if (parentPart != null)
+            {
+                parentPart.RefreshLooseRigidbodyMass();
+            }
         }
     }
 }

@@ -42,6 +42,18 @@ namespace RoadTrip.Interaction
         private VehicleHingedPart _heldPanel;
         private FuelCapController _hoveredFuelCap;
         private Collider _hoveredFuelCollider;
+        private SideMirrorPart _hoveredMirror;
+        private SideMirrorPart _heldMirror;
+        private VehicleWindowController _hoveredWindow;
+        private VehicleWindowController _heldWindow;
+        private VehicleInteractiveControl _hoveredControl;
+        private VehicleInteractiveControl _heldHornControl;
+        private CarRadioPart _hoveredRadio;
+        private Collider _hoveredRadioCollider;
+        private HeadlightPart _hoveredHeadlight;
+        private VehicleSeatSpot _hoveredSeatSpot;
+        private VehicleSeatSpot _heldSeat;
+        private VehiclePart _hoveredDismountablePart;
         private FluidContainer _heldFluidContainer;
         private bool _isPouring;
         private FluidContainer _pourTargetContainer;
@@ -72,8 +84,19 @@ namespace RoadTrip.Interaction
 
         public bool IsHoldingObject => _heldProp != null;
         public bool IsHoldingPanel => _heldPanel != null;
-        public bool IsHoldingAnything => _heldProp != null || _heldPanel != null;
+        public bool IsHoldingMirror => _heldMirror != null;
+        public bool IsHoldingWindow => _heldWindow != null;
+        public bool IsHoldingSeat => _heldSeat != null;
+        public bool IsDraggingAnyControl => _heldPanel != null || _heldMirror != null || _heldWindow != null || _heldSeat != null;
+        public bool IsHoldingAnything => _heldProp != null || _heldPanel != null || _heldMirror != null || _heldWindow != null || _heldSeat != null;
         public bool IsHoveringFuelCap => _hoveredFuelCap != null;
+        public bool IsHoveringSpecialInteractive => _hoveredControl != null || _hoveredRadio != null || _hoveredWindow != null || _hoveredMirror != null || _hoveredHeadlight != null || _hoveredSeatSpot != null;
+        public bool IsHoveringDismountablePart => _hoveredDismountablePart != null && _hoveredDismountablePart.IsMounted;
+        public SideMirrorPart HeldMirror => _heldMirror;
+        public VehicleWindowController HeldWindow => _heldWindow;
+        public VehicleSeatSpot HeldSeat => _heldSeat;
+        public float LastControlInteractTime { get; private set; } = -100f;
+        public Vector3 LastControlInteractPoint { get; private set; }
         public bool IsPouring => _isPouring;
         public string PourTargetSummary => _pourTargetContainer != null ? _pourTargetContainer.FormatMixtureSummary() : null;
         public VehicleHingedPart HeldPanel => _heldPanel;
@@ -94,6 +117,26 @@ namespace RoadTrip.Interaction
                 if (_hoveredFuelCap != null && _hoveredFuelCap.TargetContainer != null)
                 {
                     return _hoveredFuelCap.TargetContainer.FormatMixtureSummary();
+                }
+
+                if (_hoveredRadio != null)
+                {
+                    return _hoveredRadio.GetSpecsSummary();
+                }
+
+                if (_hoveredMirror != null)
+                {
+                    return _hoveredMirror.GetSpecsSummary();
+                }
+
+                if (_hoveredHeadlight != null)
+                {
+                    return _hoveredHeadlight.GetSpecsSummary();
+                }
+
+                if (_hoveredDismountablePart != null)
+                {
+                    return _hoveredDismountablePart.GetSpecsSummary();
                 }
 
                 if (_hoveredProp != null && _hoveredProp.AttachedPart != null)
@@ -137,6 +180,28 @@ namespace RoadTrip.Interaction
         {
             get
             {
+                if (_hoveredControl != null)
+                {
+                    return _hoveredControl.GetHoverPrompt();
+                }
+
+                if (_hoveredRadio != null)
+                {
+                    return _hoveredRadio.GetHoverPrompt(_hoveredRadioCollider);
+                }
+
+                if (_hoveredWindow != null)
+                {
+                    return _hoveredWindow.GetHoverPrompt();
+                }
+
+                if (_hoveredMirror != null)
+                {
+                    return _hoveredMirror.IsMounted
+                        ? $"[LMB] + Mouse: Adjust {_hoveredMirror.DisplayName}  |  [F] Dismount"
+                        : $"[LMB] Pick up {_hoveredMirror.DisplayName}";
+                }
+
                 if (_hoveredFuelCap != null)
                 {
                     return _hoveredFuelCap.GetHoverPrompt(_hoveredFuelCollider);
@@ -144,7 +209,22 @@ namespace RoadTrip.Interaction
 
                 if (_hoveredPanel != null)
                 {
-                    return $"[LMB] + Mouse: Open/Close {_hoveredPanel.DisplayName}";
+                    bool canDismount = _hoveredPanel.TryGetComponent<DoorPart>(out var dp) && dp.IsMounted;
+                    return canDismount
+                        ? $"[LMB] + Mouse: Open/Close {_hoveredPanel.DisplayName}  |  [F] Dismount"
+                        : $"[LMB] + Mouse: Open/Close {_hoveredPanel.DisplayName}";
+                }
+
+                if (_hoveredHeadlight != null)
+                {
+                    return _hoveredHeadlight.IsMounted
+                        ? $"[LMB] Toggle {_hoveredHeadlight.DisplayName}  |  [F] Dismount"
+                        : $"[LMB] Pick up {_hoveredHeadlight.DisplayName}";
+                }
+
+                if (_hoveredSeatSpot != null)
+                {
+                    return _hoveredSeatSpot.GetHoverPrompt();
                 }
 
                 if (_hoveredProp != null)
@@ -156,7 +236,7 @@ namespace RoadTrip.Interaction
 
                     if (_hoveredProp.AttachedPart != null && _hoveredProp.AttachedPart.IsMounted)
                     {
-                        return $"[LMB] Detach & Pick up {_hoveredProp.DisplayName}";
+                        return $"[LMB / F] Detach & Pick up {_hoveredProp.DisplayName}";
                     }
 
                     return $"[LMB] Pick up {_hoveredProp.DisplayName}";
@@ -170,6 +250,21 @@ namespace RoadTrip.Interaction
         {
             get
             {
+                if (_heldSeat != null)
+                {
+                    return $"Sliding: {(_heldSeat.Role == SeatRole.Driver ? "Driver" : "Passenger")} Seat  (Move Mouse: Fore/Aft | Release [LMB])";
+                }
+
+                if (_heldMirror != null)
+                {
+                    return $"Adjusting: {_heldMirror.DisplayName}  (Move Mouse: Rotate Mirror | Release [LMB])";
+                }
+
+                if (_heldWindow != null)
+                {
+                    return $"Adjusting: {_heldWindow.DisplayName}  (Move Mouse | Release [LMB])";
+                }
+
                 if (_heldPanel != null)
                 {
                     return $"Dragging: {_heldPanel.DisplayName}  (Move Mouse: Open/Close | Release [LMB])";
@@ -195,6 +290,11 @@ namespace RoadTrip.Interaction
                     if (!string.IsNullOrEmpty(_blockedSlotMessage))
                     {
                         return $"{_blockedSlotMessage}  ([LMB] Drop)";
+                    }
+
+                    if (_heldProp.AttachedPart is HeadlightPart)
+                    {
+                        return $"Holding: {_heldProp.DisplayName}  ([RMB] Toggle Light | [LMB] Drop | [R] Rotate)";
                     }
 
                     return $"Holding: {_heldProp.DisplayName}  ([LMB] Drop | [MMB/R] Rotate | [Scroll] Distance)";
@@ -267,21 +367,93 @@ namespace RoadTrip.Interaction
                 DropHeldProp();
             }
 
-            if (isSeated && isThirdPerson && _heldPanel != null)
+            if (isSeated && isThirdPerson && IsDraggingAnyControl)
             {
                 ReleaseHeldPanel();
+                ReleaseHeldMirror();
+                ReleaseHeldWindow();
+                ReleaseHeldSeat();
+            }
+
+            // Keyboard [L] headlight toggle only for Driver seat or on-foot aiming directly at a vehicle.
+            // Passenger seat intentionally has ZERO keyboard driving controls!
+            if (inputReader.WasToggleHeadlightsPressed())
+            {
+                if (fpsController != null && fpsController.IsDriverSeat)
+                {
+                    fpsController.ActiveVehicle?.CycleHeadlights();
+                }
+                else if (!isSeated)
+                {
+                    FindHoveredOrNearbyVehicle()?.CycleHeadlights();
+                }
+            }
+
+            // Release active horn button when LMB is released.
+            if (_heldHornControl != null && (!inputReader.IsGrabHeld() || inputReader.WasGrabReleased()))
+            {
+                _heldHornControl.SetHeld(false);
+                _heldHornControl = null;
             }
 
             if (!canInteractWithProps && !canInteractWithPanels)
             {
-                _hoveredProp = null;
-                _hoveredPanel = null;
-                _blockedDetachMessage = null;
+                ClearHoverState();
                 ClearSlotCandidate();
                 return;
             }
 
-            if (_heldPanel != null)
+            if (_heldSeat != null)
+            {
+                ClearSlotCandidate();
+                if (!inputReader.IsGrabHeld() || inputReader.WasGrabReleased())
+                {
+                    ReleaseHeldSeat();
+                }
+                else
+                {
+                    Vector2 mouseDelta = isSeated
+                        ? (fpsController != null && fpsController.IsDriverSeat ? inputReader.ReadDrivingLook() : inputReader.ReadOnFootLook())
+                        : inputReader.ReadOnFootLook();
+                    if (mouseDelta.sqrMagnitude > 0.0001f)
+                    {
+                        _heldSeat.ApplyMouseDrag(mouseDelta, playerCamera, 0.0022f);
+                    }
+                }
+            }
+            else if (_heldMirror != null)
+            {
+                ClearSlotCandidate();
+                if (!inputReader.IsGrabHeld() || inputReader.WasGrabReleased())
+                {
+                    ReleaseHeldMirror();
+                }
+                else
+                {
+                    Vector2 mouseDelta = isSeated ? inputReader.ReadDrivingLook() : inputReader.ReadOnFootLook();
+                    if (mouseDelta.sqrMagnitude > 0.0001f)
+                    {
+                        _heldMirror.ApplyMouseDrag(mouseDelta, 0.28f);
+                    }
+                }
+            }
+            else if (_heldWindow != null)
+            {
+                ClearSlotCandidate();
+                if (!inputReader.IsGrabHeld() || inputReader.WasGrabReleased())
+                {
+                    ReleaseHeldWindow();
+                }
+                else
+                {
+                    Vector2 mouseDelta = isSeated ? inputReader.ReadDrivingLook() : inputReader.ReadOnFootLook();
+                    if (mouseDelta.sqrMagnitude > 0.0001f)
+                    {
+                        _heldWindow.ApplyMouseDrag(mouseDelta, playerCamera, 0.0055f);
+                    }
+                }
+            }
+            else if (_heldPanel != null)
             {
                 ClearSlotCandidate();
                 if (!_isScriptedPanelGrab && (!inputReader.IsGrabHeld() || inputReader.WasGrabReleased()))
@@ -321,6 +493,11 @@ namespace RoadTrip.Interaction
                 UpdateSlotCandidate();
                 UpdatePouring();
 
+                if (_heldProp.AttachedPart is HeadlightPart heldHl && inputReader.WasAltActionPressedAny())
+                {
+                    heldHl.ToggleStandalone();
+                }
+
                 if (_candidateSlot != null && (inputReader.WasGrabPressed() || inputReader.WasInteractPressed()))
                 {
                     MountHeldPartIntoCandidateSlot();
@@ -335,15 +512,108 @@ namespace RoadTrip.Interaction
                 StopPouringVisuals();
                 ClearSlotCandidate();
                 UpdateHoverRaycast(canInteractWithProps, canInteractWithPanels);
-                if (inputReader.WasGrabPressed())
+
+                // Scroll adjusts hovered radio knobs.
+                if (_hoveredRadio != null)
                 {
-                    if (_hoveredFuelCap != null)
+                    float scrollY = inputReader.ReadAnyScrollY();
+                    if (Mathf.Abs(scrollY) > 0.05f)
                     {
+                        _hoveredRadio.InteractSubControl(_hoveredRadioCollider, scrollY > 0f ? 1 : -1);
+                        LastControlInteractTime = Time.unscaledTime;
+                        LastControlInteractPoint = _hoveredHitPoint;
+                    }
+                }
+
+                // [F] dismounts any mounted VehiclePart under cursor (mirrors, headlights, doors, flatbed sides, radios, wheels, tires, hubcaps, engines).
+                if (!isSeated && _hoveredDismountablePart != null && _hoveredDismountablePart.IsMounted && inputReader.WasDismountKeyPressed())
+                {
+                    if (_hoveredDismountablePart.CurrentSlot != null)
+                    {
+                        if (_hoveredDismountablePart.CurrentSlot.CanDetachPart(out string reason))
+                        {
+                            VehiclePart detached = _hoveredDismountablePart.CurrentSlot.DetachPart(applyDetachOffset: true);
+                            if (detached != null && detached.TryGetComponent<GrabbableProp>(out var gp))
+                            {
+                                gp.EnsureBody();
+                                PickUp(gp, _hoveredHitPoint, _hoveredHitNormal);
+                            }
+                        }
+                        else
+                        {
+                            _blockedDetachMessage = reason;
+                        }
+                    }
+                }
+                // [E] or [F] sits in a hovered Driver or Passenger seat spot (or switches seats inside the cab!).
+                else if (_hoveredSeatSpot != null && (inputReader.WasSitKeyPressed() || inputReader.WasDismountKeyPressed()))
+                {
+                    ModularVehicle seatVeh = _hoveredSeatSpot.OwnerVehicle;
+                    if (seatVeh != null && fpsController != null)
+                    {
+                        fpsController.EnterVehicle(seatVeh, _hoveredSeatSpot.Role);
+                    }
+                }
+                else if (inputReader.WasGrabPressed())
+                {
+                    if (_hoveredControl != null)
+                    {
+                        LastControlInteractTime = Time.unscaledTime;
+                        LastControlInteractPoint = _hoveredHitPoint;
+                        if (_hoveredControl.ControlKind == VehicleControlKind.Horn)
+                        {
+                            _heldHornControl = _hoveredControl;
+                            _heldHornControl.SetHeld(true);
+                        }
+                        else
+                        {
+                            _hoveredControl.TriggerInteract();
+                        }
+                    }
+                    else if (_hoveredRadio != null)
+                    {
+                        LastControlInteractTime = Time.unscaledTime;
+                        LastControlInteractPoint = _hoveredHitPoint;
+                        _hoveredRadio.InteractSubControl(_hoveredRadioCollider, 0);
+                    }
+                    else if (_hoveredWindow != null)
+                    {
+                        _heldWindow = _hoveredWindow;
+                        _heldWindow.BeginDrag(_hoveredHitPoint);
+                    }
+                    else if (_hoveredSeatSpot != null)
+                    {
+                        _heldSeat = _hoveredSeatSpot;
+                        _heldSeat.BeginDrag(_hoveredHitPoint);
+                    }
+                    else if (_hoveredMirror != null && _hoveredMirror.IsMounted)
+                    {
+                        _heldMirror = _hoveredMirror;
+                        _heldMirror.BeginAdjust(_hoveredHitPoint);
+                    }
+                    else if (_hoveredMirror != null && !_hoveredMirror.IsMounted && canInteractWithProps)
+                    {
+                        TryPickUpSpecificPart(_hoveredMirror);
+                    }
+                    else if (_hoveredFuelCap != null)
+                    {
+                        LastControlInteractTime = Time.unscaledTime;
+                        LastControlInteractPoint = _hoveredHitPoint;
                         _hoveredFuelCap.ToggleInteraction(_hoveredFuelCollider);
                     }
                     else if (_hoveredPanel != null)
                     {
                         GrabPanel(_hoveredPanel, _hoveredHitPoint, _hoveredHitNormal);
+                    }
+                    else if (_hoveredHeadlight != null && _hoveredHeadlight.IsMounted)
+                    {
+                        LastControlInteractTime = Time.unscaledTime;
+                        LastControlInteractPoint = _hoveredHitPoint;
+                        _hoveredHeadlight.ToggleStandalone();
+                    }
+                    else if (_hoveredHeadlight != null && !_hoveredHeadlight.IsMounted && canInteractWithProps)
+                    {
+                        TryPickUpSpecificPart(_hoveredHeadlight);
                     }
                     else if (_hoveredProp != null)
                     {
@@ -620,7 +890,7 @@ namespace RoadTrip.Interaction
                 }
 
                 VehiclePartSlot slot = col.GetComponentInParent<VehiclePartSlot>();
-                if (slot == null || slot.AcceptedPartType != heldPart.PartType)
+                if (slot == null || slot.AcceptedPartType != heldPart.PartType || slot.transform.IsChildOf(heldPart.transform))
                 {
                     continue;
                 }
@@ -766,15 +1036,42 @@ namespace RoadTrip.Interaction
             }
         }
 
-        private void UpdateHoverRaycast(bool allowProps, bool allowPanels)
+        private void ClearHoverState()
         {
             _hoveredProp = null;
             _hoveredPanel = null;
             _hoveredFuelCap = null;
             _hoveredFuelCollider = null;
+            _hoveredMirror = null;
+            _hoveredWindow = null;
+            _hoveredControl = null;
+            _hoveredRadio = null;
+            _hoveredRadioCollider = null;
+            _hoveredHeadlight = null;
+            _hoveredSeatSpot = null;
+            _hoveredDismountablePart = null;
             _blockedDetachMessage = null;
             _hoveredHitPoint = Vector3.zero;
             _hoveredHitNormal = Vector3.zero;
+        }
+
+        private ModularVehicle FindHoveredOrNearbyVehicle()
+        {
+            if (playerCamera != null)
+            {
+                Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
+                if (Physics.Raycast(ray, out RaycastHit hit, 8f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    ModularVehicle v = hit.collider.GetComponentInParent<ModularVehicle>();
+                    if (v != null) return v;
+                }
+            }
+            return fpsController != null ? fpsController.NearbyVehicle : null;
+        }
+
+        private void UpdateHoverRaycast(bool allowProps, bool allowPanels)
+        {
+            ClearHoverState();
 
             bool isSeated = fpsController != null && fpsController.IsSeated;
             bool isThirdPerson = fpsController != null && fpsController.IsThirdPerson;
@@ -783,7 +1080,7 @@ namespace RoadTrip.Interaction
                 : reachDistance;
 
             Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
-            int hitCount = Physics.RaycastNonAlloc(ray, _hoverHitBuffer, rayLength, ~0, QueryTriggerInteraction.Ignore);
+            int hitCount = Physics.RaycastNonAlloc(ray, _hoverHitBuffer, rayLength, ~0, QueryTriggerInteraction.Collide);
 
             float closestDist = float.MaxValue;
             RaycastHit closestHit = default;
@@ -795,6 +1092,20 @@ namespace RoadTrip.Interaction
                 if (hit.collider == null)
                 {
                     continue;
+                }
+
+                // Ignore trigger volumes EXCEPT mounted wheel parts (rim/tire/hubcap) and collision-free
+                // interactive windows/cranks so SphereCast suspension carries all weight and glass never collides.
+                if (hit.collider.isTrigger)
+                {
+                    if (hit.collider.GetComponent<VehiclePartSlot>() != null ||
+                        (hit.collider.GetComponentInParent<WheelTirePart>() == null &&
+                         hit.collider.GetComponentInParent<WheelRimPart>() == null &&
+                         hit.collider.GetComponentInParent<HubcapPart>() == null &&
+                         hit.collider.GetComponentInParent<VehicleWindowController>() == null))
+                    {
+                        continue;
+                    }
                 }
 
                 if (fpsController != null && (hit.collider.transform == fpsController.transform || hit.collider.transform.IsChildOf(fpsController.transform)))
@@ -820,45 +1131,114 @@ namespace RoadTrip.Interaction
                 return;
             }
 
+            _hoveredHitPoint = closestHit.point;
+            _hoveredHitNormal = closestHit.normal;
+            Collider hitCol = closestHit.collider;
+
             if (allowPanels)
             {
-                FuelCapController fuelCap = closestHit.collider.GetComponentInParent<FuelCapController>();
-                if (fuelCap != null)
+                // 1. Physical interactive controls (Handbrake, Ignition, HeadlightSwitch, Horn, GearShifter, GarageLightSwitch)
+                VehicleInteractiveControl ctrl = hitCol.GetComponentInParent<VehicleInteractiveControl>();
+                if (ctrl != null)
                 {
-                    _hoveredFuelCap = fuelCap;
-                    _hoveredFuelCollider = closestHit.collider;
-                    _hoveredHitPoint = closestHit.point;
-                    _hoveredHitNormal = closestHit.normal;
+                    _hoveredControl = ctrl;
                     return;
                 }
 
-                VehicleHingedPart panel = closestHit.collider.GetComponentInParent<VehicleHingedPart>();
-                if (panel != null)
+                // 2. Car Radio (sub-controls + [F] dismount)
+                CarRadioPart radio = hitCol.GetComponentInParent<CarRadioPart>();
+                if (radio != null)
+                {
+                    _hoveredRadio = radio;
+                    _hoveredRadioCollider = hitCol;
+                    _hoveredDismountablePart = radio;
+                    return;
+                }
+
+                // 3. Door window glass or rotating crank handle
+                VehicleWindowController win = hitCol.GetComponentInParent<VehicleWindowController>();
+                if (win != null)
+                {
+                    _hoveredWindow = win;
+                    return;
+                }
+
+                // 4. Side mirror (drag to rotate, [F] to dismount)
+                SideMirrorPart mirror = hitCol.GetComponentInParent<SideMirrorPart>();
+                if (mirror != null)
+                {
+                    _hoveredMirror = mirror;
+                    _hoveredDismountablePart = mirror;
+                    return;
+                }
+
+                // 5. Fuel flap / cap
+                FuelCapController fuelCap = hitCol.GetComponentInParent<FuelCapController>();
+                if (fuelCap != null)
+                {
+                    _hoveredFuelCap = fuelCap;
+                    _hoveredFuelCollider = hitCol;
+                    return;
+                }
+
+                // 6. Headlight (toggle on/off, [F] to dismount)
+                HeadlightPart hl = hitCol.GetComponentInParent<HeadlightPart>();
+                if (hl != null)
+                {
+                    _hoveredHeadlight = hl;
+                    _hoveredDismountablePart = hl;
+                    return;
+                }
+
+                // 7. Hinged doors / hood / trunk / flatbed drop-sides
+                VehicleHingedPart panel = hitCol.GetComponentInParent<VehicleHingedPart>();
+                if (panel != null && panel.enabled)
                 {
                     _hoveredPanel = panel;
-                    _hoveredHitPoint = closestHit.point;
-                    _hoveredHitNormal = closestHit.normal;
+                    if (panel.TryGetComponent<DoorPart>(out var doorPart))
+                    {
+                        _hoveredDismountablePart = doorPart;
+                    }
+                    return;
+                }
+
+                // 8. Interactive Driver / Passenger seat spots
+                VehicleSeatSpot seatSpot = hitCol.GetComponentInParent<VehicleSeatSpot>();
+                if (seatSpot != null)
+                {
+                    _hoveredSeatSpot = seatSpot;
                     return;
                 }
             }
 
             if (allowProps)
             {
-                GrabbableProp prop = closestHit.collider.GetComponentInParent<GrabbableProp>();
+                GrabbableProp prop = hitCol.GetComponentInParent<GrabbableProp>();
                 if (prop != null)
                 {
                     _hoveredProp = prop;
-                    _hoveredHitPoint = closestHit.point;
-                    _hoveredHitNormal = closestHit.normal;
-
-                    if (prop.AttachedPart != null && prop.AttachedPart.IsMounted && prop.AttachedPart.CurrentSlot != null)
+                    if (prop.AttachedPart != null)
                     {
-                        if (!prop.AttachedPart.CurrentSlot.CanDetachPart(out string blockedReason))
+                        _hoveredDismountablePart = prop.AttachedPart;
+                        if (prop.AttachedPart.IsMounted && prop.AttachedPart.CurrentSlot != null)
                         {
-                            _blockedDetachMessage = blockedReason;
+                            if (!prop.AttachedPart.CurrentSlot.CanDetachPart(out string blockedReason))
+                            {
+                                _blockedDetachMessage = blockedReason;
+                            }
                         }
                     }
                 }
+            }
+        }
+
+        private void TryPickUpSpecificPart(VehiclePart part)
+        {
+            if (part == null) return;
+            if (part.TryGetComponent<GrabbableProp>(out var gp))
+            {
+                gp.EnsureBody();
+                PickUp(gp, _hoveredHitPoint, _hoveredHitNormal);
             }
         }
 
@@ -983,6 +1363,27 @@ namespace RoadTrip.Interaction
             panel.BeginGrab(hitPoint, hitNormal);
         }
 
+        public void ReleaseHeldMirror()
+        {
+            if (_heldMirror == null) return;
+            _heldMirror.EndAdjust();
+            _heldMirror = null;
+        }
+
+        public void ReleaseHeldWindow()
+        {
+            if (_heldWindow == null) return;
+            _heldWindow.EndDrag();
+            _heldWindow = null;
+        }
+
+        public void ReleaseHeldSeat()
+        {
+            if (_heldSeat == null) return;
+            _heldSeat.EndDrag();
+            _heldSeat = null;
+        }
+
         public void ReleaseHeldPanel()
         {
             if (_heldPanel == null)
@@ -1020,6 +1421,9 @@ namespace RoadTrip.Interaction
         public void DropHeldObject()
         {
             ReleaseHeldPanel();
+            ReleaseHeldMirror();
+            ReleaseHeldWindow();
+            ReleaseHeldSeat();
             DropHeldProp();
         }
 

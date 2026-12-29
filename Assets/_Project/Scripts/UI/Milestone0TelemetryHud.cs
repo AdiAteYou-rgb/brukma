@@ -152,13 +152,15 @@ namespace RoadTrip.UI
 
             string engineTag = !active.HasEngine ? "NO ENGINE" : (active.IsEngineRunning ? "IGN ON" : "IGN OFF");
             string transTag = active.IsAutomatic ? "AUTO" : "MAN";
-            GUI.Label(new Rect(x, y, innerW, 24f), $"{active.DisplayName}  —  {Mathf.Abs(active.SpeedKmh):0.0} km/h  [{active.GearDisplay}]  {engineTag}/{transTag}", _boldStyle);
+            string pkbTag = active.IsParkingBrakeEngaged ? "  [PKB]" : "";
+            string lightTag = active.HeadlightMode == HeadlightBeamMode.Off ? "OFF" : (active.HeadlightMode == HeadlightBeamMode.Short ? "SHORT" : "LONG");
+            GUI.Label(new Rect(x, y, innerW, 24f), $"{active.DisplayName}  —  {Mathf.Abs(active.SpeedKmh):0.0} km/h  [{active.GearDisplay}]  {engineTag}/{transTag}{pkbTag}", _boldStyle);
             y += 24f;
 
             // Installed engine identity & specs
             GUI.Label(
                 new Rect(x, y, innerW, 16f),
-                $"ENG: {active.InstalledEngineName}  |  Mass: {active.TotalMassKg:0} kg",
+                $"ENG: {active.InstalledEngineName}  |  Mass: {active.TotalMassKg:0} kg  |  Lights: {lightTag}",
                 active.HasEngine ? _smallStyle : _warnStyle);
             y += 15f;
 
@@ -212,10 +214,14 @@ namespace RoadTrip.UI
                     continue;
                 }
 
-                float bx = x + i * 85f;
-                GUI.Label(new Rect(bx, y, 80f, 14f), $"{names[i]} {(w.IsGrounded ? w.CurrentSurface.ToString().Substring(0, 3) : "AIR")}", _smallStyle);
+                float bx = x + i * 112f;
+                string treadInfo = w.WheelHubSlot != null
+                    ? (w.HasTire ? $"{w.MountedTire.TreadPercent:0}%" : (w.HasRim ? "RIM" : "DRUM"))
+                    : "";
+                string surfStr = w.IsGrounded ? w.CurrentSurface.ToString().Substring(0, 3) : "AIR";
+                GUI.Label(new Rect(bx, y, 108f, 14f), $"{names[i]} {surfStr} {treadInfo}", _smallStyle);
                 DrawBar(
-                    new Rect(bx, y + 15f, 76f, 10f),
+                    new Rect(bx, y + 15f, 100f, 10f),
                     w.CompressionNormalized,
                     w.IsGrounded ? new Color(0.45f, 0.82f, 0.56f) : new Color(0.95f, 0.35f, 0.3f));
             }
@@ -293,25 +299,10 @@ namespace RoadTrip.UI
                 centerPrompt = grabController.HeldActionPrompt;
                 specsSubtitle = grabController.HeldSpecsSummary;
             }
-            else if (grabController != null && grabController.IsHoveringFuelCap)
+            else if (grabController != null && grabController.HoveredActionPrompt != null)
             {
                 centerPrompt = grabController.HoveredActionPrompt;
                 specsSubtitle = grabController.HoveredSpecsSummary;
-            }
-            else if (grabController != null && grabController.HoveredPanelName != null)
-            {
-                centerPrompt = (!seated && fpsController != null && fpsController.CanEnterVehicle)
-                    ? $"{grabController.HoveredActionPrompt}  |  [F] Enter {nearbyName}"
-                    : grabController.HoveredActionPrompt;
-            }
-            else if (!seated && grabController != null && grabController.HoveredPropName != null)
-            {
-                centerPrompt = grabController.HoveredActionPrompt;
-                specsSubtitle = grabController.HoveredSpecsSummary;
-            }
-            else if (!seated && fpsController != null && fpsController.CanEnterVehicle)
-            {
-                centerPrompt = $"[F] Enter {nearbyName}";
             }
 
             if (!string.IsNullOrEmpty(centerPrompt))
@@ -338,10 +329,12 @@ namespace RoadTrip.UI
 
             bool thirdPerson = fpsController != null && fpsController.IsThirdPerson;
             string legend = seated
-                ? "DRIVING:\n[W/S] Throttle / Brake-Rev\n[A/D] Steer | [Space] Handbrake\n[E/Q] Shift | [M] Auto/Manual | [I] Ign\n[R/C] Seat Height | [Z/X] Seat Slide\n[Bksp] Reset Seat | [LMB] Door\n[V] Cockpit/Orbit | [F] Exit Car\n[F3] HUD | [Tab] Cursor"
+                ? (fpsController.IsPassengerSeat
+                    ? "PASSENGER SEAT (NO CONTROLS):\n[Mouse] Look Around\n[LMB] Drag/Click Handbrake, Switches, Radio, Window, Mirror, Seat\n[E / F] Switch Seat (aim) or [F] Exit Car\n[F3] HUD | [Tab] Cursor"
+                    : "DRIVING:\n[W/S] Throttle / Brake-Rev | [A/D] Steer\n[Space] Handbrake | [L] Lights Off/Short/Long\n[E/Q] Shift | [M] Auto/Man | [I] Ign\n[LMB] Door/Window/Mirror/Radio/Brake/Seat\n[R/C] Seat H | [Z/X] Seat Slide\n[V] Cockpit/Orbit | [F] Exit Car\n[F3] HUD | [Tab] Cursor")
                 : (thirdPerson
-                    ? "ON FOOT (3RD PERSON):\n[WASD] Move | [Shift] Sprint | [C] Crouch\n[Mouse] Orbit | [Scroll] Zoom\n[LMB] Grab / Fuel Flap / Cap / Mount\n[Hold RMB] Pour Fuel / 2T Oil\n[F] Mount (holding) / Enter Car\n[MMB/R] Rotate | [V] 1st/3rd\n[F3] HUD | [Tab] Cursor"
-                    : "ON FOOT (1ST PERSON):\n[WASD] Move | [Shift] Sprint | [C] Crouch\n[LMB] Grab / Fuel Flap / Cap / Mount\n[Hold RMB] Pour Fuel / 2T Oil\n[F] Mount (holding) / Enter Car\n[MMB/R] Rotate | [Scroll] Push/Pull\n[V] 1st/3rd Person | [F3] HUD | [Tab] Cursor");
+                    ? "ON FOOT (3RD PERSON):\n[WASD] Move | [Shift] Sprint | [C] Crouch\n[Mouse] Orbit | [Scroll] Zoom\n[LMB] Grab / Operate / Mirror / Window / Slide Seat\n[E / F] Sit in Aimed Seat | [F] Dismount/Mount\n[L] Toggle Aimed Car Lights | [V] 1st/3rd\n[F3] HUD | [Tab] Cursor"
+                    : "ON FOOT (1ST PERSON):\n[WASD] Move | [Shift] Sprint | [C] Crouch\n[LMB] Grab / Operate / Mirror / Window / Slide Seat\n[E / F] Sit in Aimed Seat | [F] Dismount/Mount\n[L] Toggle Aimed Car Lights | [Hold RMB] Pour / Light\n[MMB/R] Rotate | [Scroll] Distance / Radio\n[V] 1st/3rd Person | [F3] HUD | [Tab] Cursor");
 
             const float lw = 296f;
             const float lh = 148f;

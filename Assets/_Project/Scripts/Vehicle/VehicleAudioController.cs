@@ -296,19 +296,59 @@ namespace RoadTrip.Vehicle
             }
         }
 
-        private void UpdateCabinMuffling(float dt)
+        public void RefreshHingedPanels()
         {
-            bool anyDoorOpen = false;
+            if (_eventsSubscribed)
+            {
+                for (int i = 0; i < _hingedPanels.Length; i++)
+                {
+                    VehicleHingedPart p = _hingedPanels[i];
+                    if (p == null) continue;
+                    p.PanelUnlatched -= HandlePanelUnlatched;
+                    p.PanelSlammed -= HandlePanelSlammed;
+                    p.PanelMoved -= HandlePanelMoved;
+                }
+            }
+
+            _hingedPanels = GetComponentsInChildren<VehicleHingedPart>(true);
+
+            if (_eventsSubscribed)
+            {
+                for (int i = 0; i < _hingedPanels.Length; i++)
+                {
+                    VehicleHingedPart p = _hingedPanels[i];
+                    if (p == null) continue;
+                    p.PanelUnlatched += HandlePanelUnlatched;
+                    p.PanelSlammed += HandlePanelSlammed;
+                    p.PanelMoved += HandlePanelMoved;
+                }
+            }
+        }
+
+        private bool IsCabinOpen()
+        {
             for (int i = 0; i < _hingedPanels.Length; i++)
             {
                 if (_hingedPanels[i] != null && _hingedPanels[i].OpenNormalized > 0.12f)
                 {
-                    anyDoorOpen = true;
-                    break;
+                    return true;
                 }
             }
+            VehicleWindowController[] windows = GetComponentsInChildren<VehicleWindowController>(true);
+            for (int i = 0; i < windows.Length; i++)
+            {
+                if (windows[i] != null && windows[i].OpenNormalized > 0.12f)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
 
-            float targetCutoff = (_vehicle.IsDriverSeated && !anyDoorOpen) ? 2800f : 22000f;
+        private void UpdateCabinMuffling(float dt)
+        {
+            bool anyOpen = IsCabinOpen();
+            float targetCutoff = (_vehicle.IsDriverSeated && !anyOpen) ? 2800f : 22000f;
             _cabinCutoff = Mathf.Lerp(_cabinCutoff, targetCutoff, dt * 7f);
             if (_engLowPass != null)
             {
@@ -455,17 +495,7 @@ namespace RoadTrip.Vehicle
         private void UpdateWindAndRoadLoops(float speedKmh, float dt)
         {
             float speed01 = Mathf.Clamp01(speedKmh / 115f);
-            bool anyOpen = false;
-            for (int i = 0; i < _hingedPanels.Length; i++)
-            {
-                if (_hingedPanels[i] != null && _hingedPanels[i].OpenNormalized > 0.12f)
-                {
-                    anyOpen = true;
-                    break;
-                }
-            }
-
-            float openWindBoost = anyOpen ? 1.45f : 1.0f;
+            float openWindBoost = IsCabinOpen() ? 1.45f : 1.0f;
 
             if (_windLow != null)
             {

@@ -6,6 +6,16 @@ namespace RoadTrip.Vehicle
         Radiator,
         Battery,
         Wheel,
-        FuelTank
+        FuelTank,
+        WheelRim,
+        Tire,
+        Hubcap,
+        Headlight,
+        SideMirror,
+        DoorLeft,
+        DoorRight,
+        Radio,
+        SteeringWheel,
+        BedSide
     }
 }
