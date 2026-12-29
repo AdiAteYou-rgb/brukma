@@ -16,7 +16,7 @@ namespace RoadTrip.Editor
     public static class RoadTripAudioWiringTool
     {
         private const string AudioRoot = "Assets/_Project/Audio";
-        private const string VehiclePrefabPath = "Assets/_Project/Prefabs/Vehicles/Volks601_Prototype.prefab";
+        private const string VehiclePrefabsDir = "Assets/_Project/Prefabs/Vehicles";
         private const string EnginePrefabsDir = "Assets/_Project/Prefabs/Engines";
         private const string TestTrackScenePath = "Assets/_Project/Scenes/TestTrack.unity";
 
@@ -24,13 +24,13 @@ namespace RoadTrip.Editor
         public static void WireAllAudio()
         {
             int importUpdated = ConfigureAllAudioImporters();
-            WireVehiclePrefab();
+            WireVehiclePrefabs();
             WireEnginePrefabs();
             WireActiveScene();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log($"[AudioWiring] Done! Updated {importUpdated} audio importers and wired vehicle, engine prefabs, props, player footsteps, and world ambience.");
+            Debug.Log($"[AudioWiring] Done! Updated {importUpdated} audio importers and wired all vehicle prefabs, fuel caps, seat ratchets, engine prefabs, props, player footsteps, and world ambience.");
         }
 
         private static int ConfigureAllAudioImporters()
@@ -77,29 +77,56 @@ namespace RoadTrip.Editor
             return updated;
         }
 
-        private static void WireVehiclePrefab()
+        private static void WireVehiclePrefabs()
         {
-            if (!File.Exists(VehiclePrefabPath))
+            if (!Directory.Exists(VehiclePrefabsDir))
             {
-                Debug.LogWarning($"[AudioWiring] Vehicle prefab not found at {VehiclePrefabPath}");
+                Debug.LogWarning($"[AudioWiring] Vehicle prefabs directory not found at {VehiclePrefabsDir}");
                 return;
             }
 
-            GameObject root = PrefabUtility.LoadPrefabContents(VehiclePrefabPath);
-            try
+            string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab", new[] { VehiclePrefabsDir });
+            for (int i = 0; i < prefabGuids.Length; i++)
             {
-                VehicleAudioController vac = root.GetComponent<VehicleAudioController>();
-                if (vac == null)
+                string path = AssetDatabase.GUIDToAssetPath(prefabGuids[i]);
+                GameObject root = PrefabUtility.LoadPrefabContents(path);
+                try
                 {
-                    vac = root.AddComponent<VehicleAudioController>();
-                }
+                    VehicleAudioController vac = root.GetComponent<VehicleAudioController>();
+                    if (vac == null)
+                    {
+                        vac = root.AddComponent<VehicleAudioController>();
+                    }
 
-                AssignVehicleAudioClips(vac);
-                PrefabUtility.SaveAsPrefabAsset(root, VehiclePrefabPath);
+                    AssignVehicleAudioClips(vac);
+                    WireVehicleSubAudio(root);
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
             }
-            finally
+        }
+
+        private static void WireVehicleSubAudio(GameObject root)
+        {
+            AudioClip capOpen = LoadClip("DoorsAndCaps/cap_twist_open.wav");
+            AudioClip capClose = LoadClip("DoorsAndCaps/cap_twist_close.wav");
+            AudioClip flapOpen = LoadClip("DoorsAndCaps/door_open_latch.wav");
+            AudioClip flapClose = LoadClip("DoorsAndCaps/cap_slam_metal.wav");
+            FuelCapController[] caps = root.GetComponentsInChildren<FuelCapController>(true);
+            for (int i = 0; i < caps.Length; i++)
             {
-                PrefabUtility.UnloadPrefabContents(root);
+                caps[i].ConfigureAudioClips(capOpen, capClose, flapOpen, flapClose);
+                EditorUtility.SetDirty(caps[i]);
+            }
+
+            DriverSeatController seat = root.GetComponent<DriverSeatController>();
+            if (seat != null)
+            {
+                seat.ConfigureAudio(LoadClip("AmbienceAndUI/ui_click.wav"));
+                EditorUtility.SetDirty(seat);
             }
         }
 
@@ -203,6 +230,7 @@ namespace RoadTrip.Editor
                 }
 
                 AssignVehicleAudioClips(vac);
+                WireVehicleSubAudio(vehicles[i].gameObject);
                 EditorUtility.SetDirty(vac);
             }
 
@@ -230,6 +258,13 @@ namespace RoadTrip.Editor
                     LoadClips("AmbienceAndUI/footstep_dirt_01.wav", "AmbienceAndUI/footstep_dirt_02.wav", "AmbienceAndUI/footstep_dirt_03.wav"),
                     LoadClips("AmbienceAndUI/footstep_concrete_01.wav", "AmbienceAndUI/footstep_concrete_02.wav"));
                 EditorUtility.SetDirty(steps);
+
+                ObjectGrabController grabber = fps.GetComponent<ObjectGrabController>();
+                if (grabber != null)
+                {
+                    grabber.ConfigurePourAudio(LoadClip("Props/fuel_pour_glug_loop.wav"));
+                    EditorUtility.SetDirty(grabber);
+                }
             }
 
             // 4. Wire AmbientAudioController on WorldAudioManager.
@@ -262,7 +297,8 @@ namespace RoadTrip.Editor
         private static PropSoundMaterial InferPropMaterial(string objName)
         {
             string n = objName.ToLowerInvariant();
-            if (n.Contains("jerrycan") || n.Contains("fuelcan")) return PropSoundMaterial.Jerrycan;
+            if (n.Contains("jerrycan") || n.Contains("fuelcan") || n.Contains("gasoline") || n.Contains("diesel") || n.Contains("mixing")) return PropSoundMaterial.Jerrycan;
+            if (n.Contains("oilbottle") || n.Contains("oil")) return PropSoundMaterial.Plastic;
             if (n.Contains("crate") || n.Contains("box") || n.Contains("wood")) return PropSoundMaterial.Crate;
             if (n.Contains("engine")) return PropSoundMaterial.Engine;
             if (n.Contains("tire") || n.Contains("wheel")) return PropSoundMaterial.Tire;

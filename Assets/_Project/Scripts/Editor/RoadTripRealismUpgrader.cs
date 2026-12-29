@@ -560,7 +560,6 @@ namespace RoadTrip.Editor
                     {
                         mf.sharedMesh = meshes.CarSeat;
                         mf.transform.localScale = Vector3.one;
-                        mf.transform.localPosition = new Vector3(mf.gameObject.name == "DriverSeat" ? -0.34f : 0.34f, 0.56f, -0.18f);
                         if (mf.TryGetComponent<MeshRenderer>(out var sr)) sr.sharedMaterial = mats.Interior;
                     }
                     else if (mf.gameObject.name == "EngineRadiator")
@@ -596,8 +595,16 @@ namespace RoadTrip.Editor
                     AddDetail(details.transform, "LicensePlate_Front", meshes.LicensePlate, mats.LicensePlate, new Vector3(0f, 0.25f, 1.91f), Quaternion.identity);
                     AddDetail(details.transform, "LicensePlate_Rear", meshes.LicensePlate, mats.LicensePlate, new Vector3(0f, 0.48f, -1.83f), Quaternion.identity);
 
-                    // Dashboard analog gauge cluster behind steering wheel.
-                    AddDetail(details.transform, "GaugeCluster", meshes.GaugeCluster, mats.GaugeFace, new Vector3(-0.34f, 0.77f, 0.50f), Quaternion.Euler(-12f, 0f, 0f));
+                    // Dashboard analog gauge cluster behind steering wheel (skip if prefab already has real 3D DashboardGaugeCluster).
+                    bool hasRealGauges = false;
+                    foreach (Transform tChild in root.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (tChild.name == "DashboardGaugeCluster") { hasRealGauges = true; break; }
+                    }
+                    if (!hasRealGauges)
+                    {
+                        AddDetail(details.transform, "GaugeCluster", meshes.GaugeCluster, mats.GaugeFace, new Vector3(-0.34f, 0.77f, 0.50f), Quaternion.Euler(-12f, 0f, 0f));
+                    }
                 }
 
                 PrefabUtility.SaveAsPrefabAsset(root, VehiclePrefabPath);

@@ -424,7 +424,7 @@ namespace RoadTrip.Interaction
                 }
             }
 
-            // Seated cockpit idle: any hand not grabbing a panel grips the steering wheel.
+            // Seated cockpit idle: left hand grips steering wheel; right hand reaches onto the column shift knob while shifting.
             if (isSeated && !isThirdPerson && vehicle != null)
             {
                 if (!leftActive && vehicle.TryGetSteeringWheelGripPose(true, out Vector3 lwPos, out Vector3 lwFwd, out Vector3 lwUp))
@@ -436,7 +436,20 @@ namespace RoadTrip.Interaction
                     leftActive = true;
                 }
 
-                if (!rightActive && vehicle.TryGetSteeringWheelGripPose(false, out Vector3 rwPos, out Vector3 rwFwd, out Vector3 rwUp))
+                if (!rightActive && vehicle.CockpitAnimator != null &&
+                    vehicle.CockpitAnimator.TryGetShiftKnobGripPose(out Vector3 skPos, out Vector3 skFwd, out Vector3 skUp))
+                {
+                    Vector3 knobFwd = Vector3.ProjectOnPlane(skPos - rightShoulder, refUp);
+                    if (knobFwd.sqrMagnitude < 0.001f) knobFwd = refForward;
+                    knobFwd.Normalize();
+                    Vector3 knobUp = (refUp * 0.7f - refRight * 0.35f).normalized;
+                    rightTargetRot = Quaternion.LookRotation(knobFwd, knobUp);
+                    rightTargetWrist = skPos - knobFwd * 0.052f + knobUp * 0.014f;
+                    rightTargetGrab = skPos;
+                    rightTargetCurl = 0.84f;
+                    rightActive = true;
+                }
+                else if (!rightActive && vehicle.TryGetSteeringWheelGripPose(false, out Vector3 rwPos, out Vector3 rwFwd, out Vector3 rwUp))
                 {
                     rightTargetRot = Quaternion.LookRotation(rwFwd, rwUp);
                     rightTargetWrist = rwPos - rwFwd * 0.055f + rwUp * 0.016f;

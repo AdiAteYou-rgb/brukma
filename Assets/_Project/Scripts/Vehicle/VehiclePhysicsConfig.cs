@@ -95,6 +95,30 @@ namespace RoadTrip.Vehicle
             drivetrainEfficiency = Mathf.Clamp(efficiency, 0.5f, 1f);
         }
 
+        public void ConfigureChassisAndSuspension(
+            float massKg,
+            Vector3 comOffset,
+            float spring,
+            float damper,
+            float antiRoll,
+            float maxForce,
+            float restLen,
+            float travel,
+            float radius,
+            float width)
+        {
+            chassisMassKg = Mathf.Max(100f, massKg);
+            centerOfMassOffset = comOffset;
+            springStiffness = Mathf.Max(500f, spring);
+            damperStiffness = Mathf.Max(50f, damper);
+            antiRollStiffness = Mathf.Max(0f, antiRoll);
+            maxSuspensionForce = Mathf.Max(1000f, maxForce);
+            restLength = Mathf.Max(0.05f, restLen);
+            maxTravel = Mathf.Max(0.05f, travel);
+            wheelRadius = Mathf.Max(0.1f, radius);
+            wheelWidth = Mathf.Max(0.05f, width);
+        }
+
         public static AnimationCurve DefaultLateralGripCurve()
         {
             return new AnimationCurve(

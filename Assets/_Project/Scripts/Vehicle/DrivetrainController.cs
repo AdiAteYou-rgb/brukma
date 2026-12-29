@@ -137,6 +137,26 @@ namespace RoadTrip.Vehicle
             EngineRunningChanged?.Invoke(IsEngineRunning);
         }
 
+        public void DenyIgnition(string reason)
+        {
+            IsEngineRunning = false;
+            EngineTorqueNm = 0f;
+            SetStatusMessage(reason);
+            IgnitionDenied?.Invoke();
+        }
+
+        public void ForceStall(string reason)
+        {
+            bool wasRunning = IsEngineRunning;
+            IsEngineRunning = false;
+            EngineTorqueNm = 0f;
+            SetStatusMessage(reason);
+            if (wasRunning)
+            {
+                EngineRunningChanged?.Invoke(false);
+            }
+        }
+
         public void ToggleTransmissionMode()
         {
             IsAutomatic = !IsAutomatic;
@@ -182,7 +202,8 @@ namespace RoadTrip.Vehicle
             float fixedDt,
             VehiclePhysicsConfig chassisConfig,
             out float totalDrivenWheelTorqueNm,
-            out float serviceBrakeInput)
+            out float serviceBrakeInput,
+            float fuelPowerMultiplier = 1f)
         {
             totalDrivenWheelTorqueNm = 0f;
             serviceBrakeInput = rawBrake;
@@ -314,13 +335,19 @@ namespace RoadTrip.Vehicle
             // Gentle rev limiter roll-off near redline.
             IsRevLimiterActive = CurrentRpm >= spec.RedlineRpm * 0.97f && effectiveThrottle > 0.1f;
             float revLimiter = CurrentRpm >= spec.RedlineRpm * 0.97f ? 0.15f : 1f;
+            float powerScale = Mathf.Clamp01(fuelPowerMultiplier);
             if (effectiveThrottle > 0.02f)
             {
-                EngineTorqueNm = peakTorque * effectiveThrottle * revLimiter;
+                EngineTorqueNm = peakTorque * effectiveThrottle * revLimiter * powerScale;
             }
             else
             {
                 EngineTorqueNm = -Mathf.Sign(CurrentGear) * spec.EngineBrakingTorque * Mathf.Clamp01(Mathf.Abs(forwardSpeedMs) * 0.4f);
+            }
+
+            if (powerScale < 0.85f && effectiveThrottle > 0.1f)
+            {
+                CurrentRpm = Mathf.Lerp(CurrentRpm, CurrentRpm * Mathf.Lerp(0.72f, 1.0f, powerScale / 0.85f), fixedDt * 6f);
             }
 
             totalDrivenWheelTorqueNm = EngineTorqueNm * combinedRatio * efficiency;

@@ -1,0 +1,109 @@
+# Wartburg 353 992cc Inline-3 Water-Cooled 2-Stroke Engine + Twist-Off Fuel Cap + 2L 2-Stroke Oil Bottle
+# Authoring coordinates: +X = Right, +Y = Forward, +Z = Up (meters)
+
+units("m")
+
+# ---- 1. Wartburg-353 2-Stroke Inline-3 Engine (bottom at Z = 0, centered X/Y) ----
+# Real-world 1972 specs: 992cc, 50 HP, 98 Nm, water-cooled, 3 spark plugs, BVF carb, 3-into-1 exhaust.
+_w_mount = box(0.26, 0.36, 0.026, at=(0, 0, 0.013))
+  | add(box(0.05, 0.055, 0.04, at=(-0.115, -0.14, 0.032)))
+  | add(box(0.05, 0.055, 0.04, at=(0.115, -0.14, 0.032)))
+  | add(box(0.05, 0.055, 0.04, at=(-0.115, 0.14, 0.032)))
+  | add(box(0.05, 0.055, 0.04, at=(0.115, 0.14, 0.032)))
+
+_w_crank = cyl(0.095, 0.40, segs=18, axis=y, at=(0, 0, 0.105))
+  | add(box(0.21, 0.39, 0.13, at=(0, 0, 0.165)))
+
+# Water-jacketed 3-cylinder cast-iron block (distinct 3-cylinder ribbing)
+_w_block = box(0.195, 0.39, 0.125, at=(0, 0, 0.255))
+  | bevel(vertical, 0.014, segs=1)
+_w_cyl_bump = cyl(0.068, 0.13, segs=16)
+_w_block = _w_block | add(_w_cyl_bump, at=[(0, -0.115, 0.255), (0, 0.0, 0.255), (0, 0.115, 0.255)])
+
+# Flat aluminum cylinder head + 3 vertical spark plug caps & ignition boots
+_w_head = box(0.185, 0.405, 0.052, at=(0, 0, 0.335))
+  | bevel(sharp, 0.008, segs=1)
+_w_plug = cyl(0.013, 0.044, segs=10) | add(cyl(0.018, 0.022, segs=10, at=(0, 0, 0.026)))
+_w_plugs = _w_plug | add(_w_plug, at=[(0, -0.115, 0), (0, 0.115, 0)]) | move(0, 0, 0.376)
+
+# BVF carburetor & round air cleaner canister on right (+X)
+_w_intake = box(0.068, 0.27, 0.048, at=(0.125, 0, 0.27))
+  | add(cyl(0.022, 0.06, segs=12, axis=x, at=[(0.105, -0.11, 0.27), (0.105, 0.0, 0.27), (0.105, 0.11, 0.27)]))
+  | add(cyl(0.068, 0.072, segs=20, at=(0.165, 0.02, 0.345)))
+  | add(cyl(0.026, 0.055, segs=12, at=(0.165, 0.02, 0.295)))
+
+# 3-into-1 tubular 2-stroke exhaust header on left (-X)
+_w_exhaust = cyl(0.022, 0.075, segs=12, axis=x, at=[(-0.118, -0.115, 0.255), (-0.118, 0.0, 0.255), (-0.118, 0.115, 0.255)])
+  | add(cyl(0.032, 0.30, segs=14, axis=y, at=(-0.162, 0, 0.235)))
+  | add(cyl(0.028, 0.09, segs=12, at=(-0.162, -0.12, 0.185)))
+
+# Front water pump pulley, fan shaft, connecting housing & side dynamo generator with bracket
+_w_front = box(0.11, 0.042, 0.18, at=(0, 0.195, 0.195))
+  | add(cyl(0.064, 0.032, segs=18, axis=y, at=(0, 0.212, 0.115)))
+  | add(cyl(0.042, 0.036, segs=16, axis=y, at=(0, 0.218, 0.265)))
+  | add(cyl(0.024, 0.048, segs=12, axis=y, at=(0, 0.240, 0.265)))
+  | add(box(0.06, 0.09, 0.045, at=(0.095, 0.115, 0.16)))
+  | add(cyl(0.048, 0.125, segs=16, axis=y, at=(0.118, 0.115, 0.16)))
+  | add(cyl(0.028, 0.024, segs=14, axis=y, at=(0.118, 0.188, 0.16)))
+
+_eng_w353_base = _w_mount
+  | add(_w_crank)
+  | add(_w_block)
+  | add(_w_head)
+  | add(_w_plugs)
+  | add(_w_intake)
+  | add(_w_exhaust)
+  | add(_w_front)
+  | align_z0(0)
+  | smooth(30)
+  | mat("wartburg_i3_teal", color=(0.24, 0.44, 0.42), metallic=0.45, roughness=0.42)
+
+engine_wartburg353 = _eng_w353_base | move(-0.35, 0, 0)
+
+# ---- 2. Twist-Off Knurled Fuel Cap (centered at (0,0,0), outer top faces Sculta +Y -> Unity +Z!) ----
+_cap_threads = cyl(0.024, 0.028, segs=18, axis=y, at=(0, -0.014, 0))
+  | add(cyl(0.027, 0.005, segs=18, axis=y, at=(0, -0.022, 0)))
+  | add(cyl(0.027, 0.005, segs=18, axis=y, at=(0, -0.012, 0)))
+_cap_collar = cyl(0.036, 0.018, segs=24, axis=y, at=(0, 0.009, 0))
+  | bevel(sharp, 0.003, segs=1)
+_cap_grip = box(0.068, 0.014, 0.015, at=(0, 0.022, 0))
+  | bevel(sharp, 0.003, segs=1)
+
+_fuel_cap_base = _cap_threads
+  | add(_cap_collar)
+  | add(_cap_grip)
+  | smooth(30)
+  | mat("fuel_cap_metal", color=(0.30, 0.32, 0.34), metallic=0.72, roughness=0.32)
+
+fuel_cap = _fuel_cap_base | move(0.18, 0, 0.14)
+
+# ---- 3. 2L Vintage Eastern Bloc 2-Stroke Oil Bottle ("MIST OL", bottom at Z = 0, centered X/Y) ----
+_oil_body = box(0.14, 0.092, 0.22, at=(0, 0, 0.11))
+  | bevel(vertical, 0.018, segs=2)
+  | bevel(top_rim, 0.016, segs=2)
+  | bevel(bottom_rim, 0.010, segs=1)
+  # Horizontal grip ribs
+  | cut(box(0.155, 0.014, 0.010, at=(0, 0.048, 0.06)))
+  | cut(box(0.155, 0.014, 0.010, at=(0, 0.048, 0.10)))
+  | cut(box(0.155, 0.014, 0.010, at=(0, 0.048, 0.14)))
+  | cut(box(0.155, 0.014, 0.010, at=(0, -0.048, 0.06)))
+  | cut(box(0.155, 0.014, 0.010, at=(0, -0.048, 0.10)))
+  | cut(box(0.155, 0.014, 0.010, at=(0, -0.048, 0.14)))
+
+# Molded side carry handle arch on +X edge
+_oil_handle = box(0.038, 0.044, 0.12, at=(0.082, 0, 0.145))
+  | cut(box(0.036, 0.06, 0.072, at=(0.076, 0, 0.145)))
+  | bevel(sharp, 0.003, segs=1)
+
+# Offset pouring neck & screw cap on -X top shoulder
+_oil_neck = cyl(0.020, 0.045, segs=16, at=(-0.032, 0, 0.242))
+  | add(cyl(0.024, 0.020, segs=16, at=(-0.032, 0, 0.270)))
+
+_oil_bottle_base = _oil_body
+  | add(_oil_handle)
+  | add(_oil_neck)
+  | align_z0(0)
+  | smooth(30)
+  | mat("oil_bottle_yellow", color=(0.86, 0.70, 0.14), metallic=0.05, roughness=0.38)
+
+oil_bottle_2stroke = _oil_bottle_base | move(0.42, 0, 0)

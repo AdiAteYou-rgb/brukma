@@ -33,10 +33,22 @@ namespace RoadTrip.Interaction
         [Header("Slot Snapping Tuning")]
         [SerializeField, Min(0.3f)] private float slotOverlapRadius = 0.95f;
 
+        [Header("Audio")]
+        [SerializeField] private AudioClip pourLoopClip;
+
         private GrabbableProp _hoveredProp;
         private GrabbableProp _heldProp;
         private VehicleHingedPart _hoveredPanel;
         private VehicleHingedPart _heldPanel;
+        private FuelCapController _hoveredFuelCap;
+        private Collider _hoveredFuelCollider;
+        private FluidContainer _heldFluidContainer;
+        private bool _isPouring;
+        private FluidContainer _pourTargetContainer;
+        private Vector3 _pourTargetWorldPos;
+        private LineRenderer _pourStreamRenderer;
+        private Material _pourStreamMaterial;
+        private AudioSource _pourAudioSource;
         private bool _isScriptedPanelGrab;
         private VehiclePartSlot _candidateSlot;
         private string _blockedDetachMessage;
@@ -61,6 +73,9 @@ namespace RoadTrip.Interaction
         public bool IsHoldingObject => _heldProp != null;
         public bool IsHoldingPanel => _heldPanel != null;
         public bool IsHoldingAnything => _heldProp != null || _heldPanel != null;
+        public bool IsHoveringFuelCap => _hoveredFuelCap != null;
+        public bool IsPouring => _isPouring;
+        public string PourTargetSummary => _pourTargetContainer != null ? _pourTargetContainer.FormatMixtureSummary() : null;
         public VehicleHingedPart HeldPanel => _heldPanel;
         public GrabbableProp HeldProp => _heldProp;
         public Collider HeldPropCollider => _heldPropCollider;
@@ -76,9 +91,19 @@ namespace RoadTrip.Interaction
         {
             get
             {
+                if (_hoveredFuelCap != null && _hoveredFuelCap.TargetContainer != null)
+                {
+                    return _hoveredFuelCap.TargetContainer.FormatMixtureSummary();
+                }
+
                 if (_hoveredProp != null && _hoveredProp.AttachedPart != null)
                 {
                     return _hoveredProp.AttachedPart.GetSpecsSummary();
+                }
+
+                if (_hoveredProp != null && _hoveredProp.TryGetComponent<FluidContainer>(out var fc))
+                {
+                    return fc.FormatMixtureSummary();
                 }
 
                 return null;
@@ -89,6 +114,16 @@ namespace RoadTrip.Interaction
         {
             get
             {
+                if (_heldFluidContainer != null)
+                {
+                    string heldInfo = _heldFluidContainer.FormatMixtureSummary();
+                    if (_pourTargetContainer != null)
+                    {
+                        return $"{heldInfo}  ->  {_pourTargetContainer.DisplayName}: {_pourTargetContainer.FormatMixtureSummary()}";
+                    }
+                    return heldInfo;
+                }
+
                 if (_heldProp != null && _heldProp.AttachedPart != null)
                 {
                     return _heldProp.AttachedPart.GetSpecsSummary();
@@ -102,6 +137,11 @@ namespace RoadTrip.Interaction
         {
             get
             {
+                if (_hoveredFuelCap != null)
+                {
+                    return _hoveredFuelCap.GetHoverPrompt(_hoveredFuelCollider);
+                }
+
                 if (_hoveredPanel != null)
                 {
                     return $"[LMB] + Mouse: Open/Close {_hoveredPanel.DisplayName}";
@@ -137,6 +177,16 @@ namespace RoadTrip.Interaction
 
                 if (_heldProp != null)
                 {
+                    if (_isPouring && _pourTargetContainer != null)
+                    {
+                        return $"Pouring {_heldProp.DisplayName} into {_pourTargetContainer.DisplayName}...";
+                    }
+
+                    if (_pourTargetContainer != null)
+                    {
+                        return $"[Hold RMB] Pour {_heldProp.DisplayName} into {_pourTargetContainer.DisplayName}";
+                    }
+
                     if (_candidateSlot != null)
                     {
                         return $"[LMB / F] Mount {_heldProp.DisplayName} into {_candidateSlot.SlotName}";
@@ -161,8 +211,25 @@ namespace RoadTrip.Interaction
             fpsController = controller;
         }
 
+        public void ConfigurePourAudio(AudioClip pourLoop)
+        {
+            pourLoopClip = pourLoop;
+        }
+
         private void OnDestroy()
         {
+            if (_pourStreamRenderer != null)
+            {
+                Destroy(_pourStreamRenderer.gameObject);
+                _pourStreamRenderer = null;
+            }
+
+            if (_pourStreamMaterial != null)
+            {
+                Destroy(_pourStreamMaterial);
+                _pourStreamMaterial = null;
+            }
+
             if (_ghostPreviewRoot != null)
             {
                 Destroy(_ghostPreviewRoot);
@@ -182,8 +249,11 @@ namespace RoadTrip.Interaction
             {
                 _hoveredProp = null;
                 _hoveredPanel = null;
+                _hoveredFuelCap = null;
+                _hoveredFuelCollider = null;
                 _blockedDetachMessage = null;
                 ClearSlotCandidate();
+                StopPouringVisuals();
                 return;
             }
 
@@ -249,6 +319,7 @@ namespace RoadTrip.Interaction
                 }
 
                 UpdateSlotCandidate();
+                UpdatePouring();
 
                 if (_candidateSlot != null && (inputReader.WasGrabPressed() || inputReader.WasInteractPressed()))
                 {
@@ -261,11 +332,16 @@ namespace RoadTrip.Interaction
             }
             else
             {
+                StopPouringVisuals();
                 ClearSlotCandidate();
                 UpdateHoverRaycast(canInteractWithProps, canInteractWithPanels);
                 if (inputReader.WasGrabPressed())
                 {
-                    if (_hoveredPanel != null)
+                    if (_hoveredFuelCap != null)
+                    {
+                        _hoveredFuelCap.ToggleInteraction(_hoveredFuelCollider);
+                    }
+                    else if (_hoveredPanel != null)
                     {
                         GrabPanel(_hoveredPanel, _hoveredHitPoint, _hoveredHitNormal);
                     }
@@ -314,7 +390,202 @@ namespace RoadTrip.Interaction
             rb.AddForce(springForce, ForceMode.Force);
 
             Quaternion targetRot = playerCamera.transform.rotation * _heldRotationOffset;
+            if (_isPouring)
+            {
+                targetRot = targetRot * Quaternion.Euler(0f, 0f, -58f);
+            }
             rb.MoveRotation(Quaternion.Slerp(rb.rotation, targetRot, Time.fixedDeltaTime * 14f));
+        }
+
+        private void UpdatePouring()
+        {
+            _pourTargetContainer = null;
+            if (_heldFluidContainer == null || _heldFluidContainer.TotalLiters <= 0.005f)
+            {
+                StopPouringVisuals();
+                return;
+            }
+
+            Vector3 spoutPos = _heldFluidContainer.PourSpoutWorldPosition;
+            float bestDistSq = 1.35f * 1.35f;
+            FluidContainer bestTarget = null;
+            Vector3 bestTargetPos = Vector3.zero;
+
+            // 1. Check look ray first for open vehicle fuel caps or loose FluidContainers.
+            Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
+            int hitCount = Physics.RaycastNonAlloc(ray, _hoverHitBuffer, reachDistance + 0.8f, ~0, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider col = _hoverHitBuffer[i].collider;
+                if (col == null || col.transform.IsChildOf(_heldProp.transform))
+                {
+                    continue;
+                }
+
+                FuelCapController cap = col.GetComponentInParent<FuelCapController>();
+                if (cap != null && cap.CanReceiveFuel && cap.TargetContainer != null)
+                {
+                    bestTarget = cap.TargetContainer;
+                    bestTargetPos = cap.FillerNeckAnchor.position;
+                    break;
+                }
+
+                FluidContainer otherFc = col.GetComponentInParent<FluidContainer>();
+                if (otherFc != null && otherFc != _heldFluidContainer && otherFc.GetComponent<ModularVehicle>() == null)
+                {
+                    bestTarget = otherFc;
+                    bestTargetPos = otherFc.PourSpoutWorldPosition;
+                    break;
+                }
+            }
+
+            // 2. Proximity fallback near the held container spout.
+            if (bestTarget == null)
+            {
+                int overlapCount = Physics.OverlapSphereNonAlloc(spoutPos, 1.15f, _slotOverlapBuffer, ~0, QueryTriggerInteraction.Collide);
+                for (int i = 0; i < overlapCount; i++)
+                {
+                    Collider col = _slotOverlapBuffer[i];
+                    if (col == null || col.transform.IsChildOf(_heldProp.transform))
+                    {
+                        continue;
+                    }
+
+                    FuelCapController cap = col.GetComponentInParent<FuelCapController>();
+                    if (cap != null && cap.CanReceiveFuel && cap.TargetContainer != null)
+                    {
+                        float dSq = (cap.FillerNeckAnchor.position - spoutPos).sqrMagnitude;
+                        if (dSq < bestDistSq)
+                        {
+                            bestDistSq = dSq;
+                            bestTarget = cap.TargetContainer;
+                            bestTargetPos = cap.FillerNeckAnchor.position;
+                        }
+                        continue;
+                    }
+
+                    FluidContainer otherFc = col.GetComponentInParent<FluidContainer>();
+                    if (otherFc != null && otherFc != _heldFluidContainer && otherFc.GetComponent<ModularVehicle>() == null)
+                    {
+                        float dSq = (otherFc.PourSpoutWorldPosition - spoutPos).sqrMagnitude;
+                        if (dSq < bestDistSq)
+                        {
+                            bestDistSq = dSq;
+                            bestTarget = otherFc;
+                            bestTargetPos = otherFc.PourSpoutWorldPosition;
+                        }
+                    }
+                }
+            }
+
+            _pourTargetContainer = bestTarget;
+            _pourTargetWorldPos = bestTargetPos;
+
+            bool wantsPour = _pourTargetContainer != null && _pourTargetContainer.RemainingCapacityLiters > 0.005f && inputReader.IsAltActionHeld();
+            if (!wantsPour)
+            {
+                StopPouringVisuals();
+                return;
+            }
+
+            _isPouring = true;
+            float transferred = _heldFluidContainer.PourInto(_pourTargetContainer, _heldFluidContainer.PourRateLitersPerSec * Time.deltaTime);
+            if (transferred > 0f)
+            {
+                UpdatePourStreamVisual(spoutPos, _pourTargetWorldPos, _heldFluidContainer.GetPrimaryFluidColor());
+                UpdatePourAudio(true, spoutPos);
+            }
+            else
+            {
+                StopPouringVisuals();
+            }
+        }
+
+        private void UpdatePourStreamVisual(Vector3 startPos, Vector3 endPos, Color fluidColor)
+        {
+            if (_pourStreamRenderer == null)
+            {
+                GameObject go = new GameObject("PourLiquidStream");
+                _pourStreamRenderer = go.AddComponent<LineRenderer>();
+                _pourStreamRenderer.positionCount = 8;
+                _pourStreamRenderer.startWidth = 0.022f;
+                _pourStreamRenderer.endWidth = 0.014f;
+                _pourStreamRenderer.useWorldSpace = true;
+                _pourStreamRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _pourStreamRenderer.receiveShadows = false;
+
+                Shader shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
+                _pourStreamMaterial = new Material(shader) { name = "M_PourStream" };
+                _pourStreamRenderer.sharedMaterial = _pourStreamMaterial;
+            }
+
+            if (_pourStreamMaterial.HasProperty("_BaseColor"))
+            {
+                _pourStreamMaterial.SetColor("_BaseColor", fluidColor);
+            }
+            _pourStreamRenderer.startColor = fluidColor;
+            _pourStreamRenderer.endColor = fluidColor;
+
+            Vector3 mid = Vector3.Lerp(startPos, endPos, 0.5f) + Vector3.up * 0.08f;
+            for (int i = 0; i < 8; i++)
+            {
+                float t = i / 7f;
+                float u = 1f - t;
+                Vector3 p = (u * u) * startPos + (2f * u * t) * mid + (t * t) * endPos;
+                _pourStreamRenderer.SetPosition(i, p);
+            }
+
+            if (!_pourStreamRenderer.gameObject.activeSelf)
+            {
+                _pourStreamRenderer.gameObject.SetActive(true);
+            }
+        }
+
+        private void UpdatePourAudio(bool active, Vector3 worldPos)
+        {
+            if (pourLoopClip == null)
+            {
+                return;
+            }
+
+            if (_pourAudioSource == null)
+            {
+                GameObject ao = new GameObject("Audio_PourLoop");
+                ao.transform.SetParent(transform, false);
+                _pourAudioSource = ao.AddComponent<AudioSource>();
+                _pourAudioSource.clip = pourLoopClip;
+                _pourAudioSource.loop = true;
+                _pourAudioSource.playOnAwake = false;
+                _pourAudioSource.spatialBlend = 0.85f;
+                _pourAudioSource.minDistance = 1.0f;
+                _pourAudioSource.maxDistance = 14f;
+            }
+
+            _pourAudioSource.transform.position = worldPos;
+            if (active)
+            {
+                float fillPitch = _pourTargetContainer != null ? Mathf.Lerp(0.92f, 1.24f, _pourTargetContainer.FillNormalized) : 1.0f;
+                _pourAudioSource.pitch = fillPitch;
+                _pourAudioSource.volume = 0.65f;
+                if (!_pourAudioSource.isPlaying)
+                {
+                    _pourAudioSource.Play();
+                }
+            }
+            else if (_pourAudioSource.isPlaying)
+            {
+                _pourAudioSource.Stop();
+            }
+        }
+
+        private void StopPouringVisuals()
+        {
+            _isPouring = false;
+            if (_pourStreamRenderer != null && _pourStreamRenderer.gameObject.activeSelf)
+            {
+                _pourStreamRenderer.gameObject.SetActive(false);
+            }
+            UpdatePourAudio(false, transform.position);
         }
 
         private void UpdateSlotCandidate()
@@ -499,6 +770,8 @@ namespace RoadTrip.Interaction
         {
             _hoveredProp = null;
             _hoveredPanel = null;
+            _hoveredFuelCap = null;
+            _hoveredFuelCollider = null;
             _blockedDetachMessage = null;
             _hoveredHitPoint = Vector3.zero;
             _hoveredHitNormal = Vector3.zero;
@@ -549,6 +822,16 @@ namespace RoadTrip.Interaction
 
             if (allowPanels)
             {
+                FuelCapController fuelCap = closestHit.collider.GetComponentInParent<FuelCapController>();
+                if (fuelCap != null)
+                {
+                    _hoveredFuelCap = fuelCap;
+                    _hoveredFuelCollider = closestHit.collider;
+                    _hoveredHitPoint = closestHit.point;
+                    _hoveredHitNormal = closestHit.normal;
+                    return;
+                }
+
                 VehicleHingedPart panel = closestHit.collider.GetComponentInParent<VehicleHingedPart>();
                 if (panel != null)
                 {
@@ -616,6 +899,7 @@ namespace RoadTrip.Interaction
         {
             Rigidbody rb = prop.EnsureBody();
             _heldProp = prop;
+            _heldFluidContainer = prop.GetComponent<FluidContainer>();
             _heldPropCollider = prop.GetComponentInChildren<Collider>();
             _heldPropLocalGrabPoint = hitPoint.sqrMagnitude > 0.0001f
                 ? prop.transform.InverseTransformPoint(hitPoint)
@@ -675,7 +959,9 @@ namespace RoadTrip.Interaction
             VehiclePartSlot slot = _candidateSlot;
 
             _heldProp = null;
+            _heldFluidContainer = null;
             _heldPropCollider = null;
+            StopPouringVisuals();
             prop.ClearBodyCache();
             ClearSlotCandidate();
 
@@ -725,7 +1011,9 @@ namespace RoadTrip.Interaction
             }
 
             _heldProp = null;
+            _heldFluidContainer = null;
             _heldPropCollider = null;
+            StopPouringVisuals();
             ClearSlotCandidate();
         }
 

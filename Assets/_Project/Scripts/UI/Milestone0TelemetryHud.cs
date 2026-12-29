@@ -135,13 +135,14 @@ namespace RoadTrip.UI
 
         private void DrawVehicleTelemetryPanel()
         {
-            if (vehicle == null)
+            ModularVehicle active = GetDisplayVehicle();
+            if (active == null)
             {
                 return;
             }
 
-            const float width = 340f;
-            const float height = 240f;
+            const float width = 492f;
+            const float height = 294f;
             Rect panel = new Rect(14f, Screen.height - height - 14f, width, height);
             GUI.Box(panel, GUIContent.none, _panelStyle);
 
@@ -149,33 +150,59 @@ namespace RoadTrip.UI
             float y = panel.y + 8f;
             float innerW = width - 24f;
 
-            string engineTag = !vehicle.HasEngine ? "NO ENGINE" : (vehicle.IsEngineRunning ? "IGN ON" : "IGN OFF");
-            string transTag = vehicle.IsAutomatic ? "AUTO" : "MAN";
-            GUI.Label(new Rect(x, y, innerW, 24f), $"{Mathf.Abs(vehicle.SpeedKmh):0.0} km/h   [{vehicle.GearDisplay}]   {engineTag} / {transTag}", _boldStyle);
+            string engineTag = !active.HasEngine ? "NO ENGINE" : (active.IsEngineRunning ? "IGN ON" : "IGN OFF");
+            string transTag = active.IsAutomatic ? "AUTO" : "MAN";
+            GUI.Label(new Rect(x, y, innerW, 24f), $"{active.DisplayName}  —  {Mathf.Abs(active.SpeedKmh):0.0} km/h  [{active.GearDisplay}]  {engineTag}/{transTag}", _boldStyle);
             y += 24f;
 
             // Installed engine identity & specs
             GUI.Label(
                 new Rect(x, y, innerW, 16f),
-                $"ENG: {vehicle.InstalledEngineName}  |  Mass: {vehicle.TotalMassKg:0} kg",
-                vehicle.HasEngine ? _smallStyle : _warnStyle);
+                $"ENG: {active.InstalledEngineName}  |  Mass: {active.TotalMassKg:0} kg",
+                active.HasEngine ? _smallStyle : _warnStyle);
             y += 15f;
 
-            GUI.Label(new Rect(x, y, innerW, 16f), vehicle.InstalledEngineSpecs, _smallStyle);
+            GUI.Label(new Rect(x, y, innerW, 16f), active.InstalledEngineSpecs, _smallStyle);
             y += 18f;
 
             // RPM bar
-            float redline = vehicle.HasEngine ? Mathf.Max(1f, vehicle.InstalledEngineRedlineRpm) : 5500f;
-            float rpmNorm = vehicle.HasEngine ? Mathf.Clamp01(vehicle.CurrentRpm / redline) : 0f;
+            float redline = active.HasEngine ? Mathf.Max(1f, active.InstalledEngineRedlineRpm) : 5500f;
+            float rpmNorm = active.HasEngine ? Mathf.Clamp01(active.CurrentRpm / redline) : 0f;
             DrawBar(new Rect(x, y + 3f, innerW, 10f), rpmNorm, rpmNorm > 0.82f ? new Color(0.95f, 0.32f, 0.25f) : new Color(0.94f, 0.74f, 0.32f));
-            GUI.Label(new Rect(x, y + 14f, innerW, 16f), $"RPM: {vehicle.CurrentRpm:0} / {redline:0}   |   Torque: {vehicle.EngineTorqueNm:0} Nm", _smallStyle);
-            y += 33f;
+            GUI.Label(new Rect(x, y + 14f, innerW, 16f), $"RPM: {active.CurrentRpm:0} / {redline:0}   |   Torque: {active.EngineTorqueNm:0} Nm", _smallStyle);
+            y += 32f;
+
+            // Fuel & 2-Stroke Mix bar
+            if (active.FuelSystem != null && active.FuelSystem.FuelTank != null)
+            {
+                Color mixCol = active.FuelSystem.CurrentMixState switch
+                {
+                    FuelMixState.Optimal => new Color(0.40f, 0.86f, 0.50f),
+                    FuelMixState.TooLeanOil => new Color(0.96f, 0.68f, 0.22f),
+                    FuelMixState.TooRichOil => new Color(0.82f, 0.64f, 0.36f),
+                    _ => new Color(0.95f, 0.30f, 0.25f)
+                };
+                DrawBar(new Rect(x, y + 3f, innerW, 10f), active.FuelSystem.FillNormalized, mixCol);
+                string mixLabel = active.FuelSystem.CurrentMixState switch
+                {
+                    FuelMixState.Optimal => "OPTIMAL",
+                    FuelMixState.TooLeanOil => "LOW 2T OIL",
+                    FuelMixState.TooRichOil => "RICH 2T OIL",
+                    FuelMixState.Empty => "EMPTY",
+                    _ => "WRONG FUEL"
+                };
+                GUI.Label(
+                    new Rect(x, y + 14f, innerW, 16f),
+                    $"FUEL: {active.FuelSystem.FuelTank.FormatMixtureSummary()} [{mixLabel}]",
+                    active.FuelSystem.CurrentMixState == FuelMixState.Optimal ? _smallStyle : _warnStyle);
+                y += 32f;
+            }
 
             // 4 Suspension compression bars
-            GUI.Label(new Rect(x, y, innerW, 16f), $"SUSPENSION ({vehicle.GroundedWheelCount}/4 grounded)", _smallStyle);
+            GUI.Label(new Rect(x, y, innerW, 16f), $"SUSPENSION ({active.GroundedWheelCount}/4 grounded)", _smallStyle);
             y += 16f;
 
-            WheelSuspensionModule[] wheels = vehicle.Wheels;
+            WheelSuspensionModule[] wheels = active.Wheels;
             string[] names = { "FL", "FR", "RL", "RR" };
             for (int i = 0; i < Mathf.Min(4, wheels.Length); i++)
             {
@@ -185,42 +212,71 @@ namespace RoadTrip.UI
                     continue;
                 }
 
-                float bx = x + i * 79f;
-                GUI.Label(new Rect(bx, y, 74f, 14f), $"{names[i]} {(w.IsGrounded ? w.CurrentSurface.ToString().Substring(0, 3) : "AIR")}", _smallStyle);
+                float bx = x + i * 85f;
+                GUI.Label(new Rect(bx, y, 80f, 14f), $"{names[i]} {(w.IsGrounded ? w.CurrentSurface.ToString().Substring(0, 3) : "AIR")}", _smallStyle);
                 DrawBar(
-                    new Rect(bx, y + 15f, 70f, 10f),
+                    new Rect(bx, y + 15f, 76f, 10f),
                     w.CompressionNormalized,
                     w.IsGrounded ? new Color(0.45f, 0.82f, 0.56f) : new Color(0.95f, 0.35f, 0.3f));
             }
 
-            y += 32f;
+            y += 30f;
 
             // Floating origin distance & shift counter
             if (floatingOrigin != null)
             {
                 GUI.Label(
                     new Rect(x, y, innerW, 16f),
-                    $"ODO: {floatingOrigin.TotalTrackedDistanceKm:0.00} km  |  Origin Shifts: {floatingOrigin.ShiftCount}",
+                    $"ODO: {floatingOrigin.TotalTrackedDistanceKm:0.00} km  |  Origin Shifts: {floatingOrigin.ShiftCount}  |  Z: {active.transform.position.z:0.0} m",
                     _smallStyle);
                 y += 16f;
+            }
+
+            // Seat adjustment line when seated
+            bool seated = fpsController != null && fpsController.IsSeated;
+            if (seated && active.DriverSeat != null)
+            {
                 GUI.Label(
                     new Rect(x, y, innerW, 16f),
-                    $"World Offset Z: {floatingOrigin.OriginOffsetZ:0} m  |  Car Local Z: {vehicle.transform.position.z:0.0} m",
+                    $"SEAT: Height {active.DriverSeat.CurrentHeightMeters * 100f:+0.0;-0.0;0.0} cm  |  Slide {active.DriverSeat.CurrentForeAftMeters * 100f:+0.0;-0.0;0.0} cm",
                     _smallStyle);
                 y += 16f;
             }
 
             // Status / warning banner
-            bool seated = fpsController != null && fpsController.IsSeated;
-            bool recentNotice = !string.IsNullOrEmpty(vehicle.LastIgnitionNotice) && (Time.unscaledTime - vehicle.LastIgnitionNoticeTime) < 3.5f;
-            if (seated && !vehicle.HasEngine)
+            bool recentNotice = !string.IsNullOrEmpty(active.LastIgnitionNotice) && (Time.unscaledTime - active.LastIgnitionNoticeTime) < 3.5f;
+            if (seated && !active.HasEngine)
             {
                 GUI.Label(new Rect(x, y, innerW, 18f), "NO ENGINE INSTALLED — Open Hood & Mount an Engine", _warnStyle);
             }
             else if (recentNotice)
             {
-                GUI.Label(new Rect(x, y, innerW, 18f), vehicle.LastIgnitionNotice, vehicle.HasEngine ? _smallStyle : _warnStyle);
+                GUI.Label(new Rect(x, y, innerW, 18f), active.LastIgnitionNotice, active.HasEngine ? _smallStyle : _warnStyle);
             }
+            else if (active.FuelSystem != null && !string.IsNullOrEmpty(active.FuelSystem.LastFuelWarning))
+            {
+                GUI.Label(new Rect(x, y, innerW, 18f), active.FuelSystem.LastFuelWarning, _warnStyle);
+            }
+        }
+
+        private ModularVehicle GetDisplayVehicle()
+        {
+            if (fpsController != null)
+            {
+                if (fpsController.IsSeated && fpsController.ActiveVehicle != null)
+                {
+                    return fpsController.ActiveVehicle;
+                }
+                if (fpsController.NearbyVehicle != null)
+                {
+                    return fpsController.NearbyVehicle;
+                }
+                if (fpsController.ActiveVehicle != null)
+                {
+                    return fpsController.ActiveVehicle;
+                }
+            }
+            return vehicle;
         }
 
         private void DrawContextPromptAndControls()
@@ -228,16 +284,24 @@ namespace RoadTrip.UI
             bool seated = fpsController != null && fpsController.IsSeated;
             string centerPrompt = "";
             string specsSubtitle = null;
+            string nearbyName = (fpsController != null && fpsController.NearbyVehicle != null)
+                ? fpsController.NearbyVehicle.DisplayName
+                : (vehicle != null ? vehicle.DisplayName : "Car");
 
             if (grabController != null && grabController.IsHoldingAnything)
             {
                 centerPrompt = grabController.HeldActionPrompt;
                 specsSubtitle = grabController.HeldSpecsSummary;
             }
+            else if (grabController != null && grabController.IsHoveringFuelCap)
+            {
+                centerPrompt = grabController.HoveredActionPrompt;
+                specsSubtitle = grabController.HoveredSpecsSummary;
+            }
             else if (grabController != null && grabController.HoveredPanelName != null)
             {
                 centerPrompt = (!seated && fpsController != null && fpsController.CanEnterVehicle)
-                    ? $"{grabController.HoveredActionPrompt}  |  [F] Enter Volks-601"
+                    ? $"{grabController.HoveredActionPrompt}  |  [F] Enter {nearbyName}"
                     : grabController.HoveredActionPrompt;
             }
             else if (!seated && grabController != null && grabController.HoveredPropName != null)
@@ -247,7 +311,7 @@ namespace RoadTrip.UI
             }
             else if (!seated && fpsController != null && fpsController.CanEnterVehicle)
             {
-                centerPrompt = "[F] Enter Volks-601";
+                centerPrompt = $"[F] Enter {nearbyName}";
             }
 
             if (!string.IsNullOrEmpty(centerPrompt))
@@ -274,13 +338,13 @@ namespace RoadTrip.UI
 
             bool thirdPerson = fpsController != null && fpsController.IsThirdPerson;
             string legend = seated
-                ? "DRIVING:\n[W/S] Throttle / Brake-Rev\n[A/D] Steer | [Space] Handbrake\n[E/Q] Shift | [M] Auto/Manual\n[I] Ignition | [LMB] Grab Door\n[V] Cockpit/Orbit | [Scroll] Zoom\n[F] Exit Car | [F3] HUD | [Tab] Cursor"
+                ? "DRIVING:\n[W/S] Throttle / Brake-Rev\n[A/D] Steer | [Space] Handbrake\n[E/Q] Shift | [M] Auto/Manual | [I] Ign\n[R/C] Seat Height | [Z/X] Seat Slide\n[Bksp] Reset Seat | [LMB] Door\n[V] Cockpit/Orbit | [F] Exit Car\n[F3] HUD | [Tab] Cursor"
                 : (thirdPerson
-                    ? "ON FOOT (3RD PERSON):\n[WASD] Move | [Shift] Sprint | [C] Crouch\n[Mouse] Orbit | [Scroll] Zoom\n[LMB] Grab / Detach / Mount Part\n[F] Mount (holding) / Enter Car\n[MMB/R] Rotate | [V] 1st/3rd Person\n[F3] HUD | [Tab] Cursor"
-                    : "ON FOOT (1ST PERSON):\n[WASD] Move | [Shift] Sprint | [C] Crouch\n[LMB] Grab / Detach / Mount Part\n[F] Mount (holding) / Enter Car\n[MMB/R] Rotate | [Scroll] Push/Pull\n[V] 1st/3rd Person | [F3] HUD | [Tab] Cursor");
+                    ? "ON FOOT (3RD PERSON):\n[WASD] Move | [Shift] Sprint | [C] Crouch\n[Mouse] Orbit | [Scroll] Zoom\n[LMB] Grab / Fuel Flap / Cap / Mount\n[Hold RMB] Pour Fuel / 2T Oil\n[F] Mount (holding) / Enter Car\n[MMB/R] Rotate | [V] 1st/3rd\n[F3] HUD | [Tab] Cursor"
+                    : "ON FOOT (1ST PERSON):\n[WASD] Move | [Shift] Sprint | [C] Crouch\n[LMB] Grab / Fuel Flap / Cap / Mount\n[Hold RMB] Pour Fuel / 2T Oil\n[F] Mount (holding) / Enter Car\n[MMB/R] Rotate | [Scroll] Push/Pull\n[V] 1st/3rd Person | [F3] HUD | [Tab] Cursor");
 
-            const float lw = 276f;
-            const float lh = 132f;
+            const float lw = 296f;
+            const float lh = 148f;
             Rect lr = new Rect(Screen.width - lw - 14f, Screen.height - lh - 14f, lw, lh);
             GUI.Box(lr, GUIContent.none, _panelStyle);
             GUI.Label(new Rect(lr.x + 10f, lr.y + 6f, lw - 20f, lh - 12f), legend, _smallStyle);

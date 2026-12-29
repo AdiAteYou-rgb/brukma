@@ -71,6 +71,19 @@ namespace RoadTrip.Vehicle
             {
                 targetVehicle.ToggleIgnition();
             }
+
+            if (targetVehicle.DriverSeat != null)
+            {
+                targetVehicle.DriverSeat.ApplyAdjustmentInput(
+                    inputReader.ReadSeatForeAft(),
+                    inputReader.ReadSeatHeight(),
+                    Time.deltaTime);
+
+                if (inputReader.WasResetSeatPressed())
+                {
+                    targetVehicle.DriverSeat.ResetSeat();
+                }
+            }
         }
     }
 }
