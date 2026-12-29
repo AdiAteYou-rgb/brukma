@@ -79,12 +79,12 @@ _rw_left_cut = box(0.26, 0.22, 0.36, at=(-0.54, 0.35, 1.06))
 _rw_right_cut = box(0.26, 0.22, 0.36, at=(0.54, 0.35, 1.06))
 
 # Door portal cutouts (wide upright commercial doors with wheel arch step)
-_door_portal_lo = box(2.05, 1.04, 0.76, at=(0, 1.24, 0.38))
+_door_portal_lo = box(2.05, 1.06, 0.76, at=(0, 1.25, 0.36))
 _door_portal_hi = extrude2d([
     (0.72, 0.68),
-    (1.80, 0.68),
-    (1.72, 1.38),
-    (0.72, 1.38),
+    (1.78, 0.68),
+    (1.70, 1.40),
+    (0.72, 1.40),
 ], -1.04, 1.04) | rot(90, 0, 90)
 
 # Front wheel arch cutouts
@@ -99,11 +99,11 @@ _sig_pocket_r = cyl(0.052, 0.14, segs=14, axis=y, at=(0.62, 2.15, 0.14))
 
 # Roof drip rail ridge
 _drip_rail = extrude2d([
-    (0.32, 1.44),
+    (0.32, 1.41),
     (1.88, 1.41),
-    (1.90, 1.44),
-    (0.32, 1.47),
-], -0.82, 0.82) | rot(90, 0, 90) | cut(box(1.56, 1.48, 0.10, at=(0, 1.10, 1.44)))
+    (1.88, 1.45),
+    (0.32, 1.45),
+], -0.80, 0.80) | rot(90, 0, 90) | cut(box(1.54, 1.48, 0.10, at=(0, 1.10, 1.43)))
 
 # Engine doghouse base frame on cab floor (between front seats)
 _doghouse_base = box(0.46, 0.72, 0.34, at=(0, 1.24, 0.17)) | cut(box(0.38, 0.62, 0.38, at=(0, 1.24, 0.22)))
@@ -134,8 +134,22 @@ cab_shell = _cab_solid
 
 # ---- 2. Grille, Bumpers, Signals & Cab Glass ----
 _grille_frame = box(0.70, 0.06, 0.37, at=(0, 2.13, 0.32)) | bevel(sharp, 0.015, segs=2)
+_ws_gasket_outer = extrude2d([
+    (2.065, 0.695),
+    (2.115, 0.695),
+    (1.975, 1.405),
+    (1.925, 1.405),
+], -0.725, 0.725) | rot(90, 0, 90)
+_ws_gasket_inner = extrude2d([
+    (2.015, 0.735),
+    (2.155, 0.735),
+    (2.015, 1.365),
+    (1.875, 1.365),
+], -0.685, 0.685) | rot(90, 0, 90)
+_ws_gasket = _ws_gasket_outer | cut(_ws_gasket_inner)
 grille_black = _grille_frame
   | cut(box(0.60, 0.10, 0.028, at=[(0, 2.13, 0.19 + i * 0.052) for i in range(6)]))
+  | add(_ws_gasket)
   | mat("grille_black", color=(0.08, 0.08, 0.09), metallic=0.15, roughness=0.48)
 
 _bumper_prof = [
@@ -173,11 +187,11 @@ taillights_amber = box(0.09, 0.045, 0.09, at=(-0.79, -2.27, 0.22))
   | mat("amber", color=(0.95, 0.48, 0.05), metallic=0.05, roughness=0.22)
 
 _ws_pane = extrude2d([
-    (1.98, 0.72),
-    (2.005, 0.72),
-    (1.895, 1.38),
-    (1.87, 1.38),
-], -0.69, 0.69) | rot(90, 0, 90)
+    (2.075, 0.70),
+    (2.095, 0.70),
+    (1.955, 1.40),
+    (1.935, 1.40),
+], -0.71, 0.71) | rot(90, 0, 90)
 _rw_panes = box(0.70, 0.016, 0.34, at=(0, 0.35, 1.06))
   | add(box(0.24, 0.016, 0.34, at=(-0.54, 0.35, 1.06)))
   | add(box(0.24, 0.016, 0.34, at=(0.54, 0.35, 1.06)))
@@ -242,52 +256,94 @@ bed_side_left_preview = bed_side_left_local | move(-0.88, -0.99, 0.43)
 bed_side_right_preview = bed_side_right_local | move(0.88, -0.99, 0.43)
 bed_tailgate_preview = bed_tailgate_local | move(0, -2.24, 0.43)
 
-# ---- 5. Hinged Front Doors (Origin-Centered at front hinge X=0, Y=0, Z=0 -> extends -Y!) ----
+# ---- 5. Hinged Front Doors Carved Directly From _cab_solid (Origin-Centered at front hinge!) ----
 # World hinge position: Left (-0.86, 1.76, 0.44), Right (+0.86, 1.76, 0.44)
-_dl_outer = box(0.065, 1.04, 0.72, at=(0, -0.52, -0.10))
-  | bevel(sharp, 0.015, segs=1)
-_dl_arch_cut = cyl(arch_r - 0.01, 0.20, segs=24, axis=x, at=(0, -0.54, -0.46))
-_dl_frame_outer = extrude2d([
-    (-1.04, 0.24),
-    (0.00, 0.24),
-    (-0.08, 0.94),
-    (-1.04, 0.94),
-], -0.032, 0.032) | rot(90, 0, 90)
-_dl_win_cut = extrude2d([
-    (-0.96, 0.30),
-    (-0.09, 0.30),
-    (-0.14, 0.87),
-    (-0.96, 0.87),
-], -0.08, 0.08) | rot(90, 0, 90)
-_dl_handle = box(0.042, 0.14, 0.036, at=(-0.052, -0.86, 0.12)) | bevel(sharp, 0.006, segs=1)
-_dl_mullion = box(0.036, 0.026, 0.58, at=(0, -0.54, 0.58))
+_door_prof_2d = [
+    (0.724, -0.015),
+    (1.776, -0.015),
+    (1.776, 0.68),
+    (1.696, 1.396),
+    (0.724, 1.396),
+]
+_door_reg_l = extrude2d(_door_prof_2d, -0.96, -0.68) | rot(90, 0, 90)
+_door_reg_r = extrude2d(_door_prof_2d, 0.68, 0.96) | rot(90, 0, 90)
 
-door_left_local = _dl_outer
-  | cut(_dl_arch_cut)
-  | add(_dl_frame_outer | cut(_dl_win_cut))
-  | add(_dl_mullion)
-  | add(_dl_handle)
+_door_win_cut = extrude2d([
+    (0.80, 0.73),
+    (1.67, 0.73),
+    (1.61, 1.32),
+    (0.80, 1.32),
+], -1.02, 1.02) | rot(90, 0, 90)
+
+# Tilted center window divider mullion matching cab upper tumblehome (7.33 deg inward)
+_mullion_l = box(0.028, 0.026, 0.62) | rot(0, 7.33, 0) | move(-0.822, 1.22, 1.025)
+_mullion_r = box(0.028, 0.026, 0.62) | rot(0, -7.33, 0) | move(0.822, 1.22, 1.025)
+
+_dl_handle_w = box(0.042, 0.14, 0.036, at=(-0.912, 0.90, 0.56)) | bevel(sharp, 0.006, segs=1)
+_dr_handle_w = box(0.042, 0.14, 0.036, at=(0.912, 0.90, 0.56)) | bevel(sharp, 0.006, segs=1)
+
+door_left_local = (_cab_solid
+  | intersect(_door_reg_l)
+  | cut(_cab_void_lo)
+  | cut(_cab_void_hi)
+  | cut(_arch_f)
+  | cut(_door_win_cut)
+  | add(_mullion_l)
+  | add(_dl_handle_w))
+  | move(0.86, -1.76, -0.44)
   | smooth(28)
   | mat("barkas_door", color=(0.56, 0.52, 0.49), metallic=0.06, roughness=0.48)
 
-door_left_card_local = box(0.024, 0.88, 0.40, at=(0.040, -0.54, 0.02))
-  | cut(cyl(arch_r, 0.08, segs=20, axis=x, at=(0.040, -0.54, -0.46)))
+door_right_local = (_cab_solid
+  | intersect(_door_reg_r)
+  | cut(_cab_void_lo)
+  | cut(_cab_void_hi)
+  | cut(_arch_f)
+  | cut(_door_win_cut)
+  | add(_mullion_r)
+  | add(_dr_handle_w))
+  | move(-0.86, -1.76, -0.44)
+  | smooth(28)
+  | mat("barkas_door", color=(0.56, 0.52, 0.49), metallic=0.06, roughness=0.48)
+
+door_left_card_local = box(0.022, 0.88, 0.40, at=(0.045, -0.54, 0.02))
+  | cut(cyl(arch_r, 0.08, segs=20, axis=x, at=(0.045, -0.54, -0.46)))
   | mat("maroon_card", color=(0.36, 0.11, 0.10), metallic=0.02, roughness=0.68)
 
-door_right_local = door_left_local | mirror(x) | mat("barkas_door", color=(0.56, 0.52, 0.49), metallic=0.06, roughness=0.48)
-door_right_card_local = door_left_card_local | mirror(x) | mat("maroon_card", color=(0.36, 0.11, 0.10), metallic=0.02, roughness=0.68)
+door_right_card_local = box(0.022, 0.88, 0.40, at=(-0.045, -0.54, 0.02))
+  | cut(cyl(arch_r, 0.08, segs=20, axis=x, at=(-0.045, -0.54, -0.46)))
+  | mat("maroon_card", color=(0.36, 0.11, 0.10), metallic=0.02, roughness=0.68)
 
-# Split horizontal sliding door window panes (matches raked front edge of _dl_win_cut!)
-door_glass_fixed_local = box(0.012, 0.42, 0.575, at=(0.008, -0.75, 0.585))
+# Split horizontal sliding door window panes tilted +-7.33 deg inward to sit flush inside curved door frame!
+door_glass_fixed_l = (box(0.010, 0.425, 0.605)
+  | rot(0, 7.33, 0)
+  | move(0.038, -0.752, 0.585))
   | mat("glass", color=(0.62, 0.76, 0.84), metallic=0.0, roughness=0.06, alpha=0.38)
-door_glass_sliding_local = extrude2d([
-    (-0.545, 0.295),
-    (-0.088, 0.295),
-    (-0.140, 0.875),
-    (-0.545, 0.875),
-], -0.014, -0.002) | rot(90, 0, 90)
-  | add(box(0.032, 0.024, 0.08, at=(0.018, -0.48, 0.46)))
+door_glass_fixed_r = (box(0.010, 0.425, 0.605)
+  | rot(0, -7.33, 0)
+  | move(-0.038, -0.752, 0.585))
   | mat("glass", color=(0.62, 0.76, 0.84), metallic=0.0, roughness=0.06, alpha=0.38)
+
+_dg_slide_2d = [
+    (-0.545, -0.295),
+    (-0.086, -0.295),
+    (-0.146, 0.305),
+    (-0.545, 0.305),
+]
+door_glass_sliding_l = ((extrude2d(_dg_slide_2d, -0.005, 0.005) | rot(90, 0, 90)
+  | add(box(0.026, 0.022, 0.08, at=(0.018, -0.48, -0.14))))
+  | rot(0, 7.33, 0)
+  | move(0.052, 0.0, 0.585))
+  | mat("glass", color=(0.62, 0.76, 0.84), metallic=0.0, roughness=0.06, alpha=0.38)
+door_glass_sliding_r = ((extrude2d(_dg_slide_2d, -0.005, 0.005) | rot(90, 0, 90)
+  | add(box(0.026, 0.022, 0.08, at=(-0.018, -0.48, -0.14))))
+  | rot(0, -7.33, 0)
+  | move(-0.052, 0.0, 0.585))
+  | mat("glass", color=(0.62, 0.76, 0.84), metallic=0.0, roughness=0.06, alpha=0.38)
+
+# Legacy names retained for backwards compatibility
+door_glass_fixed_local = door_glass_fixed_l
+door_glass_sliding_local = door_glass_sliding_l
 
 door_left_preview = door_left_local | move(-0.86, 1.76, 0.44)
 door_right_preview = door_right_local | move(0.86, 1.76, 0.44)

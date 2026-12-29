@@ -24,6 +24,7 @@ volks_door_glass_l=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/
 volks_door_glass_r=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/Volks601_DoorGlass_R.obj
 wartburg_door_glass_l=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/Wartburg353_DoorGlass_L.obj
 wartburg_door_glass_r=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/Wartburg353_DoorGlass_R.obj
+wartburg_door_left_chrome_handle=d:/UnityGames/brukma/Assets/_Project/Art/Models/Vehicles/Wartburg353/Wartburg353_DoorLeftChrome.obj
 radio_barkas=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/Radio_Barkas.obj
 radio_wartburg=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/Radio_Wartburg.obj
 radio_volks=d:/UnityGames/brukma/Assets/_Project/Art/Models/ModularParts/Radio_Volks.obj

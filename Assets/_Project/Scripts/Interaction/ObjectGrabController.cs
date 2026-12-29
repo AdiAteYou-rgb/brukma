@@ -412,9 +412,7 @@ namespace RoadTrip.Interaction
                 }
                 else
                 {
-                    Vector2 mouseDelta = isSeated
-                        ? (fpsController != null && fpsController.IsDriverSeat ? inputReader.ReadDrivingLook() : inputReader.ReadOnFootLook())
-                        : inputReader.ReadOnFootLook();
+                    Vector2 mouseDelta = ReadActiveLookDelta(isSeated);
                     if (mouseDelta.sqrMagnitude > 0.0001f)
                     {
                         _heldSeat.ApplyMouseDrag(mouseDelta, playerCamera, 0.0022f);
@@ -430,7 +428,7 @@ namespace RoadTrip.Interaction
                 }
                 else
                 {
-                    Vector2 mouseDelta = isSeated ? inputReader.ReadDrivingLook() : inputReader.ReadOnFootLook();
+                    Vector2 mouseDelta = ReadActiveLookDelta(isSeated);
                     if (mouseDelta.sqrMagnitude > 0.0001f)
                     {
                         _heldMirror.ApplyMouseDrag(mouseDelta, 0.28f);
@@ -446,7 +444,7 @@ namespace RoadTrip.Interaction
                 }
                 else
                 {
-                    Vector2 mouseDelta = isSeated ? inputReader.ReadDrivingLook() : inputReader.ReadOnFootLook();
+                    Vector2 mouseDelta = ReadActiveLookDelta(isSeated);
                     if (mouseDelta.sqrMagnitude > 0.0001f)
                     {
                         _heldWindow.ApplyMouseDrag(mouseDelta, playerCamera, 0.0055f);
@@ -466,7 +464,7 @@ namespace RoadTrip.Interaction
                 }
                 else
                 {
-                    Vector2 mouseDelta = isSeated ? inputReader.ReadDrivingLook() : inputReader.ReadOnFootLook();
+                    Vector2 mouseDelta = ReadActiveLookDelta(isSeated);
                     if (mouseDelta.sqrMagnitude > 0.0001f)
                     {
                         _heldPanel.ApplyMouseDrag(mouseDelta, playerCamera, panelDragSensitivity);
@@ -1055,6 +1053,13 @@ namespace RoadTrip.Interaction
             _hoveredHitNormal = Vector3.zero;
         }
 
+        private Vector2 ReadActiveLookDelta(bool isSeated)
+        {
+            return (isSeated && fpsController != null && fpsController.IsDriverSeat)
+                ? inputReader.ReadDrivingLook()
+                : inputReader.ReadOnFootLook();
+        }
+
         private ModularVehicle FindHoveredOrNearbyVehicle()
         {
             if (playerCamera != null)
@@ -1086,6 +1091,11 @@ namespace RoadTrip.Interaction
             RaycastHit closestHit = default;
             bool found = false;
 
+            float closestSolidDist = float.MaxValue;
+            float closestMirrorDist = float.MaxValue;
+            RaycastHit closestMirrorHit = default;
+            bool hasMirrorHit = false;
+
             for (int i = 0; i < hitCount; i++)
             {
                 RaycastHit hit = _hoverHitBuffer[i];
@@ -1113,6 +1123,20 @@ namespace RoadTrip.Interaction
                     continue;
                 }
 
+                if (!hit.collider.isTrigger && hit.distance < closestSolidDist)
+                {
+                    closestSolidDist = hit.distance;
+                }
+
+                if (allowPanels && !hit.collider.isTrigger &&
+                    hit.collider.GetComponentInParent<SideMirrorPart>() != null &&
+                    hit.distance < closestMirrorDist)
+                {
+                    closestMirrorDist = hit.distance;
+                    closestMirrorHit = hit;
+                    hasMirrorHit = true;
+                }
+
                 if (hit.distance < closestDist)
                 {
                     closestDist = hit.distance;
@@ -1124,6 +1148,15 @@ namespace RoadTrip.Interaction
             if (!found)
             {
                 return;
+            }
+
+            // Allow aiming directly at a side mirror through a closed trigger window (e.g. Barkas sliding glass),
+            // while solid door frames/panels/pillars still block clicking through opaque metal.
+            if (closestHit.collider.isTrigger &&
+                closestHit.collider.GetComponentInParent<VehicleWindowController>() != null &&
+                hasMirrorHit && closestMirrorDist <= closestSolidDist + 0.001f)
+            {
+                closestHit = closestMirrorHit;
             }
 
             if (!isSeated && isThirdPerson && Vector3.Distance(GetHoldAnchorPosition(), closestHit.point) > reachDistance + 0.5f)

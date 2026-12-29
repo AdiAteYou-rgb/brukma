@@ -227,7 +227,7 @@ namespace RoadTrip.Editor
             s.MirrorBarkas = SaveMirrorPrefab("SideMirror_Barkas", "Barkas Truck Mirror", 1.8f,
                 $"{ModularModelsDir}/SideMirror_Barkas_Arm.obj", $"{ModularModelsDir}/SideMirror_Barkas_Head.obj",
                 $"{ModularModelsDir}/SideMirror_Barkas_Glass.obj",
-                new Vector3(0.20f, 0.01f, 0.0f), new Vector2(0.125f, 0.215f), m.DarkSteel, m.DarkSteel, 256);
+                new Vector3(0.20f, 0.20f, 0.01f), new Vector2(0.125f, 0.215f), m.DarkSteel, m.DarkSteel, 256);
             s.MirrorWartburg = SaveMirrorPrefab("SideMirror_Wartburg", "Wartburg Wing Mirror", 1.1f,
                 $"{ModularModelsDir}/SideMirror_Wartburg_Arm.obj", $"{ModularModelsDir}/SideMirror_Wartburg_Head.obj",
                 $"{ModularModelsDir}/SideMirror_Wartburg_Glass.obj",
@@ -550,6 +550,8 @@ namespace RoadTrip.Editor
             AddBoxCollider(root, new Vector3(0f, 0.34f, 2.04f), new Vector3(1.74f, 0.72f, 0.22f));     // Front nose
             AddBoxCollider(root, new Vector3(0f, 0.76f, 0.35f), new Vector3(1.70f, 1.44f, 0.10f));     // Cab rear wall
             AddBoxCollider(root, new Vector3(0f, 1.50f, 1.12f), new Vector3(1.56f, 0.10f, 1.54f));     // Cab roof
+            AddBoxCollider(root, new Vector3(-0.78f, 1.05f, 1.85f), new Vector3(0.14f, 0.72f, 0.22f)); // Front A-pillar L
+            AddBoxCollider(root, new Vector3(0.78f, 1.05f, 1.85f), new Vector3(0.14f, 0.72f, 0.22f));  // Front A-pillar R
             AddBoxCollider(root, new Vector3(0f, 0.34f, -0.99f), new Vector3(1.76f, 0.18f, 2.52f));    // Flatbed deck
             AddBoxCollider(root, new Vector3(0f, 0.64f, 0.26f), new Vector3(1.80f, 0.44f, 0.06f));     // Flatbed headboard
 
@@ -711,27 +713,42 @@ namespace RoadTrip.Editor
             string cardMeshPath = isLeft ? $"{BarkasModelsDir}/BarkasB1000_DoorLeftCard.obj" : $"{BarkasModelsDir}/BarkasB1000_DoorRightCard.obj";
 
             GameObject doorGo = CreateMeshChild(isLeft ? "Barkas_DoorLeft" : "Barkas_DoorRight", slotGo.transform, doorMeshPath, Vector3.zero, Quaternion.identity, m.BarkasPaint);
-            // Put maroon door card cleanly on the INTERIOR side of each door.
-            CreateMeshChild("DoorCard", doorGo.transform, cardMeshPath, new Vector3(isLeft ? 0.0f : -0.080f, 0f, 0f), Quaternion.identity, m.BarkasMaroon);
+            // Maroon door card is authored explicitly per side on the interior lower face.
+            CreateMeshChild("DoorCard", doorGo.transform, cardMeshPath, Vector3.zero, Quaternion.identity, m.BarkasMaroon);
 
+            // Compound perimeter door colliders leaving the window opening completely unobstructed!
             BoxCollider col = doorGo.AddComponent<BoxCollider>();
-            col.center = new Vector3(0f, -0.02f, -0.52f);
-            col.size = new Vector3(0.08f, 0.62f, 1.02f);
+            col.center = new Vector3(0f, -0.08f, -0.51f);
+            col.size = new Vector3(0.10f, 0.72f, 1.04f);
 
-            // Split horizontal sliding window panes (trigger-only collider so windows have ZERO physical collision!)
-            CreateMeshChild("GlassFixed", doorGo.transform, $"{BarkasModelsDir}/BarkasB1000_DoorGlassFixed.obj", Vector3.zero, Quaternion.identity, m.Glass);
-            GameObject slideGlass = CreateMeshChild("GlassSliding", doorGo.transform, $"{BarkasModelsDir}/BarkasB1000_DoorGlassSliding.obj", Vector3.zero, Quaternion.identity, m.Glass);
+            float s = isLeft ? 1f : -1f;
+            GameObject frameCols = new GameObject("DoorFrameColliders");
+            frameCols.transform.SetParent(doorGo.transform, false);
+            AddFrameBox(frameCols.transform, "Col_RearPost",
+                new Vector3(s * 0.035f, 0.625f, -0.998f), Quaternion.identity, new Vector3(0.09f, 0.66f, 0.076f));
+            AddFrameBox(frameCols.transform, "Col_TopHeader",
+                new Vector3(s * 0.085f, 0.918f, -0.55f), Quaternion.identity, new Vector3(0.09f, 0.076f, 0.97f));
+            AddFrameBox(frameCols.transform, "Col_FrontPillar",
+                new Vector3(s * 0.018f, 0.595f, -0.08f),
+                Quaternion.LookRotation(new Vector3(s * 0.085f, 0.61f, -0.06f)),
+                new Vector3(0.08f, 0.08f, 0.64f));
+
+            // Split horizontal sliding window panes tilted to match cab tumblehome (trigger-only collider so windows have ZERO physical collision!)
+            string fixedGlassPath = isLeft ? $"{BarkasModelsDir}/BarkasB1000_DoorGlassFixed_L.obj" : $"{BarkasModelsDir}/BarkasB1000_DoorGlassFixed_R.obj";
+            string slideGlassPath = isLeft ? $"{BarkasModelsDir}/BarkasB1000_DoorGlassSliding_L.obj" : $"{BarkasModelsDir}/BarkasB1000_DoorGlassSliding_R.obj";
+            CreateMeshChild("GlassFixed", doorGo.transform, fixedGlassPath, Vector3.zero, Quaternion.identity, m.Glass);
+            GameObject slideGlass = CreateMeshChild("GlassSliding", doorGo.transform, slideGlassPath, Vector3.zero, Quaternion.identity, m.Glass);
             BoxCollider slideCol = slideGlass.AddComponent<BoxCollider>();
             slideCol.isTrigger = true;
-            slideCol.center = new Vector3(0f, 0.585f, -0.325f);
-            slideCol.size = new Vector3(0.05f, 0.52f, 0.42f);
+            slideCol.center = new Vector3(isLeft ? 0.048f : -0.048f, 0.585f, -0.34f);
+            slideCol.size = new Vector3(0.06f, 0.52f, 0.42f);
             slideGlass.AddComponent<VehicleWindowController>().Configure(
                 isLeft ? "Left Sliding Window" : "Right Sliding Window",
                 WindowMechanismMode.SlidingHorizontal,
                 slideGlass.transform, null, new Vector3(0f, 0f, -0.38f));
 
-            // Nested SideMirrorSlot on door outer shoulder!
-            Vector3 mirrorPos = new Vector3(isLeft ? -0.036f : 0.036f, 0.48f, -0.18f);
+            // Nested SideMirrorSlot bolted flush onto solid painted door metal below the window beltline!
+            Vector3 mirrorPos = new Vector3(isLeft ? -0.036f : 0.036f, 0.21f, -0.14f);
             CreateMountedSlot(doorGo.transform, isLeft ? "SideMirrorSlot_L" : "SideMirrorSlot_R",
                 isLeft ? "Left Side Mirror" : "Right Side Mirror", VehiclePartType.SideMirror,
                 mirrorPos, Quaternion.identity, new Vector3(0.22f, 0.24f, 0.16f), 0.36f,
@@ -872,13 +889,13 @@ namespace RoadTrip.Editor
                 parts.RimVolks, parts.TireVolks, parts.HubcapVolks,
                 parts.HeadlightVolks, parts.MirrorVolks, parts.RadioVolks, parts.SteeringVolks,
                 new Vector3(-0.57f, 0.49f, 1.80f), new Vector3(0.57f, 0.49f, 1.80f),
-                new Vector3(-0.04f, 0.27f, -0.09f), new Vector3(0.04f, 0.27f, -0.09f),
+                new Vector3(-0.022f, 0.25f, -0.20f), new Vector3(0.022f, 0.25f, -0.20f),
                 $"{ModularModelsDir}/Volks601_DoorGlass_L.obj", $"{ModularModelsDir}/Volks601_DoorGlass_R.obj",
                 new Vector3(0f, -0.36f, 0f), new Vector3(0.06f, 0.08f, -0.22f),
                 new Vector3(-0.34f, 0.83f, 0.30f), new Vector3(0f, 0.68f, 0.46f),
                 new Vector3(0.34f, 1.04f, -0.05f),
                 new Vector3(0f, 0.24f, -0.05f), new Vector3(-0.22f, 0.78f, 0.42f), new Vector3(-0.48f, 0.78f, 0.42f),
-                VehiclePartType.DoorLeft, m, true);
+                VehiclePartType.DoorLeft, m, true, false);
         }
 
         private static void UpgradeWartburgPrefab(PartPrefabSet parts, MatPalette m)
@@ -888,13 +905,13 @@ namespace RoadTrip.Editor
                 parts.RimWartburg, parts.TireWartburg, parts.HubcapWartburg,
                 parts.HeadlightWartburg, parts.MirrorWartburg, parts.RadioWartburg, parts.SteeringWartburg,
                 new Vector3(-0.58f, 0.29f, 2.01f), new Vector3(0.58f, 0.29f, 2.01f),
-                new Vector3(-0.04f, 0.28f, -0.14f), new Vector3(0.04f, 0.28f, -0.14f),
+                new Vector3(0.010f, 0.23f, -0.16f), new Vector3(-0.010f, 0.23f, -0.16f),
                 $"{ModularModelsDir}/Wartburg353_DoorGlass_L.obj", $"{ModularModelsDir}/Wartburg353_DoorGlass_R.obj",
-                new Vector3(-0.08f, -0.37f, 0f), new Vector3(0.06f, 0.06f, -0.24f),
+                new Vector3(-0.075f, -0.455f, 0f), new Vector3(0.06f, 0.06f, -0.24f),
                 new Vector3(-0.36f, 0.63f, 0.31f), new Vector3(0f, 0.48f, 0.48f),
                 new Vector3(0.36f, 0.85f, -0.10f),
                 new Vector3(0f, 0.00f, -0.02f), new Vector3(-0.20f, 0.56f, 0.44f), new Vector3(-0.54f, 0.56f, 0.44f),
-                VehiclePartType.DoorLeft, m, false);
+                VehiclePartType.DoorLeft, m, false, true);
         }
 
         private static void UpgradeExistingVehiclePrefab(
@@ -907,7 +924,7 @@ namespace RoadTrip.Editor
             Vector3 steeringPos, Vector3 radioPos,
             Vector3 passAnchorPos,
             Vector3 handbrakePos, Vector3 ignPos, Vector3 hlSwitchPos,
-            VehiclePartType unused, MatPalette m, bool addPhysicalHandbrake)
+            VehiclePartType unused, MatPalette m, bool addPhysicalHandbrake, bool isWartburg)
         {
             GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
             try
@@ -992,8 +1009,8 @@ namespace RoadTrip.Editor
                 lighting.Configure(new[] { hlSlotL, hlSlotR }, tlList.ToArray());
 
                 // 3. Doors: wrap in DoorSlot_L/R + DoorPart + SideMirrorSlot + rotating Crank Window Handle + shaped rolling Glass!
-                VehiclePartSlot doorSlotL = UpgradeDoor(body, "DoorLeft_Hinge", true, mirrorOffsetL, mirrorPrefab, doorGlassPathL, glassOpenOffsetL, crankOffset, m);
-                VehiclePartSlot doorSlotR = UpgradeDoor(body, "DoorRight_Hinge", false, mirrorOffsetR, mirrorPrefab, doorGlassPathR, new Vector3(-glassOpenOffsetL.x, glassOpenOffsetL.y, glassOpenOffsetL.z), crankOffset, m);
+                VehiclePartSlot doorSlotL = UpgradeDoor(body, "DoorLeft_Hinge", true, isWartburg, mirrorOffsetL, mirrorPrefab, doorGlassPathL, glassOpenOffsetL, crankOffset, m);
+                VehiclePartSlot doorSlotR = UpgradeDoor(body, "DoorRight_Hinge", false, isWartburg, mirrorOffsetR, mirrorPrefab, doorGlassPathR, new Vector3(-glassOpenOffsetL.x, glassOpenOffsetL.y, glassOpenOffsetL.z), crankOffset, m);
                 if (doorSlotL != null) slotList.Add(doorSlotL);
                 if (doorSlotR != null) slotList.Add(doorSlotR);
 
@@ -1065,7 +1082,7 @@ namespace RoadTrip.Editor
         }
 
         private static VehiclePartSlot UpgradeDoor(
-            Transform body, string doorHingeName, bool isLeft, Vector3 mirrorOffset, GameObject mirrorPrefab,
+            Transform body, string doorHingeName, bool isLeft, bool isWartburg, Vector3 mirrorOffset, GameObject mirrorPrefab,
             string glassPath, Vector3 glassOpenOffset, Vector3 crankOffset, MatPalette m)
         {
             string slotName = isLeft ? "DoorSlot_L" : "DoorSlot_R";
@@ -1121,6 +1138,9 @@ namespace RoadTrip.Editor
                 WindowMechanismMode.CrankVertical,
                 glassGo.transform, crankGo.transform, glassOpenOffset, 1080f, Vector3.right);
 
+            // Replace full-bounds non-complex door BoxCollider with compound frame colliders leaving the window open!
+            ApplyCompoundDoorColliders(doorHinge, isLeft, isWartburg);
+
             VehiclePartType doorType = isLeft ? VehiclePartType.DoorLeft : VehiclePartType.DoorRight;
             string doorLabel = isLeft ? "Driver Door" : "Passenger Door";
             DoorPart dp = doorHinge.GetComponent<DoorPart>() ?? doorHinge.gameObject.AddComponent<DoorPart>();
@@ -1131,6 +1151,65 @@ namespace RoadTrip.Editor
             VehiclePartSlot slot = slotT.GetComponent<VehiclePartSlot>() ?? slotT.gameObject.AddComponent<VehiclePartSlot>();
             slot.ConfigureSlot(doorLabel, doorType, slotT, null, 0.72f, new Vector3(isLeft ? -0.35f : 0.35f, 0f, 0f), dp, isLeft);
             return slot;
+        }
+
+        private static void ApplyCompoundDoorColliders(Transform doorHinge, bool isLeft, bool isWartburg)
+        {
+            string meshName = isLeft ? "DoorLeft_Mesh" : "DoorRight_Mesh";
+            Transform doorMesh = doorHinge.Find(meshName);
+            if (doorMesh != null)
+            {
+                foreach (var oldCol in doorMesh.GetComponents<BoxCollider>())
+                {
+                    Object.DestroyImmediate(oldCol);
+                }
+            }
+
+            Transform oldFrame = doorHinge.Find("DoorFrameColliders");
+            if (oldFrame != null)
+            {
+                Object.DestroyImmediate(oldFrame.gameObject);
+            }
+
+            GameObject frame = new GameObject("DoorFrameColliders");
+            frame.transform.SetParent(doorHinge, false);
+            float s = isLeft ? 1f : -1f;
+
+            if (isWartburg)
+            {
+                AddFrameBox(frame.transform, "Col_LowerPanel",
+                    new Vector3(s * 0.075f, -0.052f, -0.355f), Quaternion.identity, new Vector3(0.22f, 0.675f, 0.705f));
+                AddFrameBox(frame.transform, "Col_RearPost",
+                    new Vector3(s * 0.140f, 0.522f, -0.684f), Quaternion.identity, new Vector3(0.14f, 0.470f, 0.052f));
+                AddFrameBox(frame.transform, "Col_TopHeader",
+                    new Vector3(s * 0.200f, 0.741f, -0.506f), Quaternion.identity, new Vector3(0.095f, 0.038f, 0.408f));
+                AddFrameBox(frame.transform, "Col_FrontPillar",
+                    new Vector3(s * 0.140f, 0.515f, -0.185f),
+                    Quaternion.LookRotation(new Vector3(s * 0.120f, 0.450f, -0.270f)),
+                    new Vector3(0.065f, 0.065f, 0.540f));
+            }
+            else
+            {
+                AddFrameBox(frame.transform, "Col_LowerPanel",
+                    new Vector3(s * 0.008f, 0.012f, -0.365f), Quaternion.identity, new Vector3(0.105f, 0.575f, 0.730f));
+                AddFrameBox(frame.transform, "Col_FrontPost",
+                    new Vector3(s * 0.012f, 0.512f, -0.129f), Quaternion.identity, new Vector3(0.068f, 0.425f, 0.060f));
+                AddFrameBox(frame.transform, "Col_RearPost",
+                    new Vector3(s * 0.012f, 0.512f, -0.701f), Quaternion.identity, new Vector3(0.068f, 0.425f, 0.060f));
+                AddFrameBox(frame.transform, "Col_TopHeader",
+                    new Vector3(s * 0.012f, 0.701f, -0.415f), Quaternion.identity, new Vector3(0.068f, 0.048f, 0.630f));
+            }
+        }
+
+        private static void AddFrameBox(Transform parent, string name, Vector3 localPos, Quaternion localRot, Vector3 size)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot;
+            BoxCollider bc = go.AddComponent<BoxCollider>();
+            bc.size = size;
+            bc.isTrigger = false;
         }
 
         private static void CreateDashSwitch(
@@ -1301,7 +1380,7 @@ namespace RoadTrip.Editor
             GameObject spares = new GameObject("ModularSpareParts");
 
             // Worn spare tire inside Barkas flatbed (wear01 = 0.78!)
-            GameObject bedTire = SpawnLoosePart(parts.TireBarkas, spares.transform, new Vector3(-0.35f, 0.65f, -12.6f), Quaternion.Euler(0f, 0f, 90f), "SpareWornTire_Barkas");
+            GameObject bedTire = SpawnLoosePart(parts.TireBarkas, spares.transform, new Vector3(-0.35f, 1.08f, -12.6f), Quaternion.Euler(0f, 0f, 90f), "SpareWornTire_Barkas");
             if (bedTire.TryGetComponent<WheelTirePart>(out var bt)) bt.SetWear(0.78f);
 
             // Loose cross-swap parts neatly arranged along left side of StarterGarage (for instant testing!)

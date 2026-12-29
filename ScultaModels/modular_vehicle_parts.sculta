@@ -11,7 +11,7 @@ units("m")
 # ---- 1. SIDE MIRRORS (3 Variants: Barkas Truck, Wartburg 353, Volks-601) ----
 # Barkas B1000 tall commercial rectangular wing mirror (U-shaped tubular arm)
 side_mirror_barkas_arm = box(0.028, 0.064, 0.090, at=(0.0, 0.0, 0.0))
-  | add(tube([(0.01, 0.0, 0.03), (0.14, 0.01, 0.12), (0.20, 0.01, 0.06), (0.20, 0.01, -0.06), (0.14, 0.01, -0.10), (0.01, 0.0, -0.03)], r=0.008, segs=10))
+  | add(tube([(0.01, 0.0, 0.03), (0.14, 0.01, 0.28), (0.20, 0.01, 0.25), (0.20, 0.01, 0.14), (0.14, 0.01, 0.06), (0.01, 0.0, -0.03)], r=0.008, segs=10))
   | smooth(28)
   | mat("mirror_black", color=(0.10, 0.10, 0.11), metallic=0.65, roughness=0.40)
 
@@ -187,24 +187,31 @@ window_crank_handle = cyl(0.014, 0.022, segs=14, axis=x, at=(0, 0, 0))
 
 # Door glass panes matching exact door frame cutouts in hinge-local space!
 # Volks-601 hinge at (-0.74, 0.595, 0.50); window cutout center Y=0.180, Z=0.992, size=(0.520, 0.365)
-volks_door_glass_l = box(0.010, 0.530, 0.375, at=(0.012, -0.415, 0.492))
+volks_door_glass_l = box(0.010, 0.545, 0.400, at=(0.012, -0.415, 0.492))
   | mat("glass", color=(0.62, 0.76, 0.84), metallic=0.0, roughness=0.06, alpha=0.38)
-volks_door_glass_r = box(0.010, 0.530, 0.375, at=(-0.012, -0.415, 0.492))
+volks_door_glass_r = box(0.010, 0.545, 0.400, at=(-0.012, -0.415, 0.492))
   | mat("glass", color=(0.62, 0.76, 0.84), metallic=0.0, roughness=0.06, alpha=0.38)
 
-# Wartburg 353 hinge at (-0.78, 0.70, 0.30); exact raked trapezoid tucked inside frame & tilted +16 deg INWARD to match A-pillar tumblehome!
+# Wartburg 353 hinge at (-0.78, 0.30, 0.70); pre-rotation height-compensated trapezoid tilted 15.42 deg inward!
 _wg_poly = [
-    (-0.665, 0.285),
-    (-0.140, 0.285),
-    (-0.370, 0.695),
-    (-0.665, 0.695),
+    (-0.678, -0.021),
+    (-0.072, -0.021),
+    (-0.325, 0.469),
+    (-0.678, 0.469),
 ]
-wartburg_door_glass_l = extrude2d(_wg_poly, 0.030, 0.040) | rot(90, 0, 90)
-  | move(0, 0, -0.285) | rot(0, 16, 0) | move(0, 0, 0.285)
+wartburg_door_glass_l = extrude2d(_wg_poly, -0.005, 0.005) | rot(90, 0, 90)
+  | rot(0, 15.42, 0) | move(0.080, 0, 0.290)
   | mat("glass", color=(0.62, 0.76, 0.84), metallic=0.0, roughness=0.06, alpha=0.38)
-wartburg_door_glass_r = extrude2d(_wg_poly, -0.040, -0.030) | rot(90, 0, 90)
-  | move(0, 0, -0.285) | rot(0, -16, 0) | move(0, 0, 0.285)
+wartburg_door_glass_r = extrude2d(_wg_poly, -0.005, 0.005) | rot(90, 0, 90)
+  | rot(0, -15.42, 0) | move(-0.080, 0, 0.290)
   | mat("glass", color=(0.62, 0.76, 0.84), metallic=0.0, roughness=0.06, alpha=0.38)
+
+# Wartburg 353 handle-only left door chrome (removes legacy static baked mirror!)
+_w_handle_proto = box(0.022, 0.125, 0.022) | bevel(sharp, 0.004, segs=1)
+  | add(cyl(0.009, 0.018, segs=10, axis=x, at=(0.006, -0.042, 0)))
+wartburg_door_left_chrome_handle = _w_handle_proto | rot(0, 0, 180) | move(-0.822, 0.095, 0.435)
+  | smooth(32)
+  | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
 
 # Legacy names retained for backwards compatibility
 volks_door_glass = volks_door_glass_l
