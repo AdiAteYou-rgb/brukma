@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_SandstoneRock
+  m_Shader: {fileID: 4800000, guid: 7bfe59e94488875488c7f4264c450836, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _USETRIPLANAR_ON
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 368ea86a2062c43418ab5d698c948d9d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 2280f3dc651545c4187fd0e356b87321, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RoughnessMap:
+        m_Texture: {fileID: 2800000, guid: bb83cc1e9c1771944a1b535d25e8f782, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _TurbulenceMap:
+        m_Texture: {fileID: 2800000, guid: dba3b11c05d553343932e1ec601d4166, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 1.5
+    - _ClearCoatMask: 0
+    - _ClearCoatSmoothness: 0.85
+    - _DirtStrength: 0.38
+    - _DirtWorldHeight: 1.6
+    - _EdgeWearMetallic: 0
+    - _EdgeWearSmoothness: 0.12
+    - _EdgeWearStrength: 0.34
+    - _EdgeWearThreshold: 0.45
+    - _EmissionStrength: 0
+    - _GrimeStrength: 0.72
+    - _GroundBounceStrength: 0.28
+    - _Metallic: 0
+    - _RoughnessVariation: 0.28
+    - _Smoothness: 0.14
+    - _SubsurfaceStrength: 0
+    - _TriplanarScale: 0.5
+    - _TriplanarSharpness: 4
+    - _TriplanarWorldSpace: 0
+    - _UseTriplanar: 1
+    m_Colors:
+    - _BaseColor: {r: 0.64, g: 0.48, b: 0.33, a: 1}
+    - _DirtColor: {r: 0.72, g: 0.58, b: 0.4, a: 1}
+    - _EdgeWearColor: {r: 0.8, g: 0.66, b: 0.49, a: 1}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _GrimeColor: {r: 0.14, g: 0.11, b: 0.08, a: 1}
+    - _GroundBounceColor: {r: 0.55, g: 0.43, b: 0.3, a: 1}
+    - _SubsurfaceColor: {r: 0.95, g: 0.41999996, b: 0.27999997, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

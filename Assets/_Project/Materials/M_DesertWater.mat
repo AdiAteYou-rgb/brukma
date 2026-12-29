@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_DesertWater
+  m_Shader: {fileID: 4800000, guid: f14af7e287372084aaa723d840221ef9, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _FlowMap:
+        m_Texture: {fileID: 2800000, guid: 487b61d42fdd5f04bad17c94838260ff, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _TurbulenceMap:
+        m_Texture: {fileID: 2800000, guid: dba3b11c05d553343932e1ec601d4166, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WaterNormal:
+        m_Texture: {fileID: 2800000, guid: a1a0289c31b22d44e88e8e6f808fe026, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _EdgeFade: 0.2
+    - _FlowSpeed: 0.18
+    - _FlowStrength: 0.12
+    - _FoamThreshold: 0.72
+    - _FresnelPower: 3.4
+    - _NormalStrength: 0.45
+    - _ReflectionDistort: 0.032
+    - _ReflectionStrength: 0.94
+    - _TileScale: 0.25
+    m_Colors:
+    - _DeepColor: {r: 0.13, g: 0.16, b: 0.14, a: 0.94}
+    - _FoamColor: {r: 0.76, g: 0.72, b: 0.6399999, a: 1}
+    - _ShallowColor: {r: 0.3, g: 0.28, b: 0.21, a: 0.84}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
