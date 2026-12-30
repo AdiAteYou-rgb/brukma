@@ -18,6 +18,14 @@ namespace RoadTrip.Core
     [DisallowMultipleComponent]
     public sealed class RoadSurface : MonoBehaviour
     {
+        public static float GlobalWeatherGripMultiplier { get; set; } = 1.0f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticWeatherGrip()
+        {
+            GlobalWeatherGripMultiplier = 1.0f;
+        }
+
         [Header("Surface Properties")]
         [SerializeField] private SurfaceType surfaceType = SurfaceType.Asphalt;
         [SerializeField, Range(0.1f, 1.5f)] private float gripMultiplier = 1f;

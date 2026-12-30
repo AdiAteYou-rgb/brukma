@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Lada2101_PhysicsConfig
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePhysicsConfig
   chassisMassKg: 955
-  centerOfMassOffset: {x: 0, y: 0.28, z: 0.12}
-  aeroDragArea: 0.95
+  centerOfMassOffset: {x: 0, y: 0.26, z: 0.12}
+  aeroDragArea: 0.98
   airDensity: 1.225
   downforceCoefficient: 0.15
   gearRatios:
@@ -31,11 +31,11 @@ MonoBehaviour:
   maxTravel: 0.22
   wheelRadius: 0.295
   wheelWidth: 0.176
-  springStiffness: 24382.979
-  damperStiffness: 2261.8423
-  antiRollStiffness: 6200
+  springStiffness: 24781.916
+  damperStiffness: 2362.3687
+  antiRollStiffness: 6500
   maxSuspensionForce: 24000
-  baseGrip: 1.05
+  baseGrip: 1.06
   lateralGripCurve:
     serializedVersion: 2
     m_Curve:
@@ -78,9 +78,15 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  maxSteerAngle: 32
+  frontLateralGripMult: 1.02
+  rearLateralGripMult: 1.07
+  yawStabilityDamping: 1.4
+  counterSteerAssist: 0.28
+  chassisAngularDamping: 0.24
+  minCenterOfMassY: 0.18
+  maxSteerAngle: 33
   highSpeedSteerFactor: 0.38
-  steerResponseSpeed: 6.5
+  steerResponseSpeed: 6.4
   groundMask:
     serializedVersion: 2
     m_Bits: 4294967295

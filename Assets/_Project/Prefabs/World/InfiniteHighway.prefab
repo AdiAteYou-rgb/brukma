@@ -11,6 +11,9 @@ GameObject:
   - component: {fileID: 5374858419263870778}
   - component: {fileID: 405632653347011472}
   - component: {fileID: 7509120253410065505}
+  - component: {fileID: 6914769330281338369}
+  - component: {fileID: 7954912383921204613}
+  - component: {fileID: 6985752562254527920}
   m_Layer: 0
   m_Name: InfiniteHighway
   m_TagString: Untagged
@@ -74,3 +77,52 @@ MonoBehaviour:
   gustWaveFrequency: 0.055
   leafFlutterScale: 1
   alignWindVfx: {fileID: 0}
+--- !u!114 &6914769330281338369
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3864028090192818132}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65f611a02bd4afc428193700f4a67a36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.World::RoadTrip.World.InfiniteExpanseTerrain
+  roadManager: {fileID: 0}
+  floatingOrigin: {fileID: 0}
+  enableExpanse: 1
+--- !u!114 &7954912383921204613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3864028090192818132}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6de89c0ff8fe6f4fb0764ef75ce3e9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.World::RoadTrip.World.WorldSeedManager
+  roadManager: {fileID: 0}
+  expanseTerrain: {fileID: 0}
+  weatherController: {fileID: 0}
+  defaultSeedText: 202604
+--- !u!114 &6985752562254527920
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3864028090192818132}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1c9cfc6fae7db54b9b4a436d2572f25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.World::RoadTrip.World.DesertWeatherController
+  weatherSeed: 202604
+  autoCycleWeather: 1
+  minTransitionIntervalSec: 150
+  maxTransitionIntervalSec: 300
+  transitionBlendSec: 12
+  currentWeather: 0

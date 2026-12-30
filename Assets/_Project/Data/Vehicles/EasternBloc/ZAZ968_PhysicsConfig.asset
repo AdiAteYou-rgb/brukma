@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: ZAZ968_PhysicsConfig
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePhysicsConfig
   chassisMassKg: 780
-  centerOfMassOffset: {x: 0, y: 0.28, z: -0.18}
-  aeroDragArea: 0.95
+  centerOfMassOffset: {x: 0, y: 0.26, z: -0.18}
+  aeroDragArea: 0.96
   airDensity: 1.225
-  downforceCoefficient: 0.15
+  downforceCoefficient: 0.12
   gearRatios:
   - 3.9
   - 2.35
@@ -31,9 +31,9 @@ MonoBehaviour:
   maxTravel: 0.22
   wheelRadius: 0.285
   wheelWidth: 0.176
-  springStiffness: 21404.256
-  damperStiffness: 1847.3684
-  antiRollStiffness: 6200
+  springStiffness: 21617.021
+  damperStiffness: 1929.4736
+  antiRollStiffness: 6500
   maxSuspensionForce: 24000
   baseGrip: 1.05
   lateralGripCurve:
@@ -78,9 +78,15 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  maxSteerAngle: 32
-  highSpeedSteerFactor: 0.38
-  steerResponseSpeed: 6.5
+  frontLateralGripMult: 0.96
+  rearLateralGripMult: 1.12
+  yawStabilityDamping: 1.7
+  counterSteerAssist: 0.28
+  chassisAngularDamping: 0.24
+  minCenterOfMassY: 0.17
+  maxSteerAngle: 36
+  highSpeedSteerFactor: 0.4
+  steerResponseSpeed: 7.2
   groundMask:
     serializedVersion: 2
     m_Bits: 4294967295

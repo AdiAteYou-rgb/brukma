@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Ikarus260_Bus_PhysicsConfig
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePhysicsConfig
   chassisMassKg: 6200
-  centerOfMassOffset: {x: 0, y: 0.72, z: -0.35}
-  aeroDragArea: 0.95
+  centerOfMassOffset: {x: 0, y: 0.56, z: -0.35}
+  aeroDragArea: 3.2
   airDensity: 1.225
-  downforceCoefficient: 0.15
+  downforceCoefficient: 0.45
   gearRatios:
   - 6.8
   - 3.9
@@ -32,11 +32,11 @@ MonoBehaviour:
   maxTravel: 0.28
   wheelRadius: 0.46
   wheelWidth: 0.33
-  springStiffness: 145000
-  damperStiffness: 13500
-  antiRollStiffness: 32000
-  maxSuspensionForce: 180000
-  baseGrip: 0.96
+  springStiffness: 148000
+  damperStiffness: 14500
+  antiRollStiffness: 34000
+  maxSuspensionForce: 185000
+  baseGrip: 1.05
   lateralGripCurve:
     serializedVersion: 2
     m_Curve:
@@ -79,9 +79,15 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  frontLateralGripMult: 0.94
+  rearLateralGripMult: 1.24
+  yawStabilityDamping: 3.4
+  counterSteerAssist: 0.25
+  chassisAngularDamping: 0.55
+  minCenterOfMassY: 0.5
   maxSteerAngle: 28
-  highSpeedSteerFactor: 0.38
-  steerResponseSpeed: 6.5
+  highSpeedSteerFactor: 0.44
+  steerResponseSpeed: 3.4
   groundMask:
     serializedVersion: 2
     m_Bits: 4294967295

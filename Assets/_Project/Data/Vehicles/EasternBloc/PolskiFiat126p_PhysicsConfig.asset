@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: PolskiFiat126p_PhysicsConfig
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePhysicsConfig
   chassisMassKg: 580
-  centerOfMassOffset: {x: 0, y: 0.28, z: -0.18}
-  aeroDragArea: 0.95
+  centerOfMassOffset: {x: 0, y: 0.26, z: -0.18}
+  aeroDragArea: 0.88
   airDensity: 1.225
-  downforceCoefficient: 0.15
+  downforceCoefficient: 0.14
   gearRatios:
   - 3.9
   - 2.35
@@ -32,10 +32,10 @@ MonoBehaviour:
   wheelRadius: 0.255
   wheelWidth: 0.176
   springStiffness: 18000
-  damperStiffness: 1754.9999
-  antiRollStiffness: 6200
+  damperStiffness: 1832.9999
+  antiRollStiffness: 6500
   maxSuspensionForce: 24000
-  baseGrip: 1.05
+  baseGrip: 1.14
   lateralGripCurve:
     serializedVersion: 2
     m_Curve:
@@ -78,9 +78,15 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  maxSteerAngle: 32
+  frontLateralGripMult: 1.04
+  rearLateralGripMult: 1.2
+  yawStabilityDamping: 2.2
+  counterSteerAssist: 0.34
+  chassisAngularDamping: 0.32
+  minCenterOfMassY: 0.16
+  maxSteerAngle: 40
   highSpeedSteerFactor: 0.38
-  steerResponseSpeed: 6.5
+  steerResponseSpeed: 9
   groundMask:
     serializedVersion: 2
     m_Bits: 4294967295

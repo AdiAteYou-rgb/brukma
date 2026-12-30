@@ -209,7 +209,7 @@ namespace RoadTrip.Editor
                 EditorUtility.SetDirty(profile);
             }
 
-            // 6) Attach DesertWindController to InfiniteHighway prefab and active scene instance.
+            // 6) Attach DesertWindController, InfiniteExpanseTerrain, WorldSeedManager & DesertWeatherController to InfiniteHighway prefab and scene.
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             if (prefab != null)
             {
@@ -219,6 +219,9 @@ namespace RoadTrip.Editor
                     DesertWindController wc = pRoot.GetComponent<DesertWindController>();
                     if (wc == null) wc = pRoot.AddComponent<DesertWindController>();
                     wc.Configure(0.92f, 1.18f);
+                    if (pRoot.GetComponent<InfiniteExpanseTerrain>() == null) pRoot.AddComponent<InfiniteExpanseTerrain>();
+                    if (pRoot.GetComponent<WorldSeedManager>() == null) pRoot.AddComponent<WorldSeedManager>();
+                    if (pRoot.GetComponent<DesertWeatherController>() == null) pRoot.AddComponent<DesertWeatherController>();
                     PrefabUtility.SaveAsPrefabAsset(pRoot, PrefabPath);
                 }
                 finally
@@ -237,6 +240,10 @@ namespace RoadTrip.Editor
                 if (wc == null) wc = highwayGo.AddComponent<DesertWindController>();
                 wc.Configure(0.92f, 1.18f, windVfx);
                 EditorUtility.SetDirty(wc);
+
+                if (highwayGo.GetComponent<InfiniteExpanseTerrain>() == null) highwayGo.AddComponent<InfiniteExpanseTerrain>();
+                if (highwayGo.GetComponent<WorldSeedManager>() == null) highwayGo.AddComponent<WorldSeedManager>();
+                if (highwayGo.GetComponent<DesertWeatherController>() == null) highwayGo.AddComponent<DesertWeatherController>();
 
                 InfiniteRoadManager mgr = highwayGo.GetComponent<InfiniteRoadManager>();
                 if (mgr != null) mgr.RebuildEditorPreviewNow();

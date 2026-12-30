@@ -11,8 +11,8 @@ namespace RoadTrip.World
     {
         [Header("Gas Station")]
         [SerializeField] private GameObject gasStationPrefab;
-        [SerializeField, Min(1)] private int firstGasStationChunk = 3;
-        [SerializeField, Min(2)] private int gasStationIntervalChunks = 7;
+        [SerializeField, Min(1)] private int firstGasStationChunk = 4;
+        [SerializeField, Min(2)] private int gasStationIntervalChunks = 9;
 
         [Header("Random Roadside Encounters")]
         [SerializeField] private GameObject[] abandonedBuildingPrefabs = new GameObject[0];
@@ -22,10 +22,10 @@ namespace RoadTrip.World
         [SerializeField] private GameObject[] looseHeadlightPrefabs = new GameObject[0];
         [SerializeField] private GameObject[] looseTaillightPrefabs = new GameObject[0];
         [SerializeField] private GameObject[] looseEnginePrefabs = new GameObject[0];
-        [SerializeField, Range(0f, 1f)] private float abandonedBuildingChance = 0.28f;
-        [SerializeField, Range(0f, 1f)] private float crashPileupChance = 0.12f;
-        [SerializeField, Range(0f, 1f)] private float abandonedCarChance = 0.30f;
-        [SerializeField, Range(0f, 1f)] private float roadsideScrapChance = 0.20f;
+        [SerializeField, Range(0f, 1f)] private float abandonedBuildingChance = 0.06f;
+        [SerializeField, Range(0f, 1f)] private float crashPileupChance = 0.025f;
+        [SerializeField, Range(0f, 1f)] private float abandonedCarChance = 0.065f;
+        [SerializeField, Range(0f, 1f)] private float roadsideScrapChance = 0.05f;
 
         public GameObject GasStationPrefab => gasStationPrefab;
         public int FirstGasStationChunk => firstGasStationChunk;
@@ -48,15 +48,15 @@ namespace RoadTrip.World
             GameObject[] loot,
             GameObject[] headlights,
             GameObject[] taillights,
-            int firstStationChunk = 2,
-            int stationInterval = 6,
-            float carChance = 0.30f,
-            float scrapChance = 0.20f,
+            int firstStationChunk = 4,
+            int stationInterval = 9,
+            float carChance = 0.065f,
+            float scrapChance = 0.05f,
             GameObject[] abandonedBuildings = null,
             GameObject[] salvageableCars = null,
             GameObject[] engines = null,
-            float buildingChance = 0.28f,
-            float pileupChance = 0.12f)
+            float buildingChance = 0.06f,
+            float pileupChance = 0.025f)
         {
             gasStationPrefab = gasStation;
             abandonedBuildingPrefabs = abandonedBuildings ?? new GameObject[0];

@@ -126,7 +126,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1269806431341634836}
+  - {fileID: 5282794721405839516}
   m_Father: {fileID: 8371453580609229858}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5747829551279082101
@@ -227,7 +227,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cbaf178670452754a89c5cdaf5f3218e, type: 2}
+  - {fileID: 2100000, guid: bfc465547bce7da48afb5005a8c11601, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -329,7 +329,7 @@ MonoBehaviour:
   mountLocalPositionOffset: {x: 0, y: 0, z: 0}
   mountLocalEulerOffset: {x: 0, y: 0, z: 0}
   spotLight: {fileID: 5889859375338860378}
-  lensRenderer: {fileID: 3964287603900026403}
+  lensRenderer: {fileID: 7209317161479407382}
   currentMode: 0
   brightnessRating: "STRONG \xB7 Classic Warm"
   shortRange: 40
@@ -398,7 +398,7 @@ MonoBehaviour:
   itemName: Lada 2101 Classic Round
   baseSellValueDm: 48
   category: Headlight
---- !u!1 &8150443361794332475
+--- !u!1 &7758527458432118988
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -406,9 +406,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1269806431341634836}
-  - component: {fileID: 2962030946777755044}
-  - component: {fileID: 3964287603900026403}
+  - component: {fileID: 5282794721405839516}
+  - component: {fileID: 8301872358165696982}
+  - component: {fileID: 7209317161479407382}
   m_Layer: 0
   m_Name: default
   m_TagString: Untagged
@@ -416,13 +416,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1269806431341634836
+--- !u!4 &5282794721405839516
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8150443361794332475}
+  m_GameObject: {fileID: 7758527458432118988}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0, y: 0, z: 0}
@@ -431,21 +431,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 3400326655796468430}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &2962030946777755044
+--- !u!33 &8301872358165696982
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8150443361794332475}
+  m_GameObject: {fileID: 7758527458432118988}
   m_Mesh: {fileID: -2432090755550338912, guid: a9db9ba0548a39c4da09a8ffe3a78a86, type: 3}
---- !u!23 &3964287603900026403
+--- !u!23 &7209317161479407382
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8150443361794332475}
+  m_GameObject: {fileID: 7758527458432118988}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1

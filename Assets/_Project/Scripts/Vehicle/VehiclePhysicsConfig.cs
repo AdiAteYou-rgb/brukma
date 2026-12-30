@@ -38,6 +38,12 @@ namespace RoadTrip.Vehicle
         [Header("Tire Grip & Steering")]
         [SerializeField, Range(0.2f, 2.0f)] private float baseGrip = 1.05f;
         [SerializeField] private AnimationCurve lateralGripCurve = DefaultLateralGripCurve();
+        [SerializeField, Range(0.5f, 1.8f)] private float frontLateralGripMult = 1.0f;
+        [SerializeField, Range(0.5f, 1.8f)] private float rearLateralGripMult = 1.08f;
+        [SerializeField, Range(0f, 6f)] private float yawStabilityDamping = 1.5f;
+        [SerializeField, Range(0f, 0.8f)] private float counterSteerAssist = 0.28f;
+        [SerializeField, Range(0.05f, 1.5f)] private float chassisAngularDamping = 0.28f;
+        [SerializeField, Range(0.06f, 0.6f)] private float minCenterOfMassY = 0.14f;
         [SerializeField, Range(5f, 50f)] private float maxSteerAngle = 32f;
         [SerializeField, Range(0.15f, 1f)] private float highSpeedSteerFactor = 0.38f;
         [SerializeField, Min(1f)] private float steerResponseSpeed = 6.5f;
@@ -67,6 +73,12 @@ namespace RoadTrip.Vehicle
 
         public float BaseGrip => baseGrip;
         public AnimationCurve LateralGripCurve => lateralGripCurve;
+        public float FrontLateralGripMult => frontLateralGripMult;
+        public float RearLateralGripMult => rearLateralGripMult;
+        public float YawStabilityDamping => yawStabilityDamping;
+        public float CounterSteerAssist => counterSteerAssist;
+        public float ChassisAngularDamping => chassisAngularDamping;
+        public float MinCenterOfMassY => minCenterOfMassY;
         public float MaxSteerAngle => maxSteerAngle;
         public float HighSpeedSteerFactor => highSpeedSteerFactor;
         public float SteerResponseSpeed => steerResponseSpeed;
@@ -127,13 +139,37 @@ namespace RoadTrip.Vehicle
             maxSteerAngle = Mathf.Clamp(maxSteer, 5f, 50f);
         }
 
+        public void ConfigureHandlingProfile(
+            float frontLatGrip,
+            float rearLatGrip,
+            float yawStability,
+            float counterSteer,
+            float downforce,
+            float aeroDrag,
+            float highSpeedSteer,
+            float steerResponse,
+            float angDamp,
+            float minComY)
+        {
+            frontLateralGripMult = Mathf.Clamp(frontLatGrip, 0.5f, 1.8f);
+            rearLateralGripMult = Mathf.Clamp(rearLatGrip, 0.5f, 1.8f);
+            yawStabilityDamping = Mathf.Clamp(yawStability, 0f, 6f);
+            counterSteerAssist = Mathf.Clamp(counterSteer, 0f, 0.8f);
+            downforceCoefficient = Mathf.Max(0f, downforce);
+            aeroDragArea = Mathf.Max(0.1f, aeroDrag);
+            highSpeedSteerFactor = Mathf.Clamp(highSpeedSteer, 0.15f, 1f);
+            steerResponseSpeed = Mathf.Max(1f, steerResponse);
+            chassisAngularDamping = Mathf.Clamp(angDamp, 0.05f, 1.5f);
+            minCenterOfMassY = Mathf.Clamp(minComY, 0.06f, 0.6f);
+        }
+
         public static AnimationCurve DefaultLateralGripCurve()
         {
             return new AnimationCurve(
-                new Keyframe(0.0f, 0.0f, 0f, 4.5f),
-                new Keyframe(0.20f, 0.85f, 2.0f, 0.8f),
-                new Keyframe(0.45f, 1.00f, 0.0f, -0.3f),
-                new Keyframe(1.0f, 0.78f, -0.25f, 0f)
+                new Keyframe(0.0f, 0.0f, 0f, 4.8f),
+                new Keyframe(0.18f, 0.86f, 1.8f, 0.7f),
+                new Keyframe(0.45f, 1.00f, 0.0f, -0.18f),
+                new Keyframe(1.0f, 0.88f, -0.14f, 0f)
             );
         }
 

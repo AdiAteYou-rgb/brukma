@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: EncounterDatabase
   m_EditorClassIdentifier: RoadTrip.World::RoadTrip.World.EncounterDatabase
   gasStationPrefab: {fileID: 929193797995823891, guid: a175ce4892fcdf94ea9a1b1560480237, type: 3}
-  firstGasStationChunk: 2
-  gasStationIntervalChunks: 6
+  firstGasStationChunk: 4
+  gasStationIntervalChunks: 9
   abandonedBuildingPrefabs:
   - {fileID: 5858540880749501269, guid: 776667528dbdfec418397f749dbc1488, type: 3}
   - {fileID: 8502417819340225928, guid: 0fa8876d27f73ff49a4e54bbd8a32d1f, type: 3}
@@ -71,7 +71,7 @@ MonoBehaviour:
   - {fileID: 8969033651978915093, guid: 7a0d307aa894d4d46a161cf7c13747c3, type: 3}
   - {fileID: 8311699776655553407, guid: 4afa4df492340a648a0950ad68a5d8de, type: 3}
   - {fileID: 3765364486947968760, guid: 588c51b1edbb5ff44a4a635ee6fb9f20, type: 3}
-  abandonedBuildingChance: 0.28
-  crashPileupChance: 0.12
-  abandonedCarChance: 0.3
-  roadsideScrapChance: 0.2
+  abandonedBuildingChance: 0.06
+  crashPileupChance: 0.025
+  abandonedCarChance: 0.065
+  roadsideScrapChance: 0.05

@@ -108,7 +108,7 @@ namespace RoadTrip.World
             bool isEditorPreview)
         {
             float sLocal = profile.ChunkLength * 0.5f;
-            float lateral = profile.RoadHalfWidth + 14.5f;
+            float lateral = profile.RoadHalfWidth + 16.5f;
             RoadSample s = spline.EvaluateSampleAt(chunkIndex, sLocal);
             float groundY = spline.EvaluateTerrainHeight(s, lateral, out _, out _, out _, out _);
 
@@ -136,7 +136,18 @@ namespace RoadTrip.World
             // First two draws MUST match IsAbandonedBuildingChunk so tree/boulder clearing aligns exactly!
             float sLocal = 24f + (float)rng.NextDouble() * Mathf.Max(12f, profile.ChunkLength - 48f);
             float side = rng.NextDouble() < 0.5 ? -1f : 1f;
-            float lateral = side * (profile.RoadHalfWidth + 13.5f);
+            float lateral = side * (profile.RoadHalfWidth + 17.5f);
+            double arcCheck = chunkIndex * (double)profile.ChunkLength + sLocal;
+            if (profile.EnableBranchRoads)
+            {
+                if (RoadBranchSystem.IsNearCrossroad(spline.Seed, profile, arcCheck, 28f)) return;
+                if (RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, arcCheck, lateral, 15f))
+                {
+                    side = -side;
+                    lateral = -lateral;
+                    if (RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, arcCheck, lateral, 15f)) return;
+                }
+            }
 
             RoadSample s = spline.EvaluateSampleAt(chunkIndex, sLocal);
             float groundY = spline.EvaluateTerrainHeight(s, lateral, out _, out _, out _, out _);
@@ -233,7 +244,18 @@ namespace RoadTrip.World
         {
             float baseS = 24f + (float)rng.NextDouble() * Mathf.Max(12f, profile.ChunkLength - 48f);
             float side = rng.NextDouble() < 0.5 ? -1f : 1f;
-            float baseLat = side * (profile.RoadHalfWidth + 4.8f);
+            float baseLat = side * (profile.RoadHalfWidth + 12.2f);
+            double arcCheck = chunkIndex * (double)profile.ChunkLength + baseS;
+            if (profile.EnableBranchRoads)
+            {
+                if (RoadBranchSystem.IsNearCrossroad(spline.Seed, profile, arcCheck, 26f)) return;
+                if (RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, arcCheck, baseLat, 14f))
+                {
+                    side = -side;
+                    baseLat = -baseLat;
+                    if (RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, arcCheck, baseLat, 14f)) return;
+                }
+            }
 
             for (int v = 0; v < 2; v++)
             {
@@ -277,7 +299,18 @@ namespace RoadTrip.World
         {
             float sLocal = 22f + (float)rng.NextDouble() * Mathf.Max(10f, profile.ChunkLength - 44f);
             float side = rng.NextDouble() < 0.5 ? -1f : 1f;
-            float lateral = side * (profile.RoadHalfWidth + 4.4f + (float)rng.NextDouble() * 2.2f);
+            float lateral = side * (profile.RoadHalfWidth + 10.5f + (float)rng.NextDouble() * 4.5f);
+            double arcCheck = chunkIndex * (double)profile.ChunkLength + sLocal;
+            if (profile.EnableBranchRoads)
+            {
+                if (RoadBranchSystem.IsNearCrossroad(spline.Seed, profile, arcCheck, 26f)) return;
+                if (RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, arcCheck, lateral, 14f))
+                {
+                    side = -side;
+                    lateral = -lateral;
+                    if (RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, arcCheck, lateral, 14f)) return;
+                }
+            }
             RoadSample s = spline.EvaluateSampleAt(chunkIndex, sLocal);
             float groundY = spline.EvaluateTerrainHeight(s, lateral, out _, out _, out _, out _);
 
@@ -293,7 +326,7 @@ namespace RoadTrip.World
             if (isEditorPreview) wreck.hideFlags = HideFlags.DontSave;
             wreck.transform.localPosition = localPos;
             float yawOffset = ((float)rng.NextDouble() - 0.5f) * 34f + (rng.NextDouble() < 0.35 ? 180f : 0f);
-            wreck.transform.localRotation = Quaternion.Euler(0f, s.YawRad * Mathf.Rad2Deg + yawOffset, ((float)rng.NextDouble() - 0.5f) * 4f);
+            wreck.transform.localRotation = Quaternion.Euler(0f, s.YawRad * Mathf.Rad2Deg + yawOffset, 0f);
 
             if (!isEditorPreview && rng.NextDouble() < 0.35)
             {
@@ -316,7 +349,13 @@ namespace RoadTrip.World
         {
             float sLocal = 18f + (float)rng.NextDouble() * Mathf.Max(10f, profile.ChunkLength - 36f);
             float side = rng.NextDouble() < 0.5 ? -1f : 1f;
-            float lateral = side * (profile.RoadHalfWidth + 3.2f + (float)rng.NextDouble() * 3.0f);
+            float lateral = side * (profile.RoadHalfWidth + 7.8f + (float)rng.NextDouble() * 3.4f);
+            double arcCheck = chunkIndex * (double)profile.ChunkLength + sLocal;
+            if (profile.EnableBranchRoads)
+            {
+                if (RoadBranchSystem.IsNearCrossroad(spline.Seed, profile, arcCheck, 22f)) return;
+                if (RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, arcCheck, lateral, 12f)) return;
+            }
 
             int lootCount = 3 + rng.Next(3);
             SpawnLootCluster(sLocal, lateral, lootCount, chunkIndex, spline, profile, db, startState, chunkRoot, rng, isEditorPreview, includeLights: true);

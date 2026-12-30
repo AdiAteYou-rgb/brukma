@@ -256,8 +256,11 @@ namespace RoadTrip.Vehicle
             WheelAngularVelocity = forwardVel / Mathf.Max(0.05f, WheelRadius);
 
             float tireGripMult = GetEffectiveGripMultiplier();
+            float axleGripBias = isFrontAxle ? config.FrontLateralGripMult : config.RearLateralGripMult;
+            float weatherGripMult = RoadSurface.GlobalWeatherGripMultiplier;
             float effectiveRolling = surfaceRolling + GetEffectiveRollingResistanceBonus();
-            float maxTireForce = config.BaseGrip * surfaceGrip * tireGripMult * NormalLoad;
+            float maxTireForce = config.BaseGrip * surfaceGrip * weatherGripMult * tireGripMult * NormalLoad;
+            float maxLatTireForce = maxTireForce * axleGripBias;
 
             float desiredLongForce = driveTorqueNm / Mathf.Max(0.05f, WheelRadius);
             float rollingForce = -Mathf.Sign(forwardVel) * Mathf.Min(Mathf.Abs(forwardVel) * 20f, 1f) * effectiveRolling * NormalLoad;
@@ -276,7 +279,7 @@ namespace RoadTrip.Vehicle
             float gripCurveFactor = config.LateralGripCurve != null ? config.LateralGripCurve.Evaluate(normalizedSlip) : normalizedSlip;
 
             float impulseCancelLatForce = -lateralVel * (chassisRb.mass * 0.25f) / fixedDt;
-            float desiredLatForce = -Mathf.Sign(lateralVel) * maxTireForce * gripCurveFactor;
+            float desiredLatForce = -Mathf.Sign(lateralVel) * maxLatTireForce * gripCurveFactor;
 
             if (Mathf.Abs(desiredLatForce) > Mathf.Abs(impulseCancelLatForce))
             {
@@ -284,10 +287,10 @@ namespace RoadTrip.Vehicle
             }
 
             float combinedSq = desiredLongForce * desiredLongForce + desiredLatForce * desiredLatForce;
-            float maxSq = maxTireForce * maxTireForce;
+            float maxSq = maxLatTireForce * maxLatTireForce;
             if (combinedSq > maxSq && combinedSq > 0.0001f)
             {
-                float scale = maxTireForce / Mathf.Sqrt(combinedSq);
+                float scale = maxLatTireForce / Mathf.Sqrt(combinedSq);
                 desiredLongForce *= scale;
                 desiredLatForce *= scale;
             }
