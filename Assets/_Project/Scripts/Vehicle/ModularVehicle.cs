@@ -690,12 +690,14 @@ namespace RoadTrip.Vehicle
             }
 
             Vector3 finalCom = weightedCom / Mathf.Max(1f, totalMass);
-            // Clamp CoM shifts so heavy bus diesels still sag the nose authentically without flipping.
-            finalCom.y = Mathf.Clamp(finalCom.y, 0.18f, 0.45f);
+            // Clamp CoM shifts authentically per class (low sports cars stay planted, trucks/buses stay weighted).
+            float minComY = physicsConfig != null ? physicsConfig.MinCenterOfMassY : 0.14f;
+            finalCom.y = Mathf.Clamp(finalCom.y, minComY, 0.65f);
             finalCom.z = Mathf.Clamp(finalCom.z, -0.35f, 0.45f);
 
             _rb.mass = totalMass;
             _rb.centerOfMass = finalCom;
+            _rb.angularDamping = physicsConfig.ChassisAngularDamping;
             _rb.ResetInertiaTensor();
         }
 
@@ -910,6 +912,16 @@ namespace RoadTrip.Vehicle
             float speedFactor = Mathf.Clamp01(Mathf.Abs(forwardSpeed) / 35f);
             float effectiveMaxSteer = physicsConfig.MaxSteerAngle * Mathf.Lerp(1f, physicsConfig.HighSpeedSteerFactor, speedFactor);
             float targetSteerAngle = _steerInput * effectiveMaxSteer;
+
+            // Subtle caster counter-steer assist straightens slides smoothly during high-speed cornering.
+            if (GroundedWheelCount >= 2 && forwardSpeed > 4.0f && !IsHandbrakeHeld && physicsConfig.CounterSteerAssist > 0.001f)
+            {
+                float latVel = Vector3.Dot(velocity, transform.right);
+                float slipAngleDeg = Mathf.Atan2(latVel, Mathf.Max(2f, forwardSpeed)) * Mathf.Rad2Deg;
+                float assistDeg = Mathf.Clamp(slipAngleDeg * physicsConfig.CounterSteerAssist, -10f, 10f);
+                targetSteerAngle = Mathf.Clamp(targetSteerAngle + assistDeg, -physicsConfig.MaxSteerAngle, physicsConfig.MaxSteerAngle);
+            }
+
             _smoothedSteerAngleDeg = Mathf.MoveTowards(
                 _smoothedSteerAngleDeg,
                 targetSteerAngle,
@@ -942,7 +954,29 @@ namespace RoadTrip.Vehicle
 
             ApplyAntiRollBar(isFrontAxle: true);
             ApplyAntiRollBar(isFrontAxle: false);
+            ApplyYawStability(velocity, forwardSpeed);
             ApplyAerodynamics(velocity);
+        }
+
+        private void ApplyYawStability(Vector3 velocity, float forwardSpeed)
+        {
+            if (GroundedWheelCount < 2 || physicsConfig.YawStabilityDamping <= 0.001f)
+            {
+                return;
+            }
+
+            float absFwd = Mathf.Abs(forwardSpeed);
+            if (absFwd < 3.5f)
+            {
+                return;
+            }
+
+            Vector3 localAngVel = transform.InverseTransformDirection(_rb.angularVelocity);
+            float expectedYawRate = (forwardSpeed * Mathf.Tan(_smoothedSteerAngleDeg * Mathf.Deg2Rad)) / 2.65f;
+            float excessYaw = localAngVel.y - expectedYawRate;
+            float hbScale = IsHandbrakeHeld ? 0.25f : 1.0f;
+            float torqueY = -excessYaw * physicsConfig.YawStabilityDamping * _rb.mass * 0.48f * hbScale;
+            _rb.AddRelativeTorque(0f, Mathf.Clamp(torqueY, -_rb.mass * 6f, _rb.mass * 6f), 0f, ForceMode.Force);
         }
 
         private void ApplyAntiRollBar(bool isFrontAxle)

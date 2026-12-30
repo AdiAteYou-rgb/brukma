@@ -191,12 +191,14 @@ def build_ikarus260():
     # Full-length ribbed rubber bus floor & ceiling
     add_box("BusFloor", c, (0, 0.0, 0.56), (2.16, 7.90, 0.08), M["carpet"])
     add_box("BusCeiling", c, (0, 0.0, 2.58), (2.14, 7.86, 0.06), M["hl"])
-    # Driver console + 6 round gauges + steering column + modesty partition
-    add_box("BusDash", c, (-0.52, 3.74, 1.18), (1.02, 0.42, 0.36), M["dash"], bevel_w=0.025)
+    # Driver console + raised angled 6-dial instrument pod + steering column + modesty partition
+    add_box("BusDash", c, (-0.52, 3.78, 1.16), (1.02, 0.36, 0.34), M["dash"], bevel_w=0.025)
+    add_box("BusClusterPod", c, (-0.54, 3.68, 1.39), (0.94, 0.18, 0.18), M["dash"], rot_deg=(-12, 0, 0), bevel_w=0.02)
     for i in range(6):
-        dx = -0.88 + i * 0.14
-        add_cyl(f"Dial_{i}", c, (dx, 3.53, 1.28), (dx, 3.50, 1.28), 0.042, 0.040, 14, M["dial"])
-    add_cyl("Col", c, (-0.62, 3.32, 1.30), (-0.62, 3.68, 0.92), 0.038, 0.032, 14, M["bakelite"])
+        dx = -0.89 + i * 0.14
+        add_cyl(f"Bezel_{i}", c, (dx, 3.60, 1.40), (dx, 3.565, 1.40), 0.046, 0.043, 18, M["chrome"])
+        add_cyl(f"Dial_{i}", c, (dx, 3.58, 1.40), (dx, 3.560, 1.40), 0.039, 0.039, 16, M["dial"])
+    add_cyl("Col", c, (-0.62, 3.34, 1.24), (-0.62, 3.68, 0.90), 0.038, 0.032, 16, M["bakelite"])
     add_box("DriverSeatBase", c, (-0.62, 2.86, 0.78), (0.48, 0.46, 0.36), M["seat_v"])
     add_box("DriverSeatBack", c, (-0.62, 2.66, 1.22), (0.46, 0.10, 0.58), M["seat_f"], rot_deg=(-8, 0, 0))
     add_box("ModestyRail", c, (-0.62, 2.38, 1.16), (0.86, 0.04, 1.12), M["card"])

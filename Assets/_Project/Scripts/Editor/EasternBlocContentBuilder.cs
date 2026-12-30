@@ -35,8 +35,11 @@ namespace RoadTrip.Editor
 
         private const string VehiclesModelsRoot = "Assets/_Project/Art/Models/Vehicles";
         private const string LightsModelsDir = "Assets/_Project/Art/Models/ModularParts/Lights";
+        private const string ModularPartsModelsDir = "Assets/_Project/Art/Models/ModularParts";
         private const string GasStationModelsDir = "Assets/_Project/Art/Models/GasStation";
+        private const string BuildingsModelsDir = "Assets/_Project/Art/Models/Buildings";
         private const string LootModelsDir = "Assets/_Project/Art/Models/Props/Encounters";
+        private const string GeneratedTexDir = "Assets/_Project/Textures/Generated";
 
         private const string ProfilePath = WorldDataDir + "/DesertHighwayProfile.asset";
         private const string EncounterDbPath = WorldDataDir + "/EncounterDatabase.asset";
@@ -104,7 +107,7 @@ namespace RoadTrip.Editor
             new CarSpec
             {
                 Id = "Lada2101", DisplayName = "1970 Lada 2101 Zhiguli",
-                PaintColor = new Color(0.50f, 0.62f, 0.34f), WreckColor = new Color(0.32f, 0.35f, 0.26f),
+                PaintColor = new Color(0.76f, 0.56f, 0.16f), WreckColor = new Color(0.38f, 0.31f, 0.18f),
                 RimColor = new Color(0.76f, 0.78f, 0.81f),
                 SeatFabricColor = new Color(0.54f, 0.34f, 0.19f), SeatVinylColor = new Color(0.44f, 0.27f, 0.14f),
                 DoorCardColor = new Color(0.48f, 0.31f, 0.17f), DoorLowerColor = new Color(0.28f, 0.18f, 0.10f),
@@ -127,8 +130,8 @@ namespace RoadTrip.Editor
             new CarSpec
             {
                 Id = "PolskiFiat125p", DisplayName = "1972 Polski Fiat 125p",
-                PaintColor = new Color(0.90f, 0.89f, 0.85f), WreckColor = new Color(0.46f, 0.38f, 0.30f),
-                RimColor = new Color(0.76f, 0.78f, 0.81f),
+                PaintColor = new Color(0.46f, 0.10f, 0.13f), WreckColor = new Color(0.30f, 0.16f, 0.16f),
+                RimColor = new Color(0.84f, 0.85f, 0.86f),
                 SeatFabricColor = new Color(0.62f, 0.52f, 0.38f), SeatVinylColor = new Color(0.50f, 0.40f, 0.28f),
                 DoorCardColor = new Color(0.56f, 0.46f, 0.34f), DoorLowerColor = new Color(0.34f, 0.27f, 0.20f),
                 MassKg = 970f, W = 1.63f, FrontY = 2.115f, RearY = -2.115f,
@@ -150,7 +153,7 @@ namespace RoadTrip.Editor
             new CarSpec
             {
                 Id = "Dacia1300", DisplayName = "1972 Dacia 1300",
-                PaintColor = new Color(0.16f, 0.49f, 0.54f), WreckColor = new Color(0.26f, 0.34f, 0.33f),
+                PaintColor = new Color(0.11f, 0.52f, 0.58f), WreckColor = new Color(0.20f, 0.33f, 0.34f),
                 RimColor = new Color(0.76f, 0.78f, 0.81f),
                 SeatFabricColor = new Color(0.28f, 0.30f, 0.33f), SeatVinylColor = new Color(0.20f, 0.22f, 0.24f),
                 DoorCardColor = new Color(0.25f, 0.27f, 0.30f), DoorLowerColor = new Color(0.14f, 0.15f, 0.17f),
@@ -174,8 +177,8 @@ namespace RoadTrip.Editor
             new CarSpec
             {
                 Id = "ZAZ968", DisplayName = "1972 ZAZ-968 Zaporozhets",
-                PaintColor = new Color(0.78f, 0.13f, 0.12f), WreckColor = new Color(0.42f, 0.22f, 0.18f),
-                RimColor = new Color(0.93f, 0.93f, 0.91f),
+                PaintColor = new Color(0.80f, 0.14f, 0.12f), WreckColor = new Color(0.42f, 0.20f, 0.17f),
+                RimColor = new Color(0.94f, 0.93f, 0.89f),
                 SeatFabricColor = new Color(0.46f, 0.34f, 0.22f), SeatVinylColor = new Color(0.36f, 0.25f, 0.16f),
                 DoorCardColor = new Color(0.42f, 0.30f, 0.20f), DoorLowerColor = new Color(0.24f, 0.18f, 0.12f),
                 MassKg = 780f, W = 1.57f, FrontY = 1.865f, RearY = -1.865f,
@@ -198,8 +201,8 @@ namespace RoadTrip.Editor
             new CarSpec
             {
                 Id = "PolskiFiat126p", DisplayName = "1973 Polski Fiat 126p Maluch",
-                PaintColor = new Color(0.91f, 0.91f, 0.89f), WreckColor = new Color(0.45f, 0.43f, 0.36f),
-                RimColor = new Color(0.76f, 0.78f, 0.81f),
+                PaintColor = new Color(0.95f, 0.72f, 0.10f), WreckColor = new Color(0.48f, 0.38f, 0.18f),
+                RimColor = new Color(0.84f, 0.86f, 0.88f),
                 SeatFabricColor = new Color(0.32f, 0.30f, 0.28f), SeatVinylColor = new Color(0.22f, 0.20f, 0.19f),
                 DoorCardColor = new Color(0.26f, 0.24f, 0.22f), DoorLowerColor = new Color(0.14f, 0.13f, 0.12f),
                 MassKg = 580f, W = 1.38f, FrontY = 1.525f, RearY = -1.525f,
@@ -292,8 +295,8 @@ namespace RoadTrip.Editor
             new CarSpec
             {
                 Id = "MelkusRS1000_Sport", DisplayName = "1972 Melkus RS 1000",
-                PaintColor = new Color(0.88f, 0.34f, 0.10f), WreckColor = new Color(0.46f, 0.24f, 0.14f),
-                RimColor = new Color(0.82f, 0.84f, 0.86f),
+                PaintColor = new Color(0.92f, 0.28f, 0.06f), WreckColor = new Color(0.46f, 0.22f, 0.12f),
+                RimColor = new Color(0.84f, 0.68f, 0.24f),
                 SeatFabricColor = new Color(0.16f, 0.16f, 0.17f), SeatVinylColor = new Color(0.10f, 0.10f, 0.11f),
                 DoorCardColor = new Color(0.14f, 0.14f, 0.15f), DoorLowerColor = new Color(0.08f, 0.08f, 0.09f),
                 MassKg = 720f, W = 1.70f, FrontY = 2.00f, RearY = -2.00f,
@@ -337,8 +340,9 @@ namespace RoadTrip.Editor
 
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
-            // Reuse existing high-craft PBR materials from Brukma!
-            Material chrome = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_Chrome.mat") ?? GetOrCreateLit("M_EB_Chrome", new Color(0.88f, 0.90f, 0.92f), 0.92f, 0.88f);
+            // Reuse existing high-craft PBR materials from Brukma + smooth clean chrome/mirror glass!
+            Material chrome = GetOrCreateLit("M_EB_CleanChrome", new Color(0.90f, 0.92f, 0.94f), 0.96f, 0.92f);
+            Material mirrorGlass = GetOrCreateLit("M_EB_MirrorGlass", new Color(0.86f, 0.91f, 0.94f), 0.98f, 0.98f);
             Material grilleBlack = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_GrilleBlack.mat") ?? GetOrCreateLit("M_EB_GrilleBlack", new Color(0.07f, 0.07f, 0.08f), 0.12f, 0.32f);
             Material rubberBlack = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_TrimDark.mat") ?? GetOrCreateLit("M_EB_DarkTrim", new Color(0.11f, 0.11f, 0.12f), 0.04f, 0.24f);
             Material tireRubber = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_TireRubber.mat") ?? GetOrCreateLit("M_EB_TireRubber", new Color(0.10f, 0.11f, 0.12f), 0f, 0.14f);
@@ -352,6 +356,7 @@ namespace RoadTrip.Editor
 
             // Build RadioStationDatabase (Late Night Frequency podcast -> Floral Green 01..11!) & upgrade all 3 radio prefabs with 3D turning knobs + sliding dial needle!
             BuildRadioStationDatabaseAndUpgradeRadios(chrome, rubberBlack);
+            UpgradeSideMirrorCleanChrome(PartsPrefabsDir + "/SideMirror_Wartburg.prefab", chrome, mirrorGlass);
 
             // Existing modular parts reused cleanly inside our new cars!
             GameObject mirrorWartburg = AssetDatabase.LoadAssetAtPath<GameObject>($"{PartsPrefabsDir}/SideMirror_Wartburg.prefab");
@@ -443,7 +448,7 @@ namespace RoadTrip.Editor
                     ["M_DoorLower"] = GetOrCreateLit($"M_EB_{spec.Id}_DoorLower", spec.DoorLowerColor, 0.02f, 0.34f),
                     ["M_CarpetDark"] = intCarpet,
                     ["M_Headliner"] = intHeadliner,
-                    ["M_MirrorGlass"] = chrome,
+                    ["M_MirrorGlass"] = mirrorGlass,
                     ["M_AccentRed"] = intAccentRed,
                     ["M_GaugeDial"] = intGaugeDial,
                     ["M_BodyPaint"] = paint,
@@ -483,7 +488,7 @@ namespace RoadTrip.Editor
 
             GameObject gasStation = BuildGasStationPrefab(chrome, rubberBlack, hlById, tlById,
                 wheelWartburg, radioWartburg, mirrorWartburg, engGolf, engV8);
-            var buildingPrefabs = BuildAbandonedBuildingPrefabs(rubberBlack, cargoWood);
+            var buildingPrefabs = BuildAbandonedBuildingPrefabs(chrome, rubberBlack, cargoWood);
 
             // 6. Update EncounterDatabase & link to DesertHighwayProfile
             EncounterDatabase db = AssetDatabase.LoadAssetAtPath<EncounterDatabase>(EncounterDbPath);
@@ -494,11 +499,11 @@ namespace RoadTrip.Editor
             }
             db.Configure(gasStation, wreckCars.ToArray(), lootPrefabs.ToArray(),
                 allHeadlights.ToArray(), allTaillights.ToArray(),
-                firstStationChunk: 2, stationInterval: 6, carChance: 0.30f, scrapChance: 0.20f,
+                firstStationChunk: 4, stationInterval: 9, carChance: 0.065f, scrapChance: 0.05f,
                 abandonedBuildings: buildingPrefabs.ToArray(),
                 salvageableCars: drivableCars.ToArray(),
                 engines: looseEngines.ToArray(),
-                buildingChance: 0.28f, pileupChance: 0.12f);
+                buildingChance: 0.06f, pileupChance: 0.025f);
             EditorUtility.SetDirty(db);
 
             InfiniteRoadProfile profile = AssetDatabase.LoadAssetAtPath<InfiniteRoadProfile>(ProfilePath);
@@ -1240,6 +1245,9 @@ namespace RoadTrip.Editor
                 trunkPivot, trunkLidMat, trunkLabel, HingedPanelKind.Trunk, spec.TrunkOpenAngle,
                 trunkCom, trunkColSize, spec.IsTruck ? 24f : 11f);
 
+            // 5b. Unmistakable per-car exterior trim, racks, stripes, intake ears, taxi sign, stacks & liveries!
+            AddCarDistinguishingFeatures(spec, body.transform, hoodHinge.transform, trunkHinge.transform, chromeMat, grilleBlack, rubberBlack, amberMat, trunkLiner);
+
             // 6. Swappable Engine Bay Slot (front bay for front-engine, rear bay for rear-engine cars/bus!)
             VehiclePartSlot engineSlot = null;
             if (engPrefab != null)
@@ -1312,27 +1320,31 @@ namespace RoadTrip.Editor
                 wheelModules.Add(mod);
             }
 
-            // 9. Steering Wheel & Radio slots (synced to Blender steering column shroud tip!)
+            // 9. Steering Wheel & Radio slots (synced to Blender steering column shroud tip — radio mounted cleanly in center console!)
             float swX = -spec.SeatX;
-            float swY = spec.BeltY + (spec.IsBus ? 0.08f : (spec.IsTruck ? 0.06f : 0.04f));
-            float swZ = spec.IsBus ? spec.FwZ - 0.44f : spec.FwZ - 0.36f;
-            float swPitch = spec.IsBus ? 42f : (spec.IsTruck ? 32f : 20f);
+            float swY = spec.BeltY + (spec.IsBus ? 0.18f : (spec.IsTruck ? 0.06f : (spec.IsSport ? -0.01f : 0.01f)));
+            float swZ = spec.IsBus ? spec.FwZ - 0.44f : spec.FwZ - 0.34f;
+            float swPitch = spec.IsBus ? 40f : (spec.IsTruck ? 32f : 20f);
             VehiclePartSlot swSlot = CreateMountedSlot(modRoot.transform, "SteeringWheelSlot", "Steering Wheel", VehiclePartType.SteeringWheel,
                 new Vector3(swX, swY, swZ), Quaternion.Euler(swPitch, 0f, 0f), 0.38f, new Vector3(0f, 0f, -0.20f),
                 swPrefab, false);
             allSlots.Add(swSlot);
             if (!isWreck && radioPrefab != null)
             {
+                // Place radio cleanly in center/passenger console BELOW dashboard crash pad so it never blocks steering wheel or dials!
+                float rX = spec.IsBus ? 0.05f : (spec.IsSport ? 0.14f : 0.08f);
+                float rY = spec.BeltY - (spec.IsBus ? 0.06f : (spec.IsTruck ? 0.12f : 0.11f));
+                float rZ = spec.IsBus ? spec.FwZ - 0.20f : spec.FwZ - 0.20f;
                 allSlots.Add(CreateMountedSlot(modRoot.transform, "RadioSlot", "Radio Bay", VehiclePartType.Radio,
-                    new Vector3(spec.IsBus ? -0.18f : 0f, spec.BeltY - 0.02f, spec.IsBus ? spec.FwZ - 0.24f : spec.DoorY1 - 0.16f),
-                    Quaternion.identity, 0.34f, new Vector3(0f, 0f, -0.22f),
+                    new Vector3(rX, rY, rZ), Quaternion.identity, 0.34f, new Vector3(0f, 0f, -0.22f),
                     radioPrefab, false));
             }
 
-            // 10. Anchors, Lighting, Fuel Tank, Physics & Engine Specs
+            // 10. Anchors, Lighting, Fuel Tank, Physics & Engine Specs (lower eye height for clean windshield sightline!)
             float seatPosX = spec.IsBus ? spec.SeatX : spec.W * 0.21f;
-            float seatPosZ = spec.IsBus ? 2.86f : spec.DoorY0 + 0.18f;
-            float seatEyeY = spec.BeltY + 0.30f + spec.SeatYOffset;
+            float seatPosZ = spec.IsBus ? 2.86f : spec.DoorY0 + 0.04f;
+            float eyeLift = spec.IsBus ? 0.36f : (spec.IsTruck ? 0.25f : (spec.IsSport ? 0.12f : 0.18f));
+            float seatEyeY = spec.BeltY + eyeLift + spec.SeatYOffset;
             Transform drvAnchor = CreateAnchor(root.transform, "DriverSeatAnchor", new Vector3(-seatPosX, seatEyeY, seatPosZ));
             Transform passAnchor = CreateAnchor(root.transform, "PassengerSeatAnchor", new Vector3(seatPosX, seatEyeY, spec.IsBus ? 1.80f : seatPosZ));
             Transform exitAnchor = CreateAnchor(root.transform, "ExitDoorAnchor", new Vector3(-hw - 0.85f - spec.ExitXExtra, 0.08f, seatPosZ + 0.04f));
@@ -1374,11 +1386,15 @@ namespace RoadTrip.Editor
                 DriverSeatController seatCtrl = root.AddComponent<DriverSeatController>();
                 seatCtrl.Configure(drvSeatSpot.transform, drvAnchor, -0.14f, 0.12f, -0.06f, 0.09f);
 
-                // Clickable Dashboard Headlight Switch, Ignition Switch & Handbrake Lever
-                float dashZ = spec.IsBus ? spec.FwZ - 0.22f : spec.DoorY1 - 0.16f;
-                CreateDashSwitch(modRoot.transform, "HeadlightSwitch", new Vector3(-seatPosX - 0.12f, spec.BeltY + 0.02f, dashZ), VehicleControlKind.HeadlightSwitch, mv, amberMat);
-                CreateDashSwitch(modRoot.transform, "IgnitionSwitch", new Vector3(-seatPosX + 0.12f, spec.BeltY + 0.02f, dashZ), VehicleControlKind.Ignition, mv, chromeMat);
-                CreateDashSwitch(modRoot.transform, "HandbrakeLever", new Vector3(spec.IsBus ? -seatPosX + 0.26f : 0f, spec.SillY + 0.34f, seatPosZ + 0.18f), VehicleControlKind.Handbrake, mv, rubberBlack);
+                // Clickable Dashboard Headlight Pull Switch, Ignition Key Lock & Handbrake Lever (sculpted Blender FBXs!)
+                float dashZ = spec.IsBus ? spec.FwZ - 0.22f : spec.FwZ - 0.21f;
+                float swLowerY = spec.BeltY - (spec.IsBus ? 0.04f : (spec.IsTruck ? 0.06f : 0.07f));
+                CreateDashSwitch(modRoot.transform, "HeadlightSwitch", new Vector3(-seatPosX - 0.16f, swLowerY, dashZ), VehicleControlKind.HeadlightSwitch, mv, amberMat);
+                CreateDashSwitch(modRoot.transform, "IgnitionSwitch", new Vector3(-seatPosX + 0.14f, swLowerY, dashZ), VehicleControlKind.Ignition, mv, chromeMat);
+                CreateDashSwitch(modRoot.transform, "HandbrakeLever", new Vector3(spec.IsBus ? -seatPosX + 0.28f : 0f, spec.SillY + 0.20f, seatPosZ + 0.26f), VehicleControlKind.Handbrake, mv, rubberBlack);
+
+                // Live 3D analog speedometer, fuel gauge & RPM dial inside every Eastern Bloc car's binnacle!
+                BuildEasternBlocGaugeCluster(body.transform, mv, root.GetComponent<VehicleFuelSystem>(), spec, chromeMat, grilleBlack);
 
                 // Wire real engine, horn, tire skid/roll, door, hood, switch & seat-ratchet audio clips!
                 // (No VehicleInputBridge on vehicles — PlayerRig owns the single bridge and targets activeVehicle on boarding!)
@@ -1483,6 +1499,122 @@ namespace RoadTrip.Editor
             bc.size = size;
         }
 
+        private static void AddCarDistinguishingFeatures(
+            CarSpec spec, Transform body, Transform hoodHinge, Transform trunkHinge,
+            Material chromeMat, Material grilleBlack, Material rubberBlack, Material amberMat, Material woodMat)
+        {
+            Material ivory = GetOrCreateLit("M_EB_TrimIvory", new Color(0.95f, 0.93f, 0.86f), 0.05f, 0.62f);
+            Material white = GetOrCreateLit("M_EB_TrimRaceWhite", new Color(0.96f, 0.96f, 0.94f), 0.05f, 0.78f);
+            Material crimson = GetOrCreateLit("M_EB_TrimCrimson", new Color(0.76f, 0.11f, 0.09f), 0.05f, 0.66f);
+            Material taxiYellow = GetOrCreateLit("M_EB_TrimTaxiYellow", new Color(0.98f, 0.78f, 0.10f), 0.05f, 0.68f);
+            Material taxiGlow = GetOrCreateEmissive("M_EB_TaxiSignGlow", new Color(1.0f, 0.86f, 0.25f), new Color(1.0f, 0.78f, 0.18f) * 1.6f, 0.5f);
+            Material vinylBlack = GetOrCreateLit("M_EB_VinylBlack", new Color(0.08f, 0.085f, 0.09f), 0.02f, 0.20f);
+            Material steelHw = GetOrCreateLit("M_EB_SteelHardware", new Color(0.48f, 0.50f, 0.54f), 0.85f, 0.55f);
+            Material paintMat = GetOrCreateLit($"M_EB_{spec.Id}_Paint", spec.PaintColor, spec.IsSport ? 0.18f : 0.08f, spec.IsSport ? 0.86f : 0.78f);
+
+            var trimMats = new Dictionary<string, Material>
+            {
+                ["M_TrimChrome"] = chromeMat,
+                ["M_TrimIvory"] = ivory,
+                ["M_TrimRaceWhite"] = white,
+                ["M_TrimCrimson"] = crimson,
+                ["M_TrimTaxiYellow"] = taxiYellow,
+                ["M_TaxiSignGlow"] = taxiGlow,
+                ["M_VinylBlack"] = vinylBlack,
+                ["M_RubberTrim"] = rubberBlack,
+                ["M_GrilleBlack"] = grilleBlack,
+                ["M_AmberLens"] = amberMat,
+                ["M_WoodTrim"] = woodMat,
+                ["M_BodyPaint"] = paintMat,
+                ["M_BakeliteBlack"] = vinylBlack,
+                ["M_SteelHardware"] = steelHw,
+            };
+
+            string carDir = $"{VehiclesModelsRoot}/{spec.Id}";
+            string mainTrim = $"{carDir}/{spec.Id}_Trim.fbx";
+            if (File.Exists(mainTrim))
+            {
+                InstantiateBlenderFbxPart("DistinguishingTrim", body, mainTrim, Vector3.zero, trimMats, chromeMat);
+            }
+
+            string hoodTrim = $"{carDir}/{spec.Id}_HoodTrim.fbx";
+            if (hoodHinge != null && File.Exists(hoodTrim))
+            {
+                InstantiateBlenderFbxPart("HoodTrim", hoodHinge, hoodTrim, -hoodHinge.localPosition, trimMats, white);
+            }
+
+            string trunkTrim = $"{carDir}/{spec.Id}_TrunkTrim.fbx";
+            if (trunkHinge != null && File.Exists(trunkTrim))
+            {
+                InstantiateBlenderFbxPart("TrunkTrim", trunkHinge, trunkTrim, -trunkHinge.localPosition, trimMats, grilleBlack);
+            }
+        }
+
+        private static void BuildEasternBlocGaugeCluster(
+            Transform bodyParent, ModularVehicle vehicle, VehicleFuelSystem fuelSys, CarSpec spec,
+            Material chromeMat, Material bezelMat)
+        {
+            Material matSpeedo = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_SpeedoDial_140.mat");
+            Material matFuel = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_FuelDial.mat");
+            Material matRpm = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_RpmDial.mat");
+            Material matNeedle = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_GaugeNeedle.mat")
+                ?? GetOrCreateEmissive("M_EB_GaugeNeedle", new Color(1f, 0.36f, 0.1f), new Color(1f, 0.3f, 0.08f) * 1.4f, 0.6f);
+            if (matSpeedo == null || matFuel == null || matRpm == null) return;
+
+            float gx = -spec.SeatX;
+            float gy = spec.IsBus ? 1.40f : (spec.IsTruck ? 1.36f : (spec.IsSport ? 0.36f : spec.BeltY + 0.048f));
+            float gz = spec.IsBus ? 3.535f : (spec.IsTruck ? 1.035f : (spec.IsSport ? 0.430f : spec.FwZ - 0.335f));
+            float scale = spec.IsBus ? 1.25f : (spec.IsTruck ? 1.15f : (spec.IsSport ? 0.90f : (spec.Id == "PolskiFiat126p" ? 0.78f : 0.90f)));
+
+            GameObject clusterGo = new GameObject("DashboardGaugeCluster");
+            clusterGo.transform.SetParent(bodyParent, false);
+            clusterGo.transform.localPosition = new Vector3(gx, gy, gz);
+            clusterGo.transform.localScale = Vector3.one * scale;
+
+            // Slim recessed bezel backing plate facing driver (-Z)
+            CreateBox("BackingPlate", clusterGo.transform, new Vector3(0f, 0f, 0.014f), new Vector3(0.36f, 0.105f, 0.012f), bezelMat, false);
+
+            Transform speedN = CreateGaugeDial("Speedometer", clusterGo.transform, new Vector3(0f, 0.002f, 0f), 0.088f, 0.036f, matSpeedo, chromeMat, matNeedle);
+            Transform fuelN = CreateGaugeDial("FuelGauge", clusterGo.transform, new Vector3(-0.112f, -0.002f, 0f), 0.060f, 0.024f, matFuel, chromeMat, matNeedle);
+            Transform rpmN = CreateGaugeDial("RpmGauge", clusterGo.transform, new Vector3(0.112f, -0.002f, 0f), 0.060f, 0.024f, matRpm, chromeMat, matNeedle);
+
+            float maxKmh = spec.IsSport ? 180f : (spec.IsBus || spec.IsTruck ? 100f : 140f);
+            DashboardGaugeCluster cluster = clusterGo.AddComponent<DashboardGaugeCluster>();
+            cluster.Configure(vehicle, fuelSys, speedN, fuelN, rpmN, maxKmh, null, null, null);
+        }
+
+        private static Transform CreateGaugeDial(
+            string name, Transform parent, Vector3 pos, float diam, float needleLen,
+            Material faceMat, Material chromeMat, Material needleMat)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+
+            GameObject bezel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            bezel.name = "Bezel";
+            bezel.transform.SetParent(go.transform, false);
+            bezel.transform.localPosition = new Vector3(0f, 0f, 0.004f);
+            bezel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            bezel.transform.localScale = new Vector3(diam + 0.009f, 0.005f, diam + 0.009f);
+            bezel.GetComponent<Renderer>().sharedMaterial = chromeMat;
+            Object.DestroyImmediate(bezel.GetComponent<Collider>());
+
+            GameObject face = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            face.name = "Face";
+            face.transform.SetParent(go.transform, false);
+            face.transform.localPosition = new Vector3(0f, 0f, -0.002f);
+            face.transform.localScale = new Vector3(diam, diam, 1f);
+            face.GetComponent<Renderer>().sharedMaterial = faceMat;
+            Object.DestroyImmediate(face.GetComponent<Collider>());
+
+            GameObject pivot = new GameObject("NeedlePivot");
+            pivot.transform.SetParent(go.transform, false);
+            pivot.transform.localPosition = new Vector3(0f, 0f, -0.0055f);
+            CreateBox("NeedleBlade", pivot.transform, new Vector3(0f, needleLen * 0.42f, 0f), new Vector3(0.0036f, needleLen, 0.0018f), needleMat, false);
+            return pivot.transform;
+        }
+
         private static GameObject CreateSeatSpot(Transform parent, string name, SeatRole role, ModularVehicle mv, Transform anchor, Vector3 localPos)
         {
             GameObject go = new GameObject(name);
@@ -1495,16 +1627,36 @@ namespace RoadTrip.Editor
             return go;
         }
 
-        private static void CreateDashSwitch(Transform parent, string name, Vector3 localPos, VehicleControlKind kind, ModularVehicle mv, Material mat)
+        private static void CreateDashSwitch(Transform parent, string name, Vector3 localPos, VehicleControlKind kind, ModularVehicle mv, Material accentMat)
         {
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = name;
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPos;
-            go.transform.localScale = Vector3.one * 0.042f;
-            go.GetComponent<MeshRenderer>().sharedMaterial = mat;
-            go.GetComponent<BoxCollider>().size = Vector3.one * 1.8f;
-            go.AddComponent<VehicleInteractiveControl>().ConfigureVehicleControl(kind, mv);
+            string fbxName = kind == VehicleControlKind.HeadlightSwitch ? "Control_HeadlightPullSwitch.fbx"
+                : (kind == VehicleControlKind.Ignition ? "Control_IgnitionKeyLock.fbx" : "Control_HandbrakeLever.fbx");
+            string fbxPath = $"{ModularPartsModelsDir}/{fbxName}";
+
+            GameObject root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = localPos;
+
+            Material chrome = GetOrCreateLit("M_EB_CleanChrome", new Color(0.90f, 0.92f, 0.94f), 0.96f, 0.92f);
+            Material rubber = GetOrCreateLit("M_EB_RubberCtrl", new Color(0.08f, 0.082f, 0.086f), 0f, 0.24f);
+            Material steel = GetOrCreateLit("M_EB_SteelHardware", new Color(0.48f, 0.50f, 0.54f), 0.85f, 0.55f);
+            var ctrlMats = new Dictionary<string, Material>
+            {
+                ["M_TrimChrome"] = chrome,
+                ["M_AmberLens"] = accentMat,
+                ["M_SteelHardware"] = steel,
+                ["M_BakeliteBlack"] = rubber,
+                ["M_RubberTrim"] = rubber,
+            };
+
+            if (File.Exists(fbxPath))
+            {
+                InstantiateBlenderFbxPart("ControlMesh", root.transform, fbxPath, Vector3.zero, ctrlMats, chrome);
+            }
+            BoxCollider bc = root.AddComponent<BoxCollider>();
+            bc.center = kind == VehicleControlKind.Handbrake ? new Vector3(0f, 0.12f, -0.10f) : new Vector3(0f, 0f, -0.025f);
+            bc.size = kind == VehicleControlKind.Handbrake ? new Vector3(0.10f, 0.26f, 0.28f) : Vector3.one * 0.075f;
+            root.AddComponent<VehicleInteractiveControl>().ConfigureVehicleControl(kind, mv);
         }
 
         private static VehiclePhysicsConfig GetOrCreatePhysicsConfig(CarSpec spec)
@@ -1518,16 +1670,16 @@ namespace RoadTrip.Editor
                 AssetDatabase.CreateAsset(cfg, path);
             }
             float massScale = spec.MassKg / 950f;
-            float spring = spec.IsBus ? 145000f : (spec.IsTruck ? 86000f : Mathf.Lerp(18000f, 26000f, Mathf.InverseLerp(580f, 1050f, spec.MassKg)));
-            float damper = spec.IsBus ? 13500f : (spec.IsTruck ? 8200f : 2250f * Mathf.Clamp(massScale, 0.78f, 1.25f));
-            float antiRoll = spec.IsBus ? 32000f : (spec.IsTruck ? 18500f : 6200f);
-            float maxForce = spec.IsBus ? 180000f : (spec.IsTruck ? 105000f : 24000f);
+            float spring = spec.IsBus ? 148000f : (spec.IsTruck ? 88000f : (spec.IsSport ? 34000f : Mathf.Lerp(18000f, 26500f, Mathf.InverseLerp(580f, 1050f, spec.MassKg))));
+            float damper = spec.IsBus ? 14500f : (spec.IsTruck ? 8600f : (spec.IsSport ? 3600f : 2350f * Mathf.Clamp(massScale, 0.78f, 1.25f)));
+            float antiRoll = spec.IsBus ? 34000f : (spec.IsTruck ? 19500f : (spec.IsSport ? 13500f : 6500f));
+            float maxForce = spec.IsBus ? 185000f : (spec.IsTruck ? 108000f : (spec.IsSport ? 36000f : 24000f));
             float restLen = spec.IsBus || spec.IsTruck ? 0.36f : 0.30f;
-            float travel = spec.IsBus || spec.IsTruck ? 0.28f : 0.22f;
+            float travel = spec.IsBus || spec.IsTruck ? 0.28f : (spec.IsSport ? 0.19f : 0.22f);
             Vector3 comOffset = spec.IsBus
-                ? new Vector3(0f, 0.72f, -0.35f)
-                : (spec.IsTruck ? new Vector3(0f, 0.62f, 0.22f)
-                : new Vector3(0f, spec.IsSport ? 0.14f : 0.28f, spec.IsRearEngine ? -0.18f : 0.12f));
+                ? new Vector3(0f, 0.56f, -0.35f)
+                : (spec.IsTruck ? new Vector3(0f, 0.48f, 0.22f)
+                : new Vector3(0f, spec.IsSport ? 0.12f : 0.26f, spec.IsRearEngine ? -0.18f : 0.12f));
 
             cfg.ConfigureChassisAndSuspension(
                 massKg: spec.MassKg,
@@ -1540,7 +1692,47 @@ namespace RoadTrip.Editor
                 travel: travel,
                 radius: spec.TireR,
                 width: spec.TireWidth);
-            cfg.ConfigureBrakesAndGrip(spec.BrakeTorque, spec.HandbrakeTorque, spec.Grip, spec.MaxSteer);
+
+            // Distinct per-car handling & anti-spin stability!
+            float grip = spec.Grip, maxSteer = spec.MaxSteer;
+            float fLat = 1.00f, rLat = 1.08f, yawStab = 1.5f, counter = 0.28f, downf = 0.16f, drag = 0.95f, hiSteer = 0.36f, steerResp = 6.5f, angDamp = 0.26f, minComY = 0.16f;
+            switch (spec.Id)
+            {
+                case "MelkusRS1000_Sport":
+                    grip = 1.48f; maxSteer = 33f;
+                    fLat = 1.04f; rLat = 1.34f; yawStab = 3.8f; counter = 0.44f; downf = 1.55f; drag = 0.68f; hiSteer = 0.32f; steerResp = 8.8f; angDamp = 0.42f; minComY = 0.11f;
+                    break;
+                case "Lada2101":
+                    grip = 1.06f; maxSteer = 33f;
+                    fLat = 1.02f; rLat = 1.07f; yawStab = 1.4f; counter = 0.28f; downf = 0.15f; drag = 0.98f; hiSteer = 0.38f; steerResp = 6.4f; angDamp = 0.24f; minComY = 0.18f;
+                    break;
+                case "PolskiFiat125p":
+                    grip = 1.12f; maxSteer = 32f;
+                    fLat = 0.98f; rLat = 1.16f; yawStab = 2.1f; counter = 0.32f; downf = 0.22f; drag = 0.94f; hiSteer = 0.32f; steerResp = 5.8f; angDamp = 0.30f; minComY = 0.18f;
+                    break;
+                case "Dacia1300":
+                    grip = 1.15f; maxSteer = 33f;
+                    fLat = 1.04f; rLat = 1.20f; yawStab = 2.3f; counter = 0.34f; downf = 0.20f; drag = 0.90f; hiSteer = 0.36f; steerResp = 6.8f; angDamp = 0.30f; minComY = 0.17f;
+                    break;
+                case "ZAZ968":
+                    grip = 1.05f; maxSteer = 36f;
+                    fLat = 0.96f; rLat = 1.12f; yawStab = 1.7f; counter = 0.28f; downf = 0.12f; drag = 0.96f; hiSteer = 0.40f; steerResp = 7.2f; angDamp = 0.24f; minComY = 0.17f;
+                    break;
+                case "PolskiFiat126p":
+                    grip = 1.14f; maxSteer = 40f;
+                    fLat = 1.04f; rLat = 1.20f; yawStab = 2.2f; counter = 0.34f; downf = 0.14f; drag = 0.88f; hiSteer = 0.38f; steerResp = 9.0f; angDamp = 0.32f; minComY = 0.16f;
+                    break;
+                case "ZIL130_Truck":
+                    grip = 1.04f; maxSteer = 30f;
+                    fLat = 0.95f; rLat = 1.18f; yawStab = 2.8f; counter = 0.22f; downf = 0.35f; drag = 2.60f; hiSteer = 0.42f; steerResp = 4.0f; angDamp = 0.48f; minComY = 0.45f;
+                    break;
+                case "Ikarus260_Bus":
+                    grip = 1.05f; maxSteer = 28f;
+                    fLat = 0.94f; rLat = 1.24f; yawStab = 3.4f; counter = 0.25f; downf = 0.45f; drag = 3.20f; hiSteer = 0.44f; steerResp = 3.4f; angDamp = 0.55f; minComY = 0.50f;
+                    break;
+            }
+            cfg.ConfigureBrakesAndGrip(spec.BrakeTorque, spec.HandbrakeTorque, grip, maxSteer);
+            cfg.ConfigureHandlingProfile(fLat, rLat, yawStab, counter, downf, drag, hiSteer, steerResp, angDamp, minComY);
             if (spec.GearRatios != null && spec.GearRatios.Length > 0)
             {
                 cfg.ConfigureTransmission(spec.GearRatios, spec.ReverseRatio, spec.FinalDrive, 0.88f);
@@ -1623,174 +1815,335 @@ namespace RoadTrip.Editor
             return list;
         }
 
+        private static Material GetOrCreateWeatheredBuildingPbr(
+            string matName, Color tint, string albedoFile, string normalFile, string roughFile,
+            float metallic, float smoothness, float bump, float scale, float grime = 0.45f, float dirt = 0.25f)
+        {
+            Shader s = Shader.Find("RoadTrip/URP_WeatheredPBR");
+            if (s == null) return GetOrCreateLit(matName, tint, metallic, smoothness);
+            string path = $"{EBMaterialsDir}/{matName}.mat";
+            Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(s);
+                AssetDatabase.CreateAsset(m, path);
+            }
+            else if (m.shader != s)
+            {
+                m.shader = s;
+            }
+            m.SetColor("_BaseColor", tint);
+            m.SetFloat("_Metallic", metallic);
+            m.SetFloat("_Smoothness", smoothness);
+            m.SetFloat("_BumpScale", bump);
+            m.SetFloat("_UseTriplanar", 1f);
+            m.SetFloat("_WorldSpaceTriplanar", 0f);
+            m.SetFloat("_TriplanarScale", scale);
+            m.SetFloat("_GrimeStrength", grime);
+            m.SetFloat("_DirtStrength", dirt);
+            m.SetFloat("_DirtHeight", 1.1f);
+            m.SetFloat("_EdgeWearStrength", 0.18f);
+            Texture2D texA = !string.IsNullOrEmpty(albedoFile) ? AssetDatabase.LoadAssetAtPath<Texture2D>($"{GeneratedTexDir}/{albedoFile}") : null;
+            Texture2D texN = !string.IsNullOrEmpty(normalFile) ? AssetDatabase.LoadAssetAtPath<Texture2D>($"{GeneratedTexDir}/{normalFile}") : null;
+            Texture2D texR = !string.IsNullOrEmpty(roughFile) ? AssetDatabase.LoadAssetAtPath<Texture2D>($"{GeneratedTexDir}/{roughFile}") : null;
+            Texture2D texT = AssetDatabase.LoadAssetAtPath<Texture2D>($"{GeneratedTexDir}/T_Turbulence_RGBA.png");
+            if (texA != null) m.SetTexture("_BaseMap", texA);
+            if (texN != null) m.SetTexture("_BumpMap", texN);
+            if (texR != null) m.SetTexture("_RoughnessMap", texR);
+            if (texT != null) m.SetTexture("_TurbulenceMap", texT);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        private static Texture2D GetOrCreateMinolSignTexture()
+        {
+            string texPath = $"{GeneratedTexDir}/T_MinolSign.png";
+            Texture2D existing = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            if (existing != null) return existing;
+            const int w = 512, h = 256;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, true);
+            Color yellow = new Color(0.95f, 0.76f, 0.10f);
+            Color red = new Color(0.80f, 0.12f, 0.08f);
+            Color cream = new Color(0.98f, 0.94f, 0.78f);
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    bool border = x < 14 || x >= w - 14 || y < 14 || y >= h - 14;
+                    bool inner = x < 24 || x >= w - 24 || y < 24 || y >= h - 24;
+                    bool stripe = y >= 28 && y < 62;
+                    tex.SetPixel(x, y, border ? red : (inner ? cream : (stripe ? red : yellow)));
+                }
+            }
+            // Crisp blocky vintage "MINOL" letterforms centered in upper red/yellow band
+            string[] glyphs = {
+                "1000110001110111000110001", // M
+                "1111100100001000010011111", // I
+                "1000111001101011001110001", // N
+                "0111010001100011000101110", // O
+                "1000010000100001000011111", // L
+            };
+            const int cell = 14;
+            int totalW = glyphs.Length * 5 * cell + (glyphs.Length - 1) * cell;
+            int x0 = (w - totalW) / 2;
+            int y0 = 104;
+            for (int gi = 0; gi < glyphs.Length; gi++)
+            {
+                string g = glyphs[gi];
+                int gx = x0 + gi * 6 * cell;
+                for (int r = 0; r < 5; r++)
+                {
+                    for (int c = 0; c < 5; c++)
+                    {
+                        if (g[r * 5 + c] != '1') continue;
+                        for (int py = 0; py < cell; py++)
+                            for (int px = 0; px < cell; px++)
+                                tex.SetPixel(gx + c * cell + px, y0 + (4 - r) * cell + py, red);
+                    }
+                }
+            }
+            tex.Apply(true);
+            File.WriteAllBytes(texPath, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceSynchronousImport);
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+        }
+
+        private static Texture2D GetOrCreateSeamlessPlasterTexture()
+        {
+            string texPath = $"{GeneratedTexDir}/T_SmoothPlaster_A.png";
+            Texture2D existing = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            if (existing != null) return existing;
+            const int s = 256;
+            var tex = new Texture2D(s, s, TextureFormat.RGBA32, true);
+            for (int y = 0; y < s; y++)
+            {
+                for (int x = 0; x < s; x++)
+                {
+                    // Seamless periodic multi-octave stucco grain (no ripples, no grid lines!)
+                    float u = x / (float)s * Mathf.PI * 2f;
+                    float v = y / (float)s * Mathf.PI * 2f;
+                    float n = 0.5f
+                        + 0.14f * Mathf.Sin(u * 2f + 0.4f) * Mathf.Cos(v * 2f - 0.2f)
+                        + 0.08f * Mathf.Sin(u * 5f - v * 3f + 1.1f)
+                        + 0.05f * Mathf.Cos(u * 9f + v * 7f);
+                    float fine = (((x * 73856093 ^ y * 19349663) & 0xFF) / 255f - 0.5f) * 0.07f;
+                    float g = Mathf.Clamp01(0.84f + (n - 0.5f) * 0.16f + fine);
+                    tex.SetPixel(x, y, new Color(g, g * 0.99f, g * 0.97f, 1f));
+                }
+            }
+            tex.Apply(true);
+            File.WriteAllBytes(texPath, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceSynchronousImport);
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+        }
+
+        private static Dictionary<string, Material> BuildWeatheredBuildingMatMap(Material chromeMat, Material darkMat)
+        {
+            Material concrete = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_ConcreteGarage.mat")
+                ?? GetOrCreateWeatheredBuildingPbr("M_EB_BldgConcrete", new Color(0.54f, 0.52f, 0.48f), "T_Concrete_A.png", "T_Concrete_N.png", "T_Concrete_R.png", 0f, 0.16f, 1.0f, 0.35f);
+            Material asphalt = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_RoadAsphalt.mat")
+                ?? GetOrCreateWeatheredBuildingPbr("M_EB_BldgAsphalt", new Color(0.22f, 0.23f, 0.25f), "T_Asphalt_A.png", "T_Asphalt_N.png", "T_Asphalt_R.png", 0f, 0.20f, 0.45f, 0.4f);
+            Material brick = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_GarageBrick.mat")
+                ?? GetOrCreateWeatheredBuildingPbr("M_EB_BldgBrick", new Color(0.58f, 0.32f, 0.22f), "T_Brick_A.png", "T_Brick_N.png", "T_Brick_R.png", 0f, 0.14f, 1.3f, 0.6f);
+            Material wood = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_WorkbenchWood.mat")
+                ?? GetOrCreateWeatheredBuildingPbr("M_EB_BldgWood", new Color(0.48f, 0.33f, 0.20f), "T_Wood_A.png", "T_Wood_N.png", "T_Wood_R.png", 0f, 0.24f, 0.65f, 0.8f);
+
+            GetOrCreateSeamlessPlasterTexture();
+            Material stucco = GetOrCreateWeatheredBuildingPbr("M_EB_BldgStucco", new Color(0.88f, 0.83f, 0.72f), "T_SmoothPlaster_A.png", null, null, 0f, 0.12f, 0.0f, 0.5f, 0.24f, 0.16f);
+            Material smoothConcrete = GetOrCreateWeatheredBuildingPbr("M_EB_BldgSmoothConcrete", new Color(0.58f, 0.57f, 0.54f), "T_SmoothPlaster_A.png", null, null, 0f, 0.14f, 0.0f, 0.45f, 0.36f, 0.22f);
+            Material floorTile = GetOrCreateWeatheredBuildingPbr("M_EB_BldgFloorTile", new Color(0.60f, 0.57f, 0.51f), "T_Concrete_A.png", "T_Concrete_N.png", "T_Concrete_R.png", 0f, 0.34f, 0.35f, 0.65f, 0.28f, 0.18f);
+            Material barnWood = GetOrCreateWeatheredBuildingPbr("M_EB_BldgBarnWood", new Color(0.36f, 0.25f, 0.16f), "T_Wood_A.png", "T_Wood_N.png", "T_Wood_R.png", 0f, 0.14f, 1.15f, 0.75f, 0.62f, 0.38f);
+            Material rustMetal = GetOrCreateWeatheredBuildingPbr("M_EB_BldgRustMetal", new Color(0.40f, 0.24f, 0.16f), "T_CastMetal_A.png", "T_CastMetal_N.png", "T_CastMetal_R.png", 0.45f, 0.24f, 1.05f, 1.2f, 0.70f, 0.35f);
+            Material steel = GetOrCreateWeatheredBuildingPbr("M_EB_BldgSteel", new Color(0.26f, 0.29f, 0.33f), "T_CastMetal_A.png", "T_CastMetal_N.png", "T_CastMetal_R.png", 0.76f, 0.44f, 0.55f, 1.4f, 0.48f, 0.22f);
+            Material minolYellow = GetOrCreateWeatheredBuildingPbr("M_EB_MinolYellowPBR", new Color(0.94f, 0.76f, 0.12f), "T_CarPaint_A.png", "T_CarPaint_N.png", "T_CarPaint_R.png", 0.05f, 0.46f, 0.25f, 0.7f, 0.32f, 0.22f);
+            Material minolRed = GetOrCreateWeatheredBuildingPbr("M_EB_MinolRedPBR", new Color(0.80f, 0.14f, 0.10f), "T_CarPaint_A.png", "T_CarPaint_N.png", "T_CarPaint_R.png", 0.05f, 0.48f, 0.25f, 0.7f, 0.32f, 0.22f);
+            Material dieselBlue = GetOrCreateWeatheredBuildingPbr("M_EB_DieselBluePBR", new Color(0.16f, 0.36f, 0.66f), "T_CarPaint_A.png", "T_CarPaint_N.png", "T_CarPaint_R.png", 0.08f, 0.48f, 0.25f, 0.7f, 0.32f, 0.20f);
+            Material binGreen = GetOrCreateWeatheredBuildingPbr("M_EB_SellBinPBR", new Color(0.22f, 0.48f, 0.27f), "T_CastMetal_A.png", "T_CastMetal_N.png", "T_CastMetal_R.png", 0.24f, 0.34f, 0.55f, 1.1f, 0.48f, 0.28f);
+            Material shopGlass = GetOrCreateGlass("M_EB_ShopGlass", new Color(0.60f, 0.78f, 0.86f, 0.28f));
+            Material signGlow = GetOrCreateEmissive("M_EB_StationSign", new Color(1.0f, 0.86f, 0.32f), new Color(1.0f, 0.78f, 0.26f) * 2.1f, 0.5f);
+            Material lampGlow = GetOrCreateEmissive("M_EB_LampTube", new Color(0.98f, 0.96f, 0.88f), new Color(1.0f, 0.95f, 0.82f) * 1.9f, 0.4f);
+
+            return new Dictionary<string, Material>
+            {
+                ["M_BldgConcrete"] = concrete,
+                ["M_BldgSmoothConcrete"] = smoothConcrete,
+                ["M_BldgAsphalt"] = asphalt,
+                ["M_BldgStucco"] = stucco,
+                ["M_BldgFloorTile"] = floorTile,
+                ["M_BldgBrick"] = brick,
+                ["M_BldgWood"] = wood,
+                ["M_BldgBarnWood"] = barnWood,
+                ["M_BldgRustMetal"] = rustMetal,
+                ["M_BldgSteel"] = steel,
+                ["M_BldgChrome"] = chromeMat,
+                ["M_MinolYellow"] = minolYellow,
+                ["M_MinolRed"] = minolRed,
+                ["M_DieselBlue"] = dieselBlue,
+                ["M_SellBinGreen"] = binGreen,
+                ["M_BldgGlass"] = shopGlass,
+                ["M_StationSignGlow"] = signGlow,
+                ["M_LampTubeGlow"] = lampGlow,
+                ["M_BldgTrimDark"] = darkMat,
+            };
+        }
+
         private static GameObject BuildGasStationPrefab(
             Material chromeMat, Material darkMat,
             Dictionary<string, GameObject> hlById, Dictionary<string, GameObject> tlById,
             GameObject wheelPrefab, GameObject radioPrefab, GameObject mirrorPrefab,
             GameObject engineGolfPrefab, GameObject engineV8Prefab)
         {
-            Material concrete = GetOrCreateLit("M_EB_StationConcrete", new Color(0.50f, 0.49f, 0.46f), 0f, 0.18f);
-            Material asphalt = GetOrCreateLit("M_EB_StationAsphalt", new Color(0.18f, 0.18f, 0.19f), 0f, 0.14f);
-            Material minolYellow = GetOrCreateLit("M_EB_MinolYellow", new Color(0.92f, 0.74f, 0.12f), 0.04f, 0.36f);
-            Material minolRed = GetOrCreateLit("M_EB_MinolRed", new Color(0.78f, 0.15f, 0.11f), 0.04f, 0.38f);
-            Material dieselBlue = GetOrCreateLit("M_EB_DieselBlue", new Color(0.16f, 0.34f, 0.62f), 0.08f, 0.40f);
-            Material shopWall = GetOrCreateLit("M_EB_KioskWall", new Color(0.80f, 0.76f, 0.66f), 0f, 0.22f);
-            Material shopTrim = GetOrCreateLit("M_EB_ShopTrim", new Color(0.32f, 0.30f, 0.28f), 0.05f, 0.24f);
-            Material shopFloor = GetOrCreateLit("M_EB_ShopFloor", new Color(0.56f, 0.54f, 0.48f), 0f, 0.28f);
-            Material shopGlass = GetOrCreateGlass("M_EB_ShopGlass", new Color(0.60f, 0.78f, 0.86f, 0.28f));
-            Material shelfSteel = GetOrCreateLit("M_EB_ShelfSteel", new Color(0.26f, 0.30f, 0.34f), 0.60f, 0.42f);
-            Material woodCounter = GetOrCreateLit("M_EB_WoodCounter", new Color(0.44f, 0.28f, 0.16f), 0.0f, 0.30f);
-            Material signGlow = GetOrCreateEmissive("M_EB_StationSign", new Color(1.0f, 0.86f, 0.32f), new Color(1.0f, 0.78f, 0.26f) * 2.4f, 0.5f);
-            Material lampTube = GetOrCreateEmissive("M_EB_LampTube", new Color(0.98f, 0.96f, 0.88f), new Color(1.0f, 0.95f, 0.82f) * 1.8f, 0.4f);
-            Material binGreen = GetOrCreateLit("M_EB_SellBin", new Color(0.22f, 0.46f, 0.26f), 0.2f, 0.30f);
+            var bMats = BuildWeatheredBuildingMatMap(chromeMat, darkMat);
+            Material minolYellow = bMats["M_MinolYellow"];
+            Material minolRed = bMats["M_MinolRed"];
+            Material dieselBlue = bMats["M_DieselBlue"];
+            Material lampTube = bMats["M_LampTubeGlow"];
 
             GameObject root = new GameObject("GasStation_EastBloc");
             var nightLights = new List<Light>();
             var glowRenderers = new List<MeshRenderer>();
 
-            // 1. Wide Concrete Forecourt (22m × 26m) + Road-side Asphalt Driveway
-            CreateBox("ConcretePad", root.transform, new Vector3(0f, 0.08f, 0f), new Vector3(22f, 0.22f, 26f), concrete, true);
-            CreateBox("AsphaltApron", root.transform, new Vector3(-12.5f, 0.04f, 0f), new Vector3(3.4f, 0.14f, 24f), asphalt, true);
-            CreateBox("CurbStripe_N", root.transform, new Vector3(-4.2f, 0.195f, 12.6f), new Vector3(13.2f, 0.02f, 0.35f), minolYellow, false);
-            CreateBox("CurbStripe_S", root.transform, new Vector3(-4.2f, 0.195f, -12.6f), new Vector3(13.2f, 0.02f, 0.35f), minolYellow, false);
+            // 1. High-craft Blender 5.3 architectural shell (H-beams, domed bollards, corrugated roofs, mullioned windows, pylon!)
+            InstantiateBlenderFbxPart("StationArchitecture", root.transform, $"{BuildingsModelsDir}/MinolGasStation_Main.fbx", Vector3.zero, bMats, bMats["M_BldgConcrete"]);
 
-            // 2. Double-Lane Minol Canopy (10.5m × 14m × 4.7m) + 4 Columns + Bollards + 4 Ceiling Lights
-            CreateBox("CanopyRoof", root.transform, new Vector3(-4.2f, 4.75f, 0f), new Vector3(10.5f, 0.42f, 14.0f), minolYellow, true);
-            CreateBox("CanopyStripe", root.transform, new Vector3(-4.2f, 4.76f, 0f), new Vector3(10.6f, 0.16f, 14.1f), minolRed, false);
-            CreateBox("CanopySoffit", root.transform, new Vector3(-4.2f, 4.50f, 0f), new Vector3(10.1f, 0.08f, 13.6f), shopWall, false);
-
-            Vector2[] colPos = { new(-8.4f, 5.8f), new(-8.4f, -5.8f), new(0.0f, 5.8f), new(0.0f, -5.8f) };
-            for (int i = 0; i < colPos.Length; i++)
+            // Crisp Minol sign banner decal quads on both faces of the pylon cabinet!
+            Texture2D minolTex = GetOrCreateMinolSignTexture();
+            if (minolTex != null)
             {
-                Vector2 cp = colPos[i];
-                CreateBox($"Pillar_{i}", root.transform, new Vector3(cp.x, 2.38f, cp.y), new Vector3(0.42f, 4.45f, 0.42f), darkMat, true);
-                CreateBox($"PillarBase_{i}", root.transform, new Vector3(cp.x, 0.56f, cp.y), new Vector3(0.56f, 0.78f, 0.56f), minolYellow, true);
-                CreateBox($"BollardA_{i}", root.transform, new Vector3(cp.x - 0.55f, 0.54f, cp.y), new Vector3(0.16f, 0.76f, 0.16f), minolRed, true);
-                CreateBox($"BollardB_{i}", root.transform, new Vector3(cp.x + 0.55f, 0.54f, cp.y), new Vector3(0.16f, 0.76f, 0.16f), minolRed, true);
+                Material minolBanner = GetOrCreateEmissive("M_EB_MinolBanner", Color.white, Color.white * 1.15f, 0.35f);
+                minolBanner.SetTexture("_BaseMap", minolTex);
+                minolBanner.SetTexture("_EmissionMap", minolTex);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                    quad.name = side < 0 ? "MinolLogo_West" : "MinolLogo_East";
+                    quad.transform.SetParent(root.transform, false);
+                    quad.transform.localPosition = new Vector3(-9.4f + side * 0.34f, 6.85f, 10.6f);
+                    quad.transform.localRotation = Quaternion.Euler(0f, side < 0 ? 90f : -90f, 0f);
+                    quad.transform.localScale = new Vector3(2.45f, 1.32f, 1f);
+                    Object.DestroyImmediate(quad.GetComponent<Collider>());
+                    var qr = quad.GetComponent<MeshRenderer>();
+                    qr.sharedMaterial = minolBanner;
+                    glowRenderers.Add(qr);
+                }
             }
 
+            // Invisible clean walkable colliders matching EXACT doorway (Z: 0.6..3.0) & walls/islands/columns!
+            GameObject colRoot = new GameObject("WalkableColliders");
+            colRoot.transform.SetParent(root.transform, false);
+            AddInvisibleCol(colRoot.transform, "PadCol", new Vector3(0f, 0.08f, 0f), new Vector3(22f, 0.22f, 26f));
+            AddInvisibleCol(colRoot.transform, "ApronCol", new Vector3(-12.5f, 0.03f, 0f), new Vector3(3.4f, 0.14f, 24.4f));
+            AddInvisibleCol(colRoot.transform, "IslandNCol", new Vector3(-4.2f, 0.26f, 3.4f), new Vector3(1.52f, 0.19f, 5.4f));
+            AddInvisibleCol(colRoot.transform, "IslandSCol", new Vector3(-4.2f, 0.26f, -3.4f), new Vector3(1.52f, 0.19f, 4.2f));
+            AddInvisibleCol(colRoot.transform, "CanopyCol", new Vector3(-4.2f, 4.78f, 0f), new Vector3(10.6f, 0.36f, 14.2f));
+            foreach (var cp in new[] { new Vector2(-8.4f, 5.8f), new Vector2(-8.4f, -5.8f), new Vector2(0f, 5.8f), new Vector2(0f, -5.8f) })
+                AddInvisibleCol(colRoot.transform, $"PillarCol_{cp.x}_{cp.y}", new Vector3(cp.x, 2.38f, cp.y), new Vector3(0.50f, 4.45f, 0.50f));
+            AddInvisibleCol(colRoot.transform, "PylonCol", new Vector3(-9.4f, 3.8f, 10.6f), new Vector3(0.65f, 7.6f, 2.4f));
+
+            float sx0 = 0.6f, sx1 = 10.2f, sz0 = -3.7f, sz1 = 7.3f;
+            float sCx = 0.5f * (sx0 + sx1), sCz = 0.5f * (sz0 + sz1);
+            float sW = sx1 - sx0, sD = sz1 - sz0;
+            AddInvisibleCol(colRoot.transform, "ShopFloorCol", new Vector3(sCx, 0.20f, sCz), new Vector3(sW, 0.06f, sD));
+            AddInvisibleCol(colRoot.transform, "ShopRoofCol", new Vector3(sCx, 4.04f, sCz), new Vector3(sW + 0.9f, 0.28f, sD + 0.9f));
+            AddInvisibleCol(colRoot.transform, "WallBackCol", new Vector3(sx1, 2.08f, sCz), new Vector3(0.30f, 3.8f, sD));
+            AddInvisibleCol(colRoot.transform, "WallNCol", new Vector3(sCx, 2.08f, sz1), new Vector3(sW, 3.8f, 0.30f));
+            AddInvisibleCol(colRoot.transform, "WallSCol", new Vector3(sCx, 2.08f, sz0), new Vector3(sW, 3.8f, 0.30f));
+            AddInvisibleCol(colRoot.transform, "FrontLintelCol", new Vector3(sx0, 3.38f, 1.8f), new Vector3(0.32f, 1.24f, 2.6f));
+            AddInvisibleCol(colRoot.transform, "FrontSCol", new Vector3(sx0, 2.08f, -1.58f), new Vector3(0.30f, 3.8f, 4.25f));
+            AddInvisibleCol(colRoot.transform, "FrontNCol", new Vector3(sx0, 2.08f, 5.18f), new Vector3(0.30f, 3.8f, 4.25f));
+            AddInvisibleCol(colRoot.transform, "SvcColFL", new Vector3(1.1f, 1.88f, -10.8f), new Vector3(0.28f, 3.4f, 0.28f));
+            AddInvisibleCol(colRoot.transform, "SvcColRL", new Vector3(9.7f, 1.88f, -10.8f), new Vector3(0.28f, 3.4f, 0.28f));
+
+            // 2. Canopy & Shop Lighting
             Vector2[] lampPos = { new(-6.6f, 3.6f), new(-6.6f, -3.6f), new(-1.8f, 3.6f), new(-1.8f, -3.6f) };
             for (int i = 0; i < lampPos.Length; i++)
             {
                 Vector2 lp = lampPos[i];
-                GameObject tube = CreateBox($"CanopyTube_{i}", root.transform, new Vector3(lp.x, 4.44f, lp.y), new Vector3(0.32f, 0.08f, 1.8f), lampTube, false);
+                GameObject tube = CreateBox($"CanopyTube_{i}", root.transform, new Vector3(lp.x, 4.46f, lp.y), new Vector3(0.30f, 0.06f, 1.8f), lampTube, false);
                 glowRenderers.Add(tube.GetComponent<MeshRenderer>());
                 nightLights.Add(CreatePointLight($"CanopyLight_{i}", root.transform, new Vector3(lp.x, 4.15f, lp.y), 20f, 22f, new Color(1.0f, 0.90f, 0.66f), false));
             }
-
-            // 3. Tall 7.8m Illuminated Minol Pylon Sign Totem
-            CreateBox("PylonPost_L", root.transform, new Vector3(-9.4f, 3.9f, 9.8f), new Vector3(0.28f, 7.6f, 0.28f), darkMat, true);
-            CreateBox("PylonPost_R", root.transform, new Vector3(-9.4f, 3.9f, 11.4f), new Vector3(0.28f, 7.6f, 0.28f), darkMat, true);
-            GameObject signTop = CreateBox("PylonSignMain", root.transform, new Vector3(-9.4f, 6.9f, 10.6f), new Vector3(0.55f, 1.9f, 2.8f), signGlow, false);
-            CreateBox("PylonStripe", root.transform, new Vector3(-9.4f, 5.7f, 10.6f), new Vector3(0.58f, 0.48f, 2.85f), minolRed, false);
-            GameObject signPrice = CreateBox("PylonPrices", root.transform, new Vector3(-9.4f, 4.3f, 10.6f), new Vector3(0.46f, 2.1f, 2.2f), shopWall, false);
-            glowRenderers.Add(signTop.GetComponent<MeshRenderer>());
-            glowRenderers.Add(signPrice.GetComponent<MeshRenderer>());
-
-            // 4. Twin Islands with 3 Pumps: Benzin 92 (Gasoline), Diesel (DK), 2-Stroke Oil (2T)
-            CreateBox("PumpIsland_N", root.transform, new Vector3(-4.2f, 0.26f, 3.4f), new Vector3(1.5f, 0.18f, 4.8f), concrete, true);
-            CreateBox("PumpIsland_S", root.transform, new Vector3(-4.2f, 0.26f, -3.4f), new Vector3(1.5f, 0.18f, 3.6f), concrete, true);
-            CreateFuelPump("Pump_Benzin", root.transform, new Vector3(-4.2f, 0.35f, 4.5f), minolRed, "Benzin 92 (Gasoline)", FluidType.Gasoline, 2, 5f);
-            CreateFuelPump("Pump_Diesel", root.transform, new Vector3(-4.2f, 0.35f, 2.3f), dieselBlue, "Diesel (DK)", FluidType.Diesel, 2, 8f);
-            CreateFuelPump("Pump_Oil2T", root.transform, new Vector3(-4.2f, 0.35f, -3.4f), minolYellow, "2-Stroke Oil (2T)", FluidType.TwoStrokeOil, 4, 2f);
-
-            // 5. WALKABLE PARTS STORE (X: 0.6..10.2, Z: -3.7..7.3, Height 3.8m, open 2.4×2.6m doorway facing pumps!)
-            float sx0 = 0.6f, sx1 = 10.2f, sz0 = -3.7f, sz1 = 7.3f;
-            float sCx = 0.5f * (sx0 + sx1), sCz = 0.5f * (sz0 + sz1);
-            float sW = sx1 - sx0, sD = sz1 - sz0;
-            CreateBox("ShopFloor", root.transform, new Vector3(sCx, 0.20f, sCz), new Vector3(sW, 0.06f, sD), shopFloor, true);
-            CreateBox("ShopRoof", root.transform, new Vector3(sCx, 4.02f, sCz), new Vector3(sW + 0.8f, 0.28f, sD + 0.8f), darkMat, true);
-            CreateBox("ShopFascia", root.transform, new Vector3(sCx, 4.04f, sCz), new Vector3(sW + 0.88f, 0.14f, sD + 0.88f), minolRed, false);
-            // Striped awning projecting over storefront
-            CreateBox("ShopAwningYellow", root.transform, new Vector3(sx0 - 0.55f, 3.05f, sCz), new Vector3(1.3f, 0.16f, sD + 0.2f), minolYellow, false);
-            CreateBox("ShopAwningRed", root.transform, new Vector3(sx0 - 0.58f, 2.95f, sCz), new Vector3(1.32f, 0.10f, sD + 0.22f), minolRed, false);
-
-            // Back & Side hollow walls
-            CreateBox("ShopWall_Back", root.transform, new Vector3(sx1, 2.08f, sCz), new Vector3(0.28f, 3.8f, sD), shopWall, true);
-            CreateBox("ShopWall_North", root.transform, new Vector3(sCx, 2.08f, sz1), new Vector3(sW, 3.8f, 0.28f), shopWall, true);
-            CreateBox("ShopWall_South", root.transform, new Vector3(sCx, 2.08f, sz0), new Vector3(sW, 3.8f, 0.28f), shopWall, true);
-
-            // Front Wall split around open doorway (Z: 0.6..3.0, width 2.4m, height 2.6m) + framed glass windows!
-            CreateBox("ShopFront_DoorLintel", root.transform, new Vector3(sx0, 3.38f, 1.8f), new Vector3(0.30f, 1.24f, 2.6f), shopWall, true);
-            CreateBox("ShopDoorFrame_L", root.transform, new Vector3(sx0, 1.50f, 0.55f), new Vector3(0.34f, 2.65f, 0.14f), shopTrim, true);
-            CreateBox("ShopDoorFrame_R", root.transform, new Vector3(sx0, 1.50f, 3.05f), new Vector3(0.34f, 2.65f, 0.14f), shopTrim, true);
-            // South front window section (Z: -3.7..0.55)
-            CreateBox("ShopFront_S_Knee", root.transform, new Vector3(sx0, 0.62f, -1.58f), new Vector3(0.28f, 0.88f, 4.25f), shopWall, true);
-            CreateBox("ShopFront_S_Header", root.transform, new Vector3(sx0, 3.38f, -1.58f), new Vector3(0.28f, 1.24f, 4.25f), shopWall, true);
-            CreateBox("ShopFront_S_Glass", root.transform, new Vector3(sx0, 1.92f, -1.58f), new Vector3(0.06f, 1.72f, 4.0f), shopGlass, false);
-            // North front window section (Z: 3.05..7.3)
-            CreateBox("ShopFront_N_Knee", root.transform, new Vector3(sx0, 0.62f, 5.18f), new Vector3(0.28f, 0.88f, 4.25f), shopWall, true);
-            CreateBox("ShopFront_N_Header", root.transform, new Vector3(sx0, 3.38f, 5.18f), new Vector3(0.28f, 1.24f, 4.25f), shopWall, true);
-            CreateBox("ShopFront_N_Glass", root.transform, new Vector3(sx0, 1.92f, 5.18f), new Vector3(0.06f, 1.72f, 4.0f), shopGlass, false);
-
-            // Shop Interior Lighting (one always-on soft fill so shelves read clearly in daytime + night boost!)
-            GameObject st1 = CreateBox("ShopTube_1", root.transform, new Vector3(5.2f, 3.82f, 4.2f), new Vector3(2.2f, 0.08f, 0.24f), lampTube, false);
-            GameObject st2 = CreateBox("ShopTube_2", root.transform, new Vector3(5.2f, 3.82f, -0.6f), new Vector3(2.2f, 0.08f, 0.24f), lampTube, false);
+            GameObject st1 = CreateBox("ShopTube_1", root.transform, new Vector3(5.2f, 3.84f, 4.2f), new Vector3(2.2f, 0.06f, 0.22f), lampTube, false);
+            GameObject st2 = CreateBox("ShopTube_2", root.transform, new Vector3(5.2f, 3.84f, -0.6f), new Vector3(2.2f, 0.06f, 0.22f), lampTube, false);
             glowRenderers.Add(st1.GetComponent<MeshRenderer>());
             glowRenderers.Add(st2.GetComponent<MeshRenderer>());
-            CreatePointLight("ShopFillLight", root.transform, new Vector3(5.2f, 3.4f, 1.8f), 16f, 16f, new Color(1.0f, 0.95f, 0.84f), true);
+            CreatePointLight("ShopFillLight", root.transform, new Vector3(5.2f, 3.4f, 1.8f), 16f, 18f, new Color(1.0f, 0.95f, 0.84f), true);
             nightLights.Add(CreatePointLight("ShopNightLight_N", root.transform, new Vector3(5.2f, 3.4f, 4.8f), 14f, 14f, new Color(1.0f, 0.94f, 0.80f), false));
             nightLights.Add(CreatePointLight("ShopNightLight_S", root.transform, new Vector3(5.2f, 3.4f, -1.2f), 14f, 14f, new Color(1.0f, 0.94f, 0.80f), false));
 
-            // Checkout Counter + SellCounterZone inside Parts Store
-            CreateBox("CheckoutCounter", root.transform, new Vector3(3.4f, 0.68f, 5.2f), new Vector3(2.8f, 0.96f, 0.85f), woodCounter, true);
-            CreateBox("CashRegister", root.transform, new Vector3(3.8f, 1.32f, 5.2f), new Vector3(0.45f, 0.34f, 0.36f), darkMat, true);
+            // 3. Fuel Pumps (Benzin 92, Diesel DK, 2T Oil)
+            CreateFuelPump("Pump_Benzin", root.transform, new Vector3(-4.2f, 0.355f, 4.5f), minolRed, "Benzin 92 (Gasoline)", FluidType.Gasoline, 2, 5f);
+            CreateFuelPump("Pump_Diesel", root.transform, new Vector3(-4.2f, 0.355f, 2.3f), dieselBlue, "Diesel (DK)", FluidType.Diesel, 2, 8f);
+            CreateFuelPump("Pump_Oil2T", root.transform, new Vector3(-4.2f, 0.355f, -3.4f), minolYellow, "2-Stroke Oil (2T)", FluidType.TwoStrokeOil, 4, 2f);
+
+            // 4. Sculpted Parts Store Furniture & Props (ZERO basic cubes!)
+            GameObject counter = InstantiateBlenderFbxPart("CheckoutCounter", root.transform, $"{BuildingsModelsDir}/Prop_CheckoutCounter.fbx", new Vector3(3.4f, 0.23f, 5.2f), bMats, bMats["M_BldgWood"]);
+            AddInvisibleCol(colRoot.transform, "CheckoutCounterCol", new Vector3(3.4f, 0.71f, 5.2f), new Vector3(2.86f, 0.96f, 0.92f));
+            InstantiateBlenderFbxPart("CashRegister", root.transform, $"{BuildingsModelsDir}/Prop_RetroCashRegister.fbx", new Vector3(3.9f, 1.19f, 5.2f), bMats, bMats["M_BldgSteel"]);
+
             GameObject shopSellGo = new GameObject("ShopSellCounterZone");
             shopSellGo.transform.SetParent(root.transform, false);
-            shopSellGo.transform.localPosition = new Vector3(2.6f, 1.18f, 5.2f);
-            CreateBox("CounterTray", shopSellGo.transform, new Vector3(0f, 0.02f, 0f), new Vector3(0.95f, 0.05f, 0.65f), binGreen, false);
+            shopSellGo.transform.localPosition = new Vector3(2.6f, 1.20f, 5.2f);
+            CreateBox("CounterTray", shopSellGo.transform, new Vector3(0f, 0.02f, 0f), new Vector3(0.92f, 0.04f, 0.62f), bMats["M_SellBinGreen"], false);
             shopSellGo.AddComponent<SellCounterZone>().Configure(new Vector3(0f, 0.45f, 0f), new Vector3(1.2f, 0.95f, 0.9f));
 
-            // Pickup counter pad inside shop where purchased parts spawn cleanly
-            CreateBox("PickupCounter", root.transform, new Vector3(5.2f, 0.62f, 3.8f), new Vector3(2.4f, 0.84f, 0.95f), woodCounter, true);
+            // Bolted Steel Parts Racks (Back wall + South wall)
+            GameObject r1 = InstantiateBlenderFbxPart("Shelf_Headlights", root.transform, $"{BuildingsModelsDir}/Prop_SteelPartsRack.fbx", new Vector3(9.1f, 0.23f, 1.8f), bMats, bMats["M_BldgSteel"]);
+            if (r1 != null) r1.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
+            AddInvisibleCol(colRoot.transform, "Shelf1Col", new Vector3(9.1f, 1.23f, 1.8f), new Vector3(0.64f, 2.0f, 6.2f));
 
-            // SHELF 1 (Back Wall): 5 Headlights!
-            BuildSteelShelf("Shelf_Headlights", root.transform, new Vector3(9.1f, 0.23f, 1.8f), Quaternion.Euler(0f, -90f, 0f), 6.2f, shelfSteel);
-            CreateShopItem("Shop_HL_125p", root.transform, new Vector3(9.0f, 1.16f, 4.0f), new Vector3(-0.8f, 0.0f, -0.2f),
+            CreateShopItem("Shop_HL_125p", root.transform, new Vector3(9.0f, 1.14f, 4.0f), new Vector3(-0.8f, 0.0f, -0.2f),
                 "Polski Fiat 125p Quad Halogen", "BRIGHTEST · Quad Halogen", 110, GetDict(hlById, "PolskiFiat125p"), 0.36f);
-            CreateShopItem("Shop_HL_Melkus", root.transform, new Vector3(9.0f, 1.16f, 2.9f), new Vector3(-0.8f, 0.0f, 0.2f),
+            CreateShopItem("Shop_HL_Melkus", root.transform, new Vector3(9.0f, 1.14f, 2.9f), new Vector3(-0.8f, 0.0f, 0.2f),
                 "Melkus RS 1000 Quartz Rally", "ULTRA · Quartz Halogen", 125, GetDict(hlById, "MelkusRS1000_Sport"), 0.36f);
-            CreateShopItem("Shop_HL_ZIL", root.transform, new Vector3(9.0f, 1.16f, 1.8f), new Vector3(-0.8f, 0.0f, 0f),
+            CreateShopItem("Shop_HL_ZIL", root.transform, new Vector3(9.0f, 1.14f, 1.8f), new Vector3(-0.8f, 0.0f, 0f),
                 "ZIL-130 Heavy Utility Lamp", "STRONG · Wide Utility", 95, GetDict(hlById, "ZIL130_Truck"), 0.36f);
-            CreateShopItem("Shop_HL_Ikarus", root.transform, new Vector3(9.0f, 1.16f, 0.7f), new Vector3(-0.8f, 0.0f, 0f),
+            CreateShopItem("Shop_HL_Ikarus", root.transform, new Vector3(9.0f, 1.14f, 0.7f), new Vector3(-0.8f, 0.0f, 0f),
                 "Ikarus 260 Coach Headlamp", "STRONG · Coach Beam", 90, GetDict(hlById, "Ikarus260_Bus"), 0.36f);
-            CreateShopItem("Shop_HL_Lada", root.transform, new Vector3(9.0f, 1.16f, -0.4f), new Vector3(-0.8f, 0.0f, 0f),
+            CreateShopItem("Shop_HL_Lada", root.transform, new Vector3(9.0f, 1.14f, -0.4f), new Vector3(-0.8f, 0.0f, 0f),
                 "Lada 2101 Classic Round", "STRONG · Classic Warm", 65, GetDict(hlById, "Lada2101"), 0.36f);
 
-            // SHELF 2 (South Interior Wall): 2 Taillights + Wheel/Radio/Mirror!
-            BuildSteelShelf("Shelf_PartsAndTails", root.transform, new Vector3(5.4f, 0.23f, -2.9f), Quaternion.identity, 6.2f, shelfSteel);
-            CreateShopItem("Shop_TL_125p", root.transform, new Vector3(3.2f, 1.16f, -2.85f), new Vector3(0f, 0f, 0.85f),
+            InstantiateBlenderFbxPart("Shelf_PartsAndTails", root.transform, $"{BuildingsModelsDir}/Prop_SteelPartsRack.fbx", new Vector3(5.4f, 0.23f, -2.9f), bMats, bMats["M_BldgSteel"]);
+            AddInvisibleCol(colRoot.transform, "Shelf2Col", new Vector3(5.4f, 1.23f, -2.9f), new Vector3(6.2f, 2.0f, 0.64f));
+
+            CreateShopItem("Shop_TL_125p", root.transform, new Vector3(3.2f, 1.14f, -2.85f), new Vector3(0f, 0f, 0.85f),
                 "Polski Fiat 125p Twin Taillight", "Very Bright", 55, GetDict(tlById, "PolskiFiat125p"), 0.30f);
-            CreateShopItem("Shop_TL_Melkus", root.transform, new Vector3(4.3f, 1.16f, -2.85f), new Vector3(0f, 0f, 0.85f),
+            CreateShopItem("Shop_TL_Melkus", root.transform, new Vector3(4.3f, 1.14f, -2.85f), new Vector3(0f, 0f, 0.85f),
                 "Melkus RS 1000 Quad Sports Tail", "Ultra Bright", 60, GetDict(tlById, "MelkusRS1000_Sport"), 0.30f);
-            CreateShopItem("Shop_Wheel", root.transform, new Vector3(5.5f, 1.16f, -2.85f), new Vector3(0f, 0f, 0.90f),
+            CreateShopItem("Shop_Wheel", root.transform, new Vector3(5.5f, 1.14f, -2.85f), new Vector3(0f, 0f, 0.90f),
                 "Spare Wheel & Tire", "Fits standard sedans", 55, wheelPrefab, 0.56f);
-            CreateShopItem("Shop_Radio", root.transform, new Vector3(6.6f, 1.16f, -2.85f), new Vector3(0f, 0f, 0.85f),
+            CreateShopItem("Shop_Radio", root.transform, new Vector3(6.6f, 1.14f, -2.85f), new Vector3(0f, 0f, 0.85f),
                 "Retro Car Radio", "Cabin dash upgrade", 65, radioPrefab, 0.30f);
-            CreateShopItem("Shop_Mirror", root.transform, new Vector3(7.6f, 1.16f, -2.85f), new Vector3(0f, 0f, 0.85f),
+            CreateShopItem("Shop_Mirror", root.transform, new Vector3(7.6f, 1.14f, -2.85f), new Vector3(0f, 0f, 0.85f),
                 "Chrome Side Mirror", "Fits door mirror slot", 40, mirrorPrefab, 0.30f);
 
-            // ENGINE PALLET (Center-Back): 2 Swappable Engines!
-            CreateBox("EnginePallet", root.transform, new Vector3(6.4f, 0.31f, 0.5f), new Vector3(2.8f, 0.16f, 1.4f), woodCounter, true);
+            // Slatted wooden Euro-Pallet under engines!
+            InstantiateBlenderFbxPart("EnginePallet", root.transform, $"{BuildingsModelsDir}/Prop_EuroPallet.fbx", new Vector3(6.4f, 0.23f, 0.5f), bMats, bMats["M_BldgWood"]);
+            AddInvisibleCol(colRoot.transform, "PalletCol", new Vector3(6.4f, 0.31f, 0.5f), new Vector3(2.8f, 0.16f, 1.4f));
             CreateShopItem("Shop_Engine_I4", root.transform, new Vector3(5.7f, 0.39f, 0.5f), new Vector3(0f, 0.25f, 1.1f),
                 "1.8L I4 Engine (Golf)", "Reliable swap engine", 190, engineGolfPrefab, 0.78f);
             CreateShopItem("Shop_Engine_V8", root.transform, new Vector3(7.1f, 0.39f, 0.5f), new Vector3(0f, 0.25f, 1.1f),
                 "5.7L V8 Engine (Fury)", "Heavy muscle / truck power", 320, engineV8Prefab, 0.78f);
 
-            // 6. Open-Air Service Bay Lean-To (South of Parts Store: X: 0.8..10.0, Z: -11.2..-4.2)
-            CreateBox("ServiceRoof", root.transform, new Vector3(5.4f, 3.65f, -7.8f), new Vector3(9.4f, 0.22f, 7.2f), minolYellow, true);
-            CreateBox("ServicePost_FL", root.transform, new Vector3(1.1f, 1.88f, -10.8f), new Vector3(0.24f, 3.4f, 0.24f), darkMat, true);
-            CreateBox("ServicePost_RL", root.transform, new Vector3(9.7f, 1.88f, -10.8f), new Vector3(0.24f, 3.4f, 0.24f), darkMat, true);
-            CreateBox("Workbench", root.transform, new Vector3(8.8f, 0.66f, -7.8f), new Vector3(1.2f, 0.92f, 3.2f), woodCounter, true);
-            CreateBox("OilDrum_1", root.transform, new Vector3(8.9f, 0.62f, -4.9f), new Vector3(0.58f, 0.86f, 0.58f), minolRed, true);
-            CreateBox("OilDrum_2", root.transform, new Vector3(8.2f, 0.62f, -5.0f), new Vector3(0.58f, 0.86f, 0.58f), dieselBlue, true);
+            // Service Bay: Workbench w/ vise + true cylindrical ribbed 200L oil drums + hanging conical industrial lamp!
+            InstantiateBlenderFbxPart("Workbench", root.transform, $"{BuildingsModelsDir}/Prop_GarageWorkbench.fbx", new Vector3(8.8f, 0.19f, -7.8f), bMats, bMats["M_BldgWood"]);
+            AddInvisibleCol(colRoot.transform, "WorkbenchCol", new Vector3(8.8f, 0.64f, -7.8f), new Vector3(1.12f, 0.90f, 3.22f));
+            InstantiateBlenderFbxPart("ServiceLamp", root.transform, $"{BuildingsModelsDir}/Prop_IndustrialLampShade.fbx", new Vector3(5.4f, 3.55f, -7.8f), bMats, bMats["M_BldgSteel"]);
 
-            // Outdoor scrap SellCounterZone bin for big salvaged parts & headlights!
+            InstantiateBlenderFbxPart("OilDrum_1", root.transform, $"{BuildingsModelsDir}/Prop_OilDrum_200L.fbx", new Vector3(8.9f, 0.19f, -4.9f), bMats, minolRed);
+            AddInvisibleCol(colRoot.transform, "Drum1Col", new Vector3(8.9f, 0.63f, -4.9f), new Vector3(0.58f, 0.88f, 0.58f));
+            var drumBlueMats = new Dictionary<string, Material>(bMats) { ["M_MinolRed"] = dieselBlue };
+            InstantiateBlenderFbxPart("OilDrum_2", root.transform, $"{BuildingsModelsDir}/Prop_OilDrum_200L.fbx", new Vector3(8.15f, 0.19f, -5.0f), drumBlueMats, dieselBlue);
+            AddInvisibleCol(colRoot.transform, "Drum2Col", new Vector3(8.15f, 0.63f, -5.0f), new Vector3(0.58f, 0.88f, 0.58f));
+
+            // Ribbed open-top steel scrap SellCounterZone bin!
             GameObject sellZoneGo = new GameObject("SellCounterZone");
             sellZoneGo.transform.SetParent(root.transform, false);
             sellZoneGo.transform.localPosition = new Vector3(2.8f, 0.19f, -9.2f);
-            CreateBox("BinBase", sellZoneGo.transform, new Vector3(0f, 0.42f, 0f), new Vector3(2.4f, 0.84f, 1.4f), binGreen, true);
-            CreateBox("BinSign", sellZoneGo.transform, new Vector3(0f, 1.35f, -0.62f), new Vector3(2.0f, 0.45f, 0.10f), minolYellow, false);
+            InstantiateBlenderFbxPart("ScrapSellBin", sellZoneGo.transform, $"{BuildingsModelsDir}/Prop_ScrapSellBin.fbx", Vector3.zero, bMats, bMats["M_SellBinGreen"]);
+            AddInvisibleCol(sellZoneGo.transform, "BinCol", new Vector3(0f, 0.43f, 0f), new Vector3(2.4f, 0.86f, 1.4f));
             sellZoneGo.AddComponent<SellCounterZone>().Configure(new Vector3(0f, 1.15f, 0f), new Vector3(2.6f, 1.6f, 1.7f));
 
             root.AddComponent<NightAutoLight>().Configure(nightLights.ToArray(), glowRenderers.ToArray(), new Color(1.0f, 0.84f, 0.36f), 2.8f);
@@ -1799,6 +2152,43 @@ namespace RoadTrip.Editor
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             return saved;
+        }
+
+        private static void UpgradeSideMirrorCleanChrome(string prefabPath, Material cleanChrome, Material mirrorGlass)
+        {
+            if (!File.Exists(prefabPath)) return;
+            GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+            try
+            {
+                bool dirty = false;
+                foreach (var mr in root.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    var mats = mr.sharedMaterials;
+                    bool changed = false;
+                    for (int i = 0; i < mats.Length; i++)
+                    {
+                        if (mats[i] == null) continue;
+                        string mn = mats[i].name;
+                        if (mn.Contains("MirrorGlass")) { mats[i] = mirrorGlass; changed = true; }
+                        else if (mn.Contains("Chrome")) { mats[i] = cleanChrome; changed = true; }
+                    }
+                    if (changed) { mr.sharedMaterials = mats; dirty = true; }
+                }
+                if (dirty) PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void AddInvisibleCol(Transform parent, string name, Vector3 pos, Vector3 size)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            BoxCollider bc = go.AddComponent<BoxCollider>();
+            bc.size = size;
         }
 
         private static GameObject GetDict(Dictionary<string, GameObject> dict, string key)
@@ -1882,28 +2272,29 @@ namespace RoadTrip.Editor
             holder.AddComponent<ShopPartDisplay>().Configure(displayName, specs, priceDm, itemPrefab, spawnOffset, stock: 3, preview: preview);
         }
 
-        private static List<GameObject> BuildAbandonedBuildingPrefabs(Material darkMat, Material woodMat)
+        private static List<GameObject> BuildAbandonedBuildingPrefabs(Material chromeMat, Material darkMat, Material woodMat)
         {
-            Material concrete = GetOrCreateLit("M_EB_RuinConcrete", new Color(0.46f, 0.45f, 0.42f), 0f, 0.14f);
-            Material brick = GetOrCreateLit("M_EB_RuinBrick", new Color(0.50f, 0.25f, 0.18f), 0f, 0.12f);
-            Material rustRoof = GetOrCreateLit("M_EB_RuinRustRoof", new Color(0.34f, 0.22f, 0.16f), 0.35f, 0.20f);
-            Material barnWood = GetOrCreateLit("M_EB_BarnWood", new Color(0.36f, 0.24f, 0.15f), 0f, 0.12f);
-
+            var bMats = BuildWeatheredBuildingMatMap(chromeMat, darkMat);
             var list = new List<GameObject>();
 
-            // 1. Concrete Garage (9m × 11m × 3.8m, open 4.0m doorway facing -X!)
+            // 1. Precast Concrete Garage (9m × 11m × 3.8m, open 4.2m doorway facing -X!)
+            var garageMats = new Dictionary<string, Material>(bMats) { ["M_BldgConcrete"] = bMats["M_BldgSmoothConcrete"] };
             {
                 GameObject g = new GameObject("AbandonedBuilding_ConcreteGarage");
-                CreateBox("Floor", g.transform, new Vector3(0f, 0.06f, 0f), new Vector3(9.0f, 0.16f, 11.0f), concrete, true);
-                CreateBox("Wall_Back", g.transform, new Vector3(4.35f, 1.95f, 0f), new Vector3(0.32f, 3.8f, 11.0f), concrete, true);
-                CreateBox("Wall_N", g.transform, new Vector3(0f, 1.95f, 5.35f), new Vector3(9.0f, 3.8f, 0.32f), concrete, true);
-                CreateBox("Wall_S", g.transform, new Vector3(0f, 1.95f, -5.35f), new Vector3(9.0f, 3.8f, 0.32f), concrete, true);
-                // Front wall split around wide 4.2m garage door (Z: -2.1..2.1)
-                CreateBox("Front_L", g.transform, new Vector3(-4.35f, 1.95f, -3.75f), new Vector3(0.32f, 3.8f, 3.3f), concrete, true);
-                CreateBox("Front_R", g.transform, new Vector3(-4.35f, 1.95f,  3.75f), new Vector3(0.32f, 3.8f, 3.3f), concrete, true);
-                CreateBox("Front_Lintel", g.transform, new Vector3(-4.35f, 3.35f, 0f), new Vector3(0.36f, 1.0f, 4.4f), darkMat, true);
-                CreateBox("Roof", g.transform, new Vector3(0f, 3.92f, 0f), new Vector3(9.4f, 0.24f, 11.4f), rustRoof, true);
-                CreateBox("Workbench", g.transform, new Vector3(3.2f, 0.56f, 3.2f), new Vector3(1.1f, 0.9f, 2.8f), woodMat, true);
+                InstantiateBlenderFbxPart("Architecture", g.transform, $"{BuildingsModelsDir}/Abandoned_ConcreteGarage.fbx", Vector3.zero, garageMats, bMats["M_BldgSmoothConcrete"]);
+                InstantiateBlenderFbxPart("Workbench", g.transform, $"{BuildingsModelsDir}/Prop_GarageWorkbench.fbx", new Vector3(3.2f, 0.14f, 3.2f), bMats, bMats["M_BldgWood"]);
+
+                GameObject col = new GameObject("WalkableColliders"); col.transform.SetParent(g.transform, false);
+                AddInvisibleCol(col.transform, "Floor", new Vector3(0f, 0.06f, 0f), new Vector3(9.1f, 0.16f, 11.1f));
+                AddInvisibleCol(col.transform, "WallBack", new Vector3(4.35f, 1.95f, 0f), new Vector3(0.34f, 3.8f, 11.0f));
+                AddInvisibleCol(col.transform, "WallN", new Vector3(0f, 1.95f, 5.35f), new Vector3(8.7f, 3.8f, 0.34f));
+                AddInvisibleCol(col.transform, "WallS", new Vector3(0f, 1.95f, -5.35f), new Vector3(8.7f, 3.8f, 0.34f));
+                AddInvisibleCol(col.transform, "FrontL", new Vector3(-4.35f, 1.95f, -3.75f), new Vector3(0.34f, 3.8f, 3.3f));
+                AddInvisibleCol(col.transform, "FrontR", new Vector3(-4.35f, 1.95f,  3.75f), new Vector3(0.34f, 3.8f, 3.3f));
+                AddInvisibleCol(col.transform, "FrontLintel", new Vector3(-4.35f, 3.45f, 0f), new Vector3(0.38f, 0.85f, 4.4f));
+                AddInvisibleCol(col.transform, "Roof", new Vector3(0f, 3.98f, 0f), new Vector3(9.6f, 0.24f, 11.6f));
+                AddInvisibleCol(col.transform, "BenchCol", new Vector3(3.2f, 0.59f, 3.2f), new Vector3(1.12f, 0.90f, 3.22f));
+
                 CreateAnchor(g.transform, "CarSpawnAnchor", new Vector3(-0.2f, 0.48f, -0.4f));
                 CreateAnchor(g.transform, "LootSpawn_1", new Vector3(3.1f, 1.2f, 2.6f));
                 CreateAnchor(g.transform, "LootSpawn_2", new Vector3(3.1f, 1.2f, 3.8f));
@@ -1916,24 +2307,24 @@ namespace RoadTrip.Editor
             // 2. Roadside Timber Barn (11m × 13m × 5.2m — big enough for a ZIL-130 Truck or classic car!)
             {
                 GameObject g = new GameObject("AbandonedBuilding_RoadsideBarn");
-                CreateBox("Floor", g.transform, new Vector3(0f, 0.06f, 0f), new Vector3(11.0f, 0.16f, 13.0f), concrete, true);
-                CreateBox("Wall_Back", g.transform, new Vector3(5.35f, 2.4f, 0f), new Vector3(0.30f, 4.8f, 13.0f), barnWood, true);
-                CreateBox("Wall_N", g.transform, new Vector3(0f, 2.4f, 6.35f), new Vector3(11.0f, 4.8f, 0.30f), barnWood, true);
-                CreateBox("Wall_S", g.transform, new Vector3(0f, 2.4f, -6.35f), new Vector3(11.0f, 4.8f, 0.30f), barnWood, true);
-                // Wide 4.8m × 4.0m open barn door facing -X
-                CreateBox("Front_L", g.transform, new Vector3(-5.35f, 2.4f, -4.45f), new Vector3(0.30f, 4.8f, 3.9f), barnWood, true);
-                CreateBox("Front_R", g.transform, new Vector3(-5.35f, 2.4f,  4.45f), new Vector3(0.30f, 4.8f, 3.9f), barnWood, true);
-                CreateBox("Front_Header", g.transform, new Vector3(-5.35f, 4.4f, 0f), new Vector3(0.32f, 0.9f, 5.2f), barnWood, true);
-                // Pitched roof slopes
-                GameObject roofN = CreateBox("Roof_N", g.transform, new Vector3(0f, 5.35f, 3.45f), new Vector3(11.8f, 0.24f, 7.6f), rustRoof, true);
-                roofN.transform.localRotation = Quaternion.Euler(18f, 0f, 0f);
-                GameObject roofS = CreateBox("Roof_S", g.transform, new Vector3(0f, 5.35f, -3.45f), new Vector3(11.8f, 0.24f, 7.6f), rustRoof, true);
-                roofS.transform.localRotation = Quaternion.Euler(-18f, 0f, 0f);
-                CreateBox("Crate_1", g.transform, new Vector3(3.8f, 0.56f, 4.6f), new Vector3(1.1f, 0.9f, 1.1f), woodMat, true);
-                CreateBox("Crate_2", g.transform, new Vector3(3.8f, 0.56f, -4.6f), new Vector3(1.1f, 0.9f, 1.1f), woodMat, true);
+                InstantiateBlenderFbxPart("Architecture", g.transform, $"{BuildingsModelsDir}/Abandoned_RoadsideBarn.fbx", Vector3.zero, bMats, bMats["M_BldgBarnWood"]);
+                InstantiateBlenderFbxPart("Drum1", g.transform, $"{BuildingsModelsDir}/Prop_OilDrum_200L.fbx", new Vector3(3.8f, 0.14f, 4.6f), bMats, bMats["M_MinolRed"]);
+                InstantiateBlenderFbxPart("Pallet1", g.transform, $"{BuildingsModelsDir}/Prop_EuroPallet.fbx", new Vector3(3.8f, 0.14f, -4.6f), bMats, bMats["M_BldgWood"]);
+
+                GameObject col = new GameObject("WalkableColliders"); col.transform.SetParent(g.transform, false);
+                AddInvisibleCol(col.transform, "Floor", new Vector3(0f, 0.06f, 0f), new Vector3(11.1f, 0.16f, 13.1f));
+                AddInvisibleCol(col.transform, "WallBack", new Vector3(5.35f, 2.4f, 0f), new Vector3(0.32f, 4.8f, 13.0f));
+                AddInvisibleCol(col.transform, "WallN", new Vector3(0f, 2.4f, 6.35f), new Vector3(10.7f, 4.8f, 0.32f));
+                AddInvisibleCol(col.transform, "WallS", new Vector3(0f, 2.4f, -6.35f), new Vector3(10.7f, 4.8f, 0.32f));
+                AddInvisibleCol(col.transform, "FrontL", new Vector3(-5.35f, 2.4f, -4.45f), new Vector3(0.32f, 4.8f, 3.9f));
+                AddInvisibleCol(col.transform, "FrontR", new Vector3(-5.35f, 2.4f,  4.45f), new Vector3(0.32f, 4.8f, 3.9f));
+                AddInvisibleCol(col.transform, "FrontHeader", new Vector3(-5.35f, 4.4f, 0f), new Vector3(0.34f, 0.9f, 5.2f));
+                AddInvisibleCol(col.transform, "RoofN", new Vector3(0f, 5.42f, 3.45f), new Vector3(11.9f, 0.24f, 7.6f));
+                AddInvisibleCol(col.transform, "RoofS", new Vector3(0f, 5.42f, -3.45f), new Vector3(11.9f, 0.24f, 7.6f));
+
                 CreateAnchor(g.transform, "CarSpawnAnchor", new Vector3(0.2f, 0.48f, 0f));
-                CreateAnchor(g.transform, "LootSpawn_1", new Vector3(3.8f, 1.25f, 4.6f));
-                CreateAnchor(g.transform, "LootSpawn_2", new Vector3(3.8f, 1.25f, -4.6f));
+                CreateAnchor(g.transform, "LootSpawn_1", new Vector3(3.8f, 1.15f, 4.6f));
+                CreateAnchor(g.transform, "LootSpawn_2", new Vector3(3.8f, 0.45f, -4.6f));
                 CreateAnchor(g.transform, "LootSpawn_3", new Vector3(2.8f, 0.4f, 3.2f));
                 CreateAnchor(g.transform, "LootSpawn_4", new Vector3(-2.8f, 0.4f, -4.4f));
                 CreateAnchor(g.transform, "LootSpawn_5", new Vector3(-2.8f, 0.4f, 4.4f));
@@ -1941,18 +2332,20 @@ namespace RoadTrip.Editor
                 list.Add(SaveBuildingPrefab(g, "AbandonedBuilding_RoadsideBarn"));
             }
 
-            // 3. Ruined Brick Outpost (10m × 10m open archway & collapsed half-roof)
+            // 3. Ruined Brick Outpost (10m × 10m jagged broken brick ruin & collapsed half-roof)
             {
                 GameObject g = new GameObject("AbandonedBuilding_RuinedOutpost");
-                CreateBox("Floor", g.transform, new Vector3(0f, 0.05f, 0f), new Vector3(10.0f, 0.14f, 10.0f), concrete, true);
-                CreateBox("Wall_Back", g.transform, new Vector3(4.85f, 1.75f, 0f), new Vector3(0.38f, 3.4f, 10.0f), brick, true);
-                CreateBox("Wall_N", g.transform, new Vector3(0f, 1.35f, 4.85f), new Vector3(10.0f, 2.6f, 0.38f), brick, true);
-                CreateBox("Wall_S", g.transform, new Vector3(-0.6f, 1.75f, -4.85f), new Vector3(8.8f, 3.4f, 0.38f), brick, true);
-                CreateBox("Front_L", g.transform, new Vector3(-4.85f, 1.75f, -3.55f), new Vector3(0.38f, 3.4f, 2.9f), brick, true);
-                CreateBox("Front_R", g.transform, new Vector3(-4.85f, 1.15f,  3.55f), new Vector3(0.38f, 2.2f, 2.9f), brick, true);
-                CreateBox("PartialRoof", g.transform, new Vector3(2.2f, 3.52f, -1.8f), new Vector3(5.6f, 0.22f, 6.4f), rustRoof, true);
-                CreateBox("Rubble_1", g.transform, new Vector3(-3.6f, 0.32f, 4.0f), new Vector3(0.8f, 0.5f, 0.6f), brick, true);
-                CreateBox("Rubble_2", g.transform, new Vector3(3.6f, 0.26f, 3.8f), new Vector3(0.6f, 0.4f, 0.9f), concrete, true);
+                InstantiateBlenderFbxPart("Architecture", g.transform, $"{BuildingsModelsDir}/Abandoned_RuinedOutpost.fbx", Vector3.zero, bMats, bMats["M_BldgBrick"]);
+
+                GameObject col = new GameObject("WalkableColliders"); col.transform.SetParent(g.transform, false);
+                AddInvisibleCol(col.transform, "Floor", new Vector3(0f, 0.05f, 0f), new Vector3(10.1f, 0.14f, 10.1f));
+                AddInvisibleCol(col.transform, "WallBack", new Vector3(4.85f, 1.75f, 0f), new Vector3(0.40f, 3.4f, 10.0f));
+                AddInvisibleCol(col.transform, "WallN", new Vector3(0f, 1.25f, 4.85f), new Vector3(9.6f, 2.4f, 0.40f));
+                AddInvisibleCol(col.transform, "WallS", new Vector3(-0.5f, 1.75f, -4.85f), new Vector3(8.8f, 3.4f, 0.40f));
+                AddInvisibleCol(col.transform, "FrontL", new Vector3(-4.85f, 1.75f, -3.55f), new Vector3(0.40f, 3.4f, 2.9f));
+                AddInvisibleCol(col.transform, "FrontR", new Vector3(-4.85f, 1.05f,  3.55f), new Vector3(0.40f, 2.0f, 2.9f));
+                AddInvisibleCol(col.transform, "PartialRoof", new Vector3(2.2f, 3.45f, -1.8f), new Vector3(5.6f, 0.22f, 6.4f));
+
                 CreateAnchor(g.transform, "CarSpawnAnchor", new Vector3(0.0f, 0.42f, -0.2f));
                 CreateAnchor(g.transform, "LootSpawn_1", new Vector3(3.2f, 0.4f, 2.8f));
                 CreateAnchor(g.transform, "LootSpawn_2", new Vector3(3.2f, 0.4f, -3.4f));
@@ -1962,6 +2355,7 @@ namespace RoadTrip.Editor
                 list.Add(SaveBuildingPrefab(g, "AbandonedBuilding_RuinedOutpost"));
             }
 
+            _ = woodMat;
             return list;
         }
 
@@ -2069,21 +2463,45 @@ namespace RoadTrip.Editor
                 inst.transform.SetPositionAndRotation(new Vector3(xz.x, py, xz.y), Quaternion.Euler(0f, -15f, 0f));
             }
 
-            // Spare swappable headlights & taillights rack beside garage
-            float lx = -6.5f;
+            // Spare swappable headlights & taillights neatly laid out on a real steel mechanic workbench (NO floating lights!)
+            var bMats = BuildWeatheredBuildingMatMap(
+                GetOrCreateLit("M_EB_CleanChrome", new Color(0.90f, 0.92f, 0.94f), 0.96f, 0.92f),
+                AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_TrimDark.mat") ?? GetOrCreateLit("M_EB_DarkTrim", new Color(0.11f, 0.11f, 0.12f), 0.04f, 0.24f));
+            float tableY = SampleGroundY(-8.2f, -9.6f);
+            GameObject rack = new GameObject("DemoPartsWorkbench");
+            rack.transform.SetParent(showRoot.transform, true);
+            rack.transform.SetPositionAndRotation(new Vector3(-8.2f, tableY, -9.6f), Quaternion.Euler(0f, 90f, 0f));
+            InstantiateBlenderFbxPart("BenchMesh", rack.transform, $"{BuildingsModelsDir}/Prop_GarageWorkbench.fbx", Vector3.zero, bMats, bMats["M_BldgWood"]);
+            AddInvisibleCol(rack.transform, "BenchCol", new Vector3(0f, 0.45f, 0f), new Vector3(1.12f, 0.90f, 3.22f));
+
+            // Upgrade StarterGarage hanging lamp from plain cube to lathe-spun conical industrial shade!
+            GameObject starterGarage = GameObject.Find("TestTrackWorld/StarterGarage/GarageRealismTrim");
+            if (starterGarage != null)
+            {
+                foreach (string old in new[] { "LampCord", "LampShade", "LampBulb" })
+                {
+                    Transform t = starterGarage.transform.Find(old);
+                    if (t != null) Object.DestroyImmediate(t.gameObject);
+                }
+                Transform oldShade = starterGarage.transform.Find("ConicalIndustrialLamp");
+                if (oldShade != null) Object.DestroyImmediate(oldShade.gameObject);
+                InstantiateBlenderFbxPart("ConicalIndustrialLamp", starterGarage.transform, $"{BuildingsModelsDir}/Prop_IndustrialLampShade.fbx", new Vector3(0f, 3.96f, 0f), bMats, bMats["M_BldgSteel"]);
+            }
+
+            float benchTopY = tableY + 0.94f;
             for (int i = 0; i < allHeadlights.Count; i++)
             {
                 GameObject hl = (GameObject)PrefabUtility.InstantiatePrefab(allHeadlights[i], scene);
                 hl.transform.SetParent(showRoot.transform, true);
                 hl.name = $"Demo_{allHeadlights[i].name}";
-                hl.transform.SetPositionAndRotation(new Vector3(lx - (i % 6) * 0.65f, 0.5f, -8.5f - (i / 6) * 0.8f), Quaternion.identity);
+                hl.transform.SetPositionAndRotation(new Vector3(-9.55f + (i % 6) * 0.52f, benchTopY + 0.08f, -9.35f - (i / 6) * 0.34f), Quaternion.identity);
             }
             for (int i = 0; i < Mathf.Min(6, allTaillights.Count); i++)
             {
                 GameObject tl = (GameObject)PrefabUtility.InstantiatePrefab(allTaillights[i], scene);
                 tl.transform.SetParent(showRoot.transform, true);
                 tl.name = $"Demo_{allTaillights[i].name}";
-                tl.transform.SetPositionAndRotation(new Vector3(lx - i * 0.65f, 0.5f, -10.8f), Quaternion.identity);
+                tl.transform.SetPositionAndRotation(new Vector3(-9.55f + i * 0.52f, benchTopY + 0.08f, -10.05f), Quaternion.identity);
             }
 
             if (gasStationPrefab != null)

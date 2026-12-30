@@ -19,6 +19,7 @@ namespace RoadTrip.World
         private static readonly int SunDirectionProp = Shader.PropertyToID("_SunDirection");
         private static readonly int CloudColorProp = Shader.PropertyToID("_CloudColor");
         private static readonly int CloudOpacityProp = Shader.PropertyToID("_CloudOpacity");
+        private static readonly int StormFlashProp = Shader.PropertyToID("_StormFlash");
         private static readonly int ExposureProp = Shader.PropertyToID("_Exposure");
         private static readonly int NightBlendProp = Shader.PropertyToID("_NightBlend");
         private static readonly int MoonDirectionProp = Shader.PropertyToID("_MoonDirection");
@@ -183,6 +184,12 @@ namespace RoadTrip.World
                 toMoon = new Vector3(-toSun.x, Mathf.Max(0.22f, -toSun.y), -toSun.z).normalized;
             }
 
+            DesertWeatherController wx = DesertWeatherController.Instance;
+            float storm01 = wx != null ? wx.Storminess01 : 0f;
+            float cloud01 = wx != null ? wx.CloudCover01 : 0f;
+            float fogBoost01 = wx != null ? wx.FogBoost01 : 0f;
+            float flash01 = wx != null ? wx.LightningFlash01 : 0f;
+
             if (sunLight != null)
             {
                 if (sunSin > -0.08f)
@@ -190,14 +197,16 @@ namespace RoadTrip.World
                     sunLight.transform.rotation = sunRot;
                     Color daySun = new Color(1.00f, 0.92f, 0.78f);
                     Color sunsetSun = new Color(1.00f, 0.56f, 0.28f);
-                    sunLight.color = Color.Lerp(daySun, sunsetSun, duskFactor * 0.82f);
-                    sunLight.intensity = Mathf.Lerp(0.14f, 1.68f, dayFactor);
+                    Color stormSun = new Color(0.56f, 0.62f, 0.70f);
+                    Color c = Color.Lerp(daySun, sunsetSun, duskFactor * 0.82f);
+                    sunLight.color = Color.Lerp(c, stormSun, storm01 * 0.78f);
+                    sunLight.intensity = Mathf.Lerp(0.14f, 1.68f, dayFactor) * Mathf.Lerp(1f, 0.34f, storm01);
                 }
                 else
                 {
                     sunLight.transform.rotation = Quaternion.LookRotation(-toMoon, Vector3.up);
                     sunLight.color = new Color(0.46f, 0.58f, 0.82f);
-                    sunLight.intensity = Mathf.Lerp(0.12f, 0.24f, NightFactor01);
+                    sunLight.intensity = Mathf.Lerp(0.12f, 0.24f, NightFactor01) * Mathf.Lerp(1f, 0.45f, storm01);
                 }
             }
 
@@ -207,47 +216,56 @@ namespace RoadTrip.World
                 Color dayZenith = new Color(0.31f, 0.49f, 0.72f);
                 Color duskZenith = new Color(0.26f, 0.24f, 0.42f);
                 Color nightZenith = new Color(0.025f, 0.038f, 0.085f);
+                Color stormZenith = new Color(0.10f, 0.13f, 0.17f);
                 Color zenith = Color.Lerp(nightZenith, dayZenith, dayFactor);
                 zenith = Color.Lerp(zenith, duskZenith, duskFactor * 0.65f);
+                zenith = Color.Lerp(zenith, stormZenith, storm01 * 0.85f);
 
                 Color dayHorizon = new Color(0.85f, 0.76f, 0.60f);
                 Color duskHorizon = new Color(0.92f, 0.48f, 0.25f);
                 Color nightHorizon = new Color(0.055f, 0.075f, 0.14f);
+                Color stormHorizon = new Color(0.22f, 0.25f, 0.30f);
                 Color horizon = Color.Lerp(nightHorizon, dayHorizon, dayFactor);
                 horizon = Color.Lerp(horizon, duskHorizon, duskFactor * 0.75f);
+                horizon = Color.Lerp(horizon, stormHorizon, storm01 * 0.82f);
 
                 Color dayGround = new Color(0.45f, 0.36f, 0.25f);
                 Color nightGround = new Color(0.025f, 0.03f, 0.045f);
-                Color ground = Color.Lerp(nightGround, dayGround, dayFactor);
+                Color ground = Color.Lerp(nightGround, dayGround, dayFactor * Mathf.Lerp(1f, 0.55f, storm01));
 
                 Color dayCloud = new Color(0.98f, 0.92f, 0.82f);
                 Color duskCloud = new Color(1.00f, 0.62f, 0.38f);
                 Color nightCloud = new Color(0.10f, 0.13f, 0.20f);
+                Color stormCloud = new Color(0.17f, 0.20f, 0.24f);
                 Color cloudCol = Color.Lerp(nightCloud, dayCloud, dayFactor);
                 cloudCol = Color.Lerp(cloudCol, duskCloud, duskFactor * 0.68f);
+                cloudCol = Color.Lerp(cloudCol, stormCloud, storm01 * 0.88f);
 
                 if (activeSky.HasProperty(ZenithColorProp)) activeSky.SetColor(ZenithColorProp, zenith);
                 if (activeSky.HasProperty(HorizonColorProp)) activeSky.SetColor(HorizonColorProp, horizon);
                 if (activeSky.HasProperty(GroundColorProp)) activeSky.SetColor(GroundColorProp, ground);
                 if (activeSky.HasProperty(SunDirectionProp)) activeSky.SetVector(SunDirectionProp, new Vector4(toSun.x, toSun.y, toSun.z, 0f));
                 if (activeSky.HasProperty(MoonDirectionProp)) activeSky.SetVector(MoonDirectionProp, new Vector4(toMoon.x, toMoon.y, toMoon.z, 0f));
-                if (activeSky.HasProperty(SunHaloColorProp)) activeSky.SetColor(SunHaloColorProp, Color.Lerp(new Color(0.95f, 0.45f, 0.22f), new Color(1.0f, 0.78f, 0.48f), dayFactor * (1f - duskFactor * 0.5f)));
+                if (activeSky.HasProperty(SunHaloColorProp)) activeSky.SetColor(SunHaloColorProp, Color.Lerp(new Color(0.95f, 0.45f, 0.22f), new Color(1.0f, 0.78f, 0.48f), dayFactor * (1f - duskFactor * 0.5f)) * Mathf.Lerp(1f, 0.25f, storm01));
                 if (activeSky.HasProperty(CloudColorProp)) activeSky.SetColor(CloudColorProp, cloudCol);
-                if (activeSky.HasProperty(CloudOpacityProp)) activeSky.SetFloat(CloudOpacityProp, Mathf.Lerp(0.16f, 0.30f, dayFactor));
-                if (activeSky.HasProperty(ExposureProp)) activeSky.SetFloat(ExposureProp, Mathf.Lerp(0.75f, 1.08f, dayFactor));
+                if (activeSky.HasProperty(CloudOpacityProp)) activeSky.SetFloat(CloudOpacityProp, Mathf.Lerp(Mathf.Lerp(0.16f, 0.30f, dayFactor), 0.94f, cloud01));
+                if (activeSky.HasProperty(StormFlashProp)) activeSky.SetFloat(StormFlashProp, flash01 * 1.65f);
+                if (activeSky.HasProperty(ExposureProp)) activeSky.SetFloat(ExposureProp, Mathf.Lerp(0.75f, 1.08f, dayFactor) * Mathf.Lerp(1f, 0.62f, storm01) + flash01 * 0.35f);
                 if (activeSky.HasProperty(NightBlendProp)) activeSky.SetFloat(NightBlendProp, NightFactor01);
-                if (activeSky.HasProperty(StarIntensityProp)) activeSky.SetFloat(StarIntensityProp, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.90f, NightFactor01)) * 1.45f);
+                if (activeSky.HasProperty(StarIntensityProp)) activeSky.SetFloat(StarIntensityProp, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.90f, NightFactor01)) * 1.45f * (1f - cloud01));
             }
 
-            RenderSettings.ambientIntensity = Mathf.Lerp(0.22f, 1.05f, dayFactor);
+            RenderSettings.ambientIntensity = Mathf.Lerp(0.22f, 1.05f, dayFactor) * Mathf.Lerp(1f, 0.58f, storm01) + flash01 * 0.65f;
 
             Color dayFog = new Color(0.79f, 0.72f, 0.60f);
             Color duskFog = new Color(0.68f, 0.42f, 0.28f);
             Color nightFog = new Color(0.03f, 0.04f, 0.075f);
+            Color stormFog = new Color(0.24f, 0.27f, 0.32f);
             Color fogCol = Color.Lerp(nightFog, dayFog, dayFactor);
             fogCol = Color.Lerp(fogCol, duskFog, duskFactor * 0.65f);
+            fogCol = Color.Lerp(fogCol, stormFog, storm01 * 0.85f);
             RenderSettings.fogColor = fogCol;
-            RenderSettings.fogDensity = Mathf.Lerp(0.0014f, 0.00085f, dayFactor);
+            RenderSettings.fogDensity = Mathf.Lerp(Mathf.Lerp(0.0014f, 0.00085f, dayFactor), 0.0052f, fogBoost01);
         }
     }
 }

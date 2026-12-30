@@ -37,8 +37,17 @@ namespace RoadTrip.World
         public float CurrentGust01 { get; private set; }
         public Vector2 CurrentWindDirectionXZ { get; private set; } = new Vector2(0.85f, 0.53f);
 
+        public static DesertWindController Instance { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            Instance = null;
+        }
+
         private void OnEnable()
         {
+            Instance = this;
 #if UNITY_EDITOR
             _lastEditorTime = EditorApplication.timeSinceStartup;
             if (!Application.isPlaying)
@@ -52,6 +61,7 @@ namespace RoadTrip.World
 
         private void OnDisable()
         {
+            if (Instance == this) Instance = null;
 #if UNITY_EDITOR
             EditorApplication.update -= EditorTick;
 #endif
@@ -84,7 +94,11 @@ namespace RoadTrip.World
 
         private void ApplyGlobals(float dt)
         {
-            _accumTime += dt * windSpeed;
+            DesertWeatherController wx = DesertWeatherController.Instance;
+            float wStrMult = (Application.isPlaying && wx != null) ? wx.WindStrengthMultiplier : 1.0f;
+            float wSpdMult = (Application.isPlaying && wx != null) ? wx.WindSpeedMultiplier : 1.0f;
+
+            _accumTime += dt * windSpeed * wSpdMult;
 
             float drift = Mathf.Sin(_accumTime * 0.09f) * directionDriftDeg
                         + Mathf.Sin(_accumTime * 0.23f + 1.7f) * (directionDriftDeg * 0.35f);
@@ -93,11 +107,11 @@ namespace RoadTrip.World
 
             float gustWave = 0.5f + 0.5f * Mathf.Sin(_accumTime * 0.42f);
             float gustSpike = Mathf.Pow(Mathf.Clamp01(0.5f + 0.5f * Mathf.Sin(_accumTime * 0.91f + 0.8f)), 2.2f);
-            float gust01 = Mathf.Clamp01((gustWave * 0.55f + gustSpike * 0.65f) * gustStrength);
+            float gust01 = Mathf.Clamp01((gustWave * 0.55f + gustSpike * 0.65f) * gustStrength * Mathf.Lerp(1f, 1.35f, Mathf.Clamp01(wStrMult - 1f)));
 
             CurrentWindDirectionXZ = dir;
             CurrentGust01 = gust01;
-            CurrentWindStrength = windStrength * (0.68f + gust01 * 0.68f);
+            CurrentWindStrength = windStrength * wStrMult * (0.68f + gust01 * 0.68f);
 
             Shader.SetGlobalVector(WindDirId, new Vector4(dir.x, dir.y, 0f, gust01));
             Shader.SetGlobalVector(WindParamsId, new Vector4(_accumTime, CurrentWindStrength, gustWaveFrequency, leafFlutterScale));

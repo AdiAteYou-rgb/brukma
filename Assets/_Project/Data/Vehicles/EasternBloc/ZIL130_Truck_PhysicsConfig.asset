@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: ZIL130_Truck_PhysicsConfig
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePhysicsConfig
   chassisMassKg: 3600
-  centerOfMassOffset: {x: 0, y: 0.62, z: 0.22}
-  aeroDragArea: 0.95
+  centerOfMassOffset: {x: 0, y: 0.48, z: 0.22}
+  aeroDragArea: 2.6
   airDensity: 1.225
-  downforceCoefficient: 0.15
+  downforceCoefficient: 0.35
   gearRatios:
   - 6.4
   - 3.6
@@ -32,11 +32,11 @@ MonoBehaviour:
   maxTravel: 0.28
   wheelRadius: 0.47
   wheelWidth: 0.35
-  springStiffness: 86000
-  damperStiffness: 8200
-  antiRollStiffness: 18500
-  maxSuspensionForce: 105000
-  baseGrip: 0.98
+  springStiffness: 88000
+  damperStiffness: 8600
+  antiRollStiffness: 19500
+  maxSuspensionForce: 108000
+  baseGrip: 1.04
   lateralGripCurve:
     serializedVersion: 2
     m_Curve:
@@ -79,9 +79,15 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  frontLateralGripMult: 0.95
+  rearLateralGripMult: 1.18
+  yawStabilityDamping: 2.8
+  counterSteerAssist: 0.22
+  chassisAngularDamping: 0.48
+  minCenterOfMassY: 0.45
   maxSteerAngle: 30
-  highSpeedSteerFactor: 0.38
-  steerResponseSpeed: 6.5
+  highSpeedSteerFactor: 0.42
+  steerResponseSpeed: 4
   groundMask:
     serializedVersion: 2
     m_Bits: 4294967295

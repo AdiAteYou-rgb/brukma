@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: PolskiFiat125p_PhysicsConfig
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePhysicsConfig
   chassisMassKg: 970
-  centerOfMassOffset: {x: 0, y: 0.28, z: 0.12}
-  aeroDragArea: 0.95
+  centerOfMassOffset: {x: 0, y: 0.26, z: 0.12}
+  aeroDragArea: 0.94
   airDensity: 1.225
-  downforceCoefficient: 0.15
+  downforceCoefficient: 0.22
   gearRatios:
   - 3.9
   - 2.35
@@ -31,11 +31,11 @@ MonoBehaviour:
   maxTravel: 0.22
   wheelRadius: 0.305
   wheelWidth: 0.176
-  springStiffness: 24638.299
-  damperStiffness: 2297.3684
-  antiRollStiffness: 6200
+  springStiffness: 25053.191
+  damperStiffness: 2399.4736
+  antiRollStiffness: 6500
   maxSuspensionForce: 24000
-  baseGrip: 1.05
+  baseGrip: 1.12
   lateralGripCurve:
     serializedVersion: 2
     m_Curve:
@@ -78,9 +78,15 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  frontLateralGripMult: 0.98
+  rearLateralGripMult: 1.16
+  yawStabilityDamping: 2.1
+  counterSteerAssist: 0.32
+  chassisAngularDamping: 0.3
+  minCenterOfMassY: 0.18
   maxSteerAngle: 32
-  highSpeedSteerFactor: 0.38
-  steerResponseSpeed: 6.5
+  highSpeedSteerFactor: 0.32
+  steerResponseSpeed: 5.8
   groundMask:
     serializedVersion: 2
     m_Bits: 4294967295

@@ -41,6 +41,8 @@ namespace RoadTrip.World
         private readonly int _seed;
         private readonly List<RoadBoundaryState> _boundaries = new List<RoadBoundaryState>(64);
         private readonly Dictionary<int, RoadSample[]> _sampleCache = new Dictionary<int, RoadSample[]>(32);
+        private readonly List<CrossroadRay> _crossroadRayCache = new List<CrossroadRay>(16);
+        private int _cachedRayMaxChunk = -1;
 
         public int Seed => _seed;
         public InfiniteRoadProfile Profile => _profile;
@@ -103,6 +105,56 @@ namespace RoadTrip.World
 
             EnsureBoundary(chunkIndex + 1);
             return _boundaries[chunkIndex + 1];
+        }
+
+        /// <summary>
+        /// Returns deterministic world-space rays for all 4-way crossroads up to at least minMaxChunk,
+        /// allowing InfiniteExpanseTerrain to continue every crossroad seamlessly East &amp; West to infinity.
+        /// </summary>
+        public List<CrossroadRay> GetActiveCrossroadRays(int minMaxChunk = 19)
+        {
+            if (_profile == null || !_profile.EnableBranchRoads)
+            {
+                _crossroadRayCache.Clear();
+                return _crossroadRayCache;
+            }
+
+            int targetMax = Mathf.Max(minMaxChunk, HighestBoundaryChunk + 2);
+            if (_cachedRayMaxChunk >= targetMax && _crossroadRayCache.Count > 0)
+            {
+                return _crossroadRayCache;
+            }
+
+            _cachedRayMaxChunk = targetMax;
+            _crossroadRayCache.Clear();
+            float chunkLen = Mathf.Max(40f, _profile.ChunkLength);
+
+            for (int c = RoadBranchSystem.FirstCrossroadChunk; c <= targetMax; c++)
+            {
+                if (!RoadBranchSystem.TryGetCrossroadInChunk(_seed, _profile, c, out CrossroadSpec cr))
+                {
+                    continue;
+                }
+
+                EnsureBoundary(c);
+                float sLocal = Mathf.Clamp((float)(cr.ArcLength - c * (double)chunkLen), 4f, chunkLen - 4f);
+                RoadSample s = EvaluateSampleAt(c, sLocal);
+                _crossroadRayCache.Add(new CrossroadRay
+                {
+                    ChunkIndex = c,
+                    OriginX = s.X,
+                    OriginZ = s.Z,
+                    OriginY = (float)s.Y,
+                    DirX = s.RightHoriz.x,
+                    DirZ = s.RightHoriz.z,
+                    FwdX = s.Forward.x,
+                    FwdZ = s.Forward.z,
+                    HalfWidth = cr.HalfWidth,
+                    IsPaved = cr.IsPaved
+                });
+            }
+
+            return _crossroadRayCache;
         }
 
         public RoadSample[] GetChunkSamples(int chunkIndex)
@@ -349,12 +401,88 @@ namespace RoadTrip.World
             shoulder = Mathf.Max(shoulder, branchShoulderBoost);
             float patchNoise = DeterministicNoise.Perlin2D(wx * 0.045, wz * 0.045, _seed + 97);
             float ao = Mathf.Clamp01(1f - Mathf.Abs(patchNoise - 0.5f) * 0.45f);
+
+            // Smoothly blend outer edge of highway ribbon (112..164m) to pure world-space desert height
+            // so InfiniteExpanseTerrain meets the ribbon seamlessly with zero cliff step!
+            float outerBlend = DeterministicNoise.SmoothStep01(112f, 164f, absD);
+            if (outerBlend > 0.0001f)
+            {
+                float worldY = EvaluateWorldDesertHeight(wx, wz, _seed, _profile, out float wMud, out float wAo, out _);
+                y = Mathf.Lerp(y, worldY, outerBlend);
+                shoulder *= (1f - outerBlend * 0.85f);
+                ao = Mathf.Lerp(ao, wAo, outerBlend);
+
+                // Keep crossroad corridor carved identically to InfiniteExpanseTerrain across the 112..175m seam!
+                if (_profile.EnableBranchRoads && sample.ArcLength > 10.0)
+                {
+                    int approxC = Mathf.FloorToInt((float)(sample.ArcLength / Mathf.Max(40f, _profile.ChunkLength)));
+                    if (RoadBranchSystem.TryGetCrossroadInChunk(_seed, _profile, approxC, out CrossroadSpec crNear))
+                    {
+                        float dsNear = Mathf.Abs((float)(sample.ArcLength - crNear.ArcLength));
+                        if (dsNear < crNear.HalfWidth + 28f)
+                        {
+                            double centerWx = sample.X + sample.RightHoriz.x * lateralDist;
+                            double centerWz = sample.Z + sample.RightHoriz.z * lateralDist;
+                            float desertRayY = EvaluateWorldDesertHeight(centerWx, centerWz, _seed, _profile, out _, out _, out _) * 0.35f;
+                            float rayBlend = DeterministicNoise.SmoothStep01(18f, 130f, absD);
+                            float crTargetY = Mathf.Lerp((float)sample.Y, desertRayY, rayBlend);
+                            float tCarve = 1f - DeterministicNoise.SmoothStep01(crNear.HalfWidth + 10f, crNear.HalfWidth + 28f, dsNear);
+                            y = Mathf.Lerp(y, crTargetY - 0.55f, tCarve * outerBlend);
+                            shoulder = Mathf.Max(shoulder, 1f - DeterministicNoise.SmoothStep01(crNear.HalfWidth + 0.5f, crNear.HalfWidth + 9.0f, dsNear));
+                            if (dsNear <= crNear.HalfWidth + 12.0f)
+                            {
+                                y = Mathf.Min(y, crTargetY - 0.55f);
+                            }
+                        }
+                    }
+                }
+
+                float rel = Mathf.Max(0f, y);
+                mudWeight = Mathf.Lerp(DeterministicNoise.SmoothStep01(0.74f, 0.90f, patchNoise) * (1f - shoulder) * 0.25f, wMud, outerBlend);
+                aoWeight = ao;
+                shoulderMask = shoulder;
+                heightAboveRoad = Mathf.Lerp(Mathf.Max(0f, y - (float)sample.Y), rel, outerBlend);
+                return y;
+            }
+
             float relAboveRoad = Mathf.Max(0f, y - (float)sample.Y);
 
             mudWeight = DeterministicNoise.SmoothStep01(0.74f, 0.90f, patchNoise) * (1f - shoulder) * 0.25f * (relAboveRoad < 1.2f ? 1f : 0f);
             aoWeight = ao;
             shoulderMask = shoulder;
             heightAboveRoad = relAboveRoad;
+            return y;
+        }
+
+        /// <summary>
+        /// Pure world-space desert height function shared identically by InfiniteExpanseTerrain
+        /// and the outer edge of RoadSplineChain so 360-degree terrain tiles stitch seamlessly.
+        /// </summary>
+        public static float EvaluateWorldDesertHeight(
+            double wx,
+            double wz,
+            int seed,
+            InfiniteRoadProfile profile,
+            out float mudWeight,
+            out float aoWeight,
+            out float relHeight)
+        {
+            float duneAmp = profile != null ? profile.DuneAmplitude : 9.5f;
+            float detailAmp = profile != null ? profile.DuneDetailAmplitude : 2.4f;
+            float mesaHMax = profile != null ? profile.MesaHeight : 42f;
+
+            float duneMacro = (DeterministicNoise.Perlin2D(wx * 0.011 + 41.3, wz * 0.011 + 17.9, seed + 11) - 0.36f) * duneAmp;
+            float duneDetail = (DeterministicNoise.Perlin2D(wx * 0.032 + 11.1, wz * 0.032 + 93.4, seed + 29) - 0.5f) * detailAmp;
+            float mesaNoise = DeterministicNoise.Perlin2D(wx * 0.0085 + 7.2, wz * 0.0075 + 53.8, seed + 53);
+            float scaled = mesaNoise * 5f;
+            float stepped = Mathf.Floor(scaled) / 5f + DeterministicNoise.SmoothStep01(0.65f, 0.95f, scaled - Mathf.Floor(scaled)) * 0.2f;
+            float mesaH = Mathf.Max(0f, (stepped - 0.28f) * mesaHMax) * 0.85f;
+
+            float y = duneMacro + duneDetail + mesaH - 0.05f;
+            float patchNoise = DeterministicNoise.Perlin2D(wx * 0.045, wz * 0.045, seed + 97);
+            mudWeight = DeterministicNoise.SmoothStep01(0.74f, 0.90f, patchNoise) * 0.25f * (y < 1.2f ? 1f : 0f);
+            aoWeight = Mathf.Clamp01(1f - Mathf.Abs(patchNoise - 0.5f) * 0.45f);
+            relHeight = Mathf.Max(0f, y);
             return y;
         }
 

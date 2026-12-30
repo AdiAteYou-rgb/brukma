@@ -10,6 +10,28 @@ namespace RoadTrip.World
         DirtSpur = 1
     }
 
+    public struct CrossroadSpec
+    {
+        public int ChunkIndex;
+        public bool IsPaved;
+        public double ArcLength;
+        public float HalfWidth;
+    }
+
+    public struct CrossroadRay
+    {
+        public int ChunkIndex;
+        public double OriginX;
+        public double OriginZ;
+        public float OriginY;
+        public float DirX;   // Unit East-West axis (RightHoriz of main road)
+        public float DirZ;
+        public float FwdX;   // Unit perpendicular axis (Forward of main road)
+        public float FwdZ;
+        public float HalfWidth;
+        public bool IsPaved;
+    }
+
     public struct RoadBranchSegment
     {
         public int GroupId;
@@ -34,6 +56,69 @@ namespace RoadTrip.World
     public static class RoadBranchSystem
     {
         public const int GroupSpanChunks = 3;
+        public const int FirstCrossroadChunk = 3;
+        public const int CrossroadIntervalChunks = 4;
+
+        public static bool TryGetCrossroadInChunk(
+            int seed,
+            InfiniteRoadProfile profile,
+            int chunkIndex,
+            out CrossroadSpec cross)
+        {
+            cross = default;
+            if (profile == null || !profile.EnableBranchRoads || chunkIndex < FirstCrossroadChunk)
+            {
+                return false;
+            }
+
+            if ((chunkIndex - FirstCrossroadChunk) % CrossroadIntervalChunks != 0)
+            {
+                return false;
+            }
+
+            // Never collide with a Gas Station forecourt chunk.
+            if (RoadEncounterSpawner.IsGasStationChunk(chunkIndex, profile.EncounterDatabase))
+            {
+                return false;
+            }
+
+            float chunkLen = Mathf.Max(40f, profile.ChunkLength);
+            bool isPaved = DeterministicNoise.Hash01(seed, chunkIndex, 641) < 0.72f;
+            cross = new CrossroadSpec
+            {
+                ChunkIndex = chunkIndex,
+                IsPaved = isPaved,
+                ArcLength = (chunkIndex + 0.50) * chunkLen,
+                HalfWidth = isPaved ? 4.5f : 4.2f
+            };
+            return true;
+        }
+
+        public static bool IsNearCrossroad(
+            int seed,
+            InfiniteRoadProfile profile,
+            double arcLength,
+            float margin)
+        {
+            if (profile == null || !profile.EnableBranchRoads || arcLength < 10.0)
+            {
+                return false;
+            }
+
+            float chunkLen = Mathf.Max(40f, profile.ChunkLength);
+            int approxChunk = Mathf.FloorToInt((float)(arcLength / chunkLen));
+            for (int c = Mathf.Max(FirstCrossroadChunk, approxChunk - 1); c <= approxChunk + 1; c++)
+            {
+                if (TryGetCrossroadInChunk(seed, profile, c, out CrossroadSpec cr))
+                {
+                    if (Math.Abs(arcLength - cr.ArcLength) < cr.HalfWidth + margin)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
 
         public static bool TryGetBranchForGroup(
             int seed,
@@ -61,9 +146,9 @@ namespace RoadTrip.World
             double startArc = (baseChunk + startOffsetChunks) * chunkLen;
 
             float kindRoll = DeterministicNoise.Hash01(seed, groupId, 541);
-            BranchKind kind = kindRoll < 0.62f ? BranchKind.BypassLoop : BranchKind.DirtSpur;
-
-            bool isPaved = kind == BranchKind.BypassLoop && DeterministicNoise.Hash01(seed, groupId, 557) < 0.58f;
+            // Every side branch loops smoothly back to the highway (no sudden dead-ends anywhere!).
+            BranchKind kind = BranchKind.BypassLoop;
+            bool isPaved = kindRoll < 0.54f;
             float side = DeterministicNoise.Hash01(seed, groupId, 563) < 0.5f ? -1f : 1f;
 
             // Avoid colliding with Gas Station forecourts (always on right side +1).
@@ -346,6 +431,30 @@ namespace RoadTrip.World
                     }
                 }
             }
+
+            // 4) 4-Way East-West Crossroad corridor flattening & shoulder splatting
+            for (int c = Mathf.Max(FirstCrossroadChunk, approxChunk - 1); c <= approxChunk + 1; c++)
+            {
+                if (!TryGetCrossroadInChunk(seed, profile, c, out CrossroadSpec cr))
+                {
+                    continue;
+                }
+
+                float dsCross = Mathf.Abs((float)(arcLength - cr.ArcLength));
+                float flatW = cr.HalfWidth + 4.8f;
+                float blendW = flatW + 14f;
+                if (dsCross < blendW)
+                {
+                    flattenMultiplier = Mathf.Min(flattenMultiplier, DeterministicNoise.SmoothStep01(flatW, blendW, dsCross));
+                    float sh = 1f - DeterministicNoise.SmoothStep01(cr.HalfWidth + 0.5f, cr.HalfWidth + 6.5f, dsCross);
+                    branchShoulderBoost = Mathf.Max(branchShoulderBoost, sh);
+                    if (dsCross <= cr.HalfWidth + 0.45f && Math.Abs(lateralDist) > profile.RoadHalfWidth + 0.25f)
+                    {
+                        onBranchSurface = true;
+                        roadRecessY = Mathf.Max(roadRecessY, 0.14f);
+                    }
+                }
+            }
         }
 
         public static bool IsNearAnyBranch(
@@ -404,6 +513,99 @@ namespace RoadTrip.World
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Evaluates a gentle C2-smooth perpendicular meander along an infinite crossroad ray.
+        /// Stays strictly straight within |signedU| &lt;= 200m so it matches main-chunk crossroad wings exactly.
+        /// </summary>
+        public static float EvaluateCrossroadRayCenterOffset(in CrossroadRay ray, float signedU, int seed, out float dvdu)
+        {
+            float absU = Mathf.Abs(signedU);
+            if (absU <= 200f)
+            {
+                dvdu = 0f;
+                return 0f;
+            }
+
+            float env = DeterministicNoise.SmoothStep01(200f, 360f, absU);
+            float dEnv = 0f;
+            if (absU < 360f)
+            {
+                float t = (absU - 200f) / 160f;
+                float sign = signedU >= 0f ? 1f : -1f;
+                dEnv = (6f * t * (1f - t) / 160f) * sign;
+            }
+
+            float phase = ray.ChunkIndex * 1.91f + (seed & 0xFF) * 0.037f;
+            float w1 = 0.0042f, w2 = 0.0097f;
+            float wave = Mathf.Sin(signedU * w1 + phase) * 20f + Mathf.Sin(signedU * w2 - phase * 0.7f) * 8f;
+            float dWave = Mathf.Cos(signedU * w1 + phase) * 20f * w1 + Mathf.Cos(signedU * w2 - phase * 0.7f) * 8f * w2;
+            dvdu = dEnv * wave + env * dWave;
+            return env * wave;
+        }
+
+        public static void EvaluateCrossroadRayPoint(
+            in CrossroadRay ray, float signedU, int seed,
+            out double wx, out double wz, out Vector3 tangent, out Vector3 perp)
+        {
+            float v = EvaluateCrossroadRayCenterOffset(ray, signedU, seed, out float dvdu);
+            wx = ray.OriginX + ray.DirX * signedU + ray.FwdX * v;
+            wz = ray.OriginZ + ray.DirZ * signedU + ray.FwdZ * v;
+
+            tangent = new Vector3(ray.DirX + ray.FwdX * dvdu, 0f, ray.DirZ + ray.FwdZ * dvdu).normalized;
+            perp = new Vector3(-tangent.z, 0f, tangent.x).normalized;
+        }
+
+        public static float EvaluateCrossroadRayElevation(
+            in CrossroadRay ray, float signedU, int seed, InfiniteRoadProfile profile)
+        {
+            EvaluateCrossroadRayPoint(ray, signedU, seed, out double wx, out double wz, out _, out _);
+            float desertRoadY = RoadSplineChain.EvaluateWorldDesertHeight(wx, wz, seed, profile, out _, out _, out _) * 0.35f;
+            float blend = DeterministicNoise.SmoothStep01(18f, 130f, Mathf.Abs(signedU));
+            return Mathf.Lerp(ray.OriginY, desertRoadY, blend);
+        }
+
+        /// <summary>
+        /// Projects a world XZ point onto a crossroad ray (with meander compensated by 2-step Newton refinement).
+        /// Returns lateral distance from road centerline and signed arc coordinate u along the ray.
+        /// </summary>
+        public static float DistanceToCrossroadRay(
+            in CrossroadRay ray, double wx, double wz, int seed, out float signedU, out float signedV)
+        {
+            double dx = wx - ray.OriginX;
+            double dz = wz - ray.OriginZ;
+            float u = (float)(dx * ray.DirX + dz * ray.DirZ);
+            float vRaw = (float)(dx * ray.FwdX + dz * ray.FwdZ);
+            float cOff = EvaluateCrossroadRayCenterOffset(ray, u, seed, out float dvdu);
+            float denom = Mathf.Sqrt(1f + dvdu * dvdu);
+            signedU = u;
+            signedV = (vRaw - cOff) / denom;
+            return Mathf.Abs(signedV);
+        }
+
+        public static void ApplyCrossroadRaysCarve(
+            double wx, double wz, List<CrossroadRay> rays, int seed, InfiniteRoadProfile profile,
+            float minAbsU, ref float y, ref float shoulder)
+        {
+            if (rays == null || rays.Count == 0) return;
+            for (int i = 0; i < rays.Count; i++)
+            {
+                CrossroadRay ray = rays[i];
+                float dist = DistanceToCrossroadRay(ray, wx, wz, seed, out float u, out _);
+                if (Mathf.Abs(u) < minAbsU) continue;
+                float hw = ray.HalfWidth;
+                if (dist >= hw + 28f) continue;
+
+                float roadY = EvaluateCrossroadRayElevation(ray, u, seed, profile);
+                float t = 1f - DeterministicNoise.SmoothStep01(hw + 10f, hw + 28f, dist);
+                y = Mathf.Lerp(y, roadY - 0.55f, t);
+                shoulder = Mathf.Max(shoulder, 1f - DeterministicNoise.SmoothStep01(hw + 0.5f, hw + 9.0f, dist));
+                if (dist <= hw + 10.0f)
+                {
+                    y = Mathf.Min(y, roadY - 0.55f);
+                }
+            }
         }
 
         private static float Smooth5(float t)

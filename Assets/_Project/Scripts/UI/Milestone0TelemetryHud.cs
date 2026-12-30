@@ -21,6 +21,8 @@ namespace RoadTrip.UI
         [SerializeField] private InfiniteRoadManager roadManager;
 
         private bool _visible = true;
+        private string _seedDraft = "";
+        private bool _seedDraftInitialized;
         private GUIStyle _panelStyle;
         private GUIStyle _labelStyle;
         private GUIStyle _boldStyle;
@@ -120,6 +122,70 @@ namespace RoadTrip.UI
             DrawVehicleTelemetryPanel();
             DrawContextPromptAndControls();
             DrawClockAndWalletPanel();
+            DrawWorldSeedModal();
+        }
+
+        private void DrawWorldSeedModal()
+        {
+            WorldSeedManager wm = WorldSeedManager.Instance;
+            if (wm == null || !wm.IsSeedModalOpen)
+            {
+                return;
+            }
+
+            if (!_seedDraftInitialized)
+            {
+                _seedDraft = wm.ActiveSeedText;
+                _seedDraftInitialized = true;
+            }
+
+            const float mw = 410f;
+            const float mh = 320f;
+            Rect modal = new Rect((Screen.width - mw) * 0.5f, (Screen.height - mh) * 0.5f, mw, mh);
+            GUI.Box(modal, GUIContent.none, _panelStyle);
+
+            float x = modal.x + 16f;
+            float y = modal.y + 12f;
+            float iw = mw - 32f;
+            GUI.Label(new Rect(x, y, iw, 24f), "WORLD GENERATOR — SEEDED ENCOUNTERS", _boldStyle);
+            y += 28f;
+            GUI.Label(new Rect(x, y, iw, 18f), $"Active Seed: {wm.ActiveSeedText}  (int: {wm.ActiveSeed})", _smallStyle);
+            y += 22f;
+
+            GUI.Label(new Rect(x, y, 70f, 22f), "New Seed:", _labelStyle);
+            _seedDraft = GUI.TextField(new Rect(x + 74f, y, iw - 170f, 24f), _seedDraft);
+            if (GUI.Button(new Rect(x + iw - 90f, y, 90f, 24f), "Random"))
+            {
+                _seedDraft = wm.GenerateRandomSeedText();
+            }
+            y += 34f;
+
+            if (GUI.Button(new Rect(x, y, iw * 0.55f, 28f), "Create Seeded World"))
+            {
+                wm.CreateNewWorld(_seedDraft);
+                _seedDraft = wm.ActiveSeedText;
+                wm.IsSeedModalOpen = false;
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+            if (GUI.Button(new Rect(x + iw * 0.60f, y, iw * 0.40f, 28f), "Close [F8]"))
+            {
+                wm.IsSeedModalOpen = false;
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+            y += 38f;
+
+            GUI.Label(new Rect(x, y, iw, 18f), "Set Encounters & Crossroads For This Seed:", _labelStyle);
+            y += 20f;
+            var m = wm.Manifest;
+            int show = Mathf.Min(8, m.Count);
+            for (int i = 0; i < show; i++)
+            {
+                var entry = m[i];
+                GUI.Label(new Rect(x, y, iw, 17f), $"• {entry.DistanceKm:0.0} km (Chunk {entry.ChunkIndex}): {entry.Kind}", _smallStyle);
+                y += 17f;
+            }
         }
 
         private void DrawClockAndWalletPanel()
@@ -131,18 +197,25 @@ namespace RoadTrip.UI
                 return;
             }
 
-            const float w = 264f;
-            const float h = 64f;
+            const float w = 310f;
+            const float h = 82f;
             Rect box = new Rect(Screen.width - w - 14f, 14f, w, h);
             GUI.Box(box, GUIContent.none, _panelStyle);
 
             float x = box.x + 12f;
             float y = box.y + 8f;
-            string clockStr = dn != null ? $"{dn.FormattedClock}  ·  {dn.PhaseName}{(dn.IsFastTime ? " (10x)" : "")}" : "--:--";
+            string clockStr = dn != null ? $"{dn.FormattedClock} · {dn.PhaseName}{(dn.IsFastTime ? " (10x)" : "")}" : "--:--";
             string walletStr = eco != null ? $"{eco.Balance} {eco.CurrencySymbol}" : "-- DM";
-            GUI.Label(new Rect(x, y, w - 24f, 22f), $"{clockStr}     |     {walletStr}", _boldStyle);
-            y += 24f;
-            GUI.Label(new Rect(x, y, w - 24f, 18f), "[L] Lights  |  [F6] +3h  |  [F7] Time Speed", _smallStyle);
+            GUI.Label(new Rect(x, y, w - 24f, 22f), $"{clockStr}  |  {walletStr}", _boldStyle);
+            y += 23f;
+
+            DesertWeatherController wx = DesertWeatherController.Instance;
+            WorldSeedManager wm = WorldSeedManager.Instance;
+            string wxStr = wx != null ? wx.DisplayName : "Clear";
+            string seedStr = wm != null ? wm.ActiveSeedText : "--";
+            GUI.Label(new Rect(x, y, w - 24f, 18f), $"Weather: {wxStr}   |   Seed: {seedStr}", _labelStyle);
+            y += 20f;
+            GUI.Label(new Rect(x, y, w - 24f, 18f), "[F6] +3h  |  [F8] Seed  |  [F9] Weather  |  [F10] Bolt", _smallStyle);
 
             if (eco != null && !string.IsNullOrEmpty(eco.LastNotification) && (Time.unscaledTime - eco.LastNotificationTime) < 4.0f)
             {

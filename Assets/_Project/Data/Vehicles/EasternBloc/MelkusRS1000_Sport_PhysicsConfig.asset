@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: MelkusRS1000_Sport_PhysicsConfig
   m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePhysicsConfig
   chassisMassKg: 720
-  centerOfMassOffset: {x: 0, y: 0.14, z: -0.18}
-  aeroDragArea: 0.95
+  centerOfMassOffset: {x: 0, y: 0.12, z: -0.18}
+  aeroDragArea: 0.68
   airDensity: 1.225
-  downforceCoefficient: 0.15
+  downforceCoefficient: 1.55
   gearRatios:
   - 3.45
   - 2.12
@@ -29,14 +29,14 @@ MonoBehaviour:
   maxBrakeTorquePerWheel: 950
   handbrakeTorquePerWheel: 1350
   restLength: 0.3
-  maxTravel: 0.22
+  maxTravel: 0.19
   wheelRadius: 0.285
   wheelWidth: 0.24
-  springStiffness: 20382.979
-  damperStiffness: 1754.9999
-  antiRollStiffness: 6200
-  maxSuspensionForce: 24000
-  baseGrip: 1.28
+  springStiffness: 34000
+  damperStiffness: 3600
+  antiRollStiffness: 13500
+  maxSuspensionForce: 36000
+  baseGrip: 1.48
   lateralGripCurve:
     serializedVersion: 2
     m_Curve:
@@ -79,9 +79,15 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  maxSteerAngle: 34
-  highSpeedSteerFactor: 0.38
-  steerResponseSpeed: 6.5
+  frontLateralGripMult: 1.04
+  rearLateralGripMult: 1.34
+  yawStabilityDamping: 3.8
+  counterSteerAssist: 0.44
+  chassisAngularDamping: 0.42
+  minCenterOfMassY: 0.11
+  maxSteerAngle: 33
+  highSpeedSteerFactor: 0.32
+  steerResponseSpeed: 8.8
   groundMask:
     serializedVersion: 2
     m_Bits: 4294967295

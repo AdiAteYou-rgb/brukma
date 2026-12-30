@@ -149,10 +149,11 @@ namespace RoadTrip.World
                 BuildMarkerPosts(chunkIndex, spline, samples, profile, startState, root.transform, ownedMeshes, includeColliders, isEditorPreview);
             }
 
-            // 4b) Branching Side Roads (The Long Drive style bypass loops, dirt spurs, turnaround pads & signposts).
+            // 4b) Branching Side Roads & 4-Way Crossroads.
             if (chunkIndex >= 0 && profile.EnableBranchRoads)
             {
                 BuildBranchRoads(chunkIndex, spline, profile, startState, root.transform, ownedMeshes, includeColliders, isEditorPreview);
+                BuildCrossroad(chunkIndex, spline, profile, startState, root.transform, ownedMeshes, includeColliders, isEditorPreview);
             }
 
             // 5) Poisson-scattered Fractal & Multi-Species Desert Trees (with trunk CapsuleCollider).
@@ -539,8 +540,7 @@ namespace RoadTrip.World
             if (firstMarker > arcEnd) return;
 
             var postsGroup = CreateChild(chunkRoot, "MarkerPosts", isEditorPreview);
-            Mesh postMesh = CreateBeveledPostMesh(isEditorPreview);
-            ownedMeshes.Add(postMesh);
+            Mesh postMesh = RoadSignMeshUtility.GetDelineatorPostMesh(isEditorPreview);
 
             float lateral = profile.RoadHalfWidth + 0.85f;
             float chunkLen = profile.ChunkLength;
@@ -559,7 +559,7 @@ namespace RoadTrip.World
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float d = side * lateral;
-                    if (profile.EnableBranchRoads && RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, arc, d, 5.5f))
+                    if (profile.EnableBranchRoads && (RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, arc, d, 5.5f) || RoadBranchSystem.IsNearCrossroad(spline.Seed, profile, arc, 7.5f)))
                     {
                         continue;
                     }
@@ -635,7 +635,7 @@ namespace RoadTrip.World
                 if (chunkIndex == -1 && pt.x > len - 22f && absD < 18f) return false;
                 if (hasStation && pt.y > 0f && Mathf.Abs(pt.x - stationMidS) < 28f && pt.y < profile.RoadHalfWidth + 36f) return false;
                 if (hasBuilding && pt.y * bSide > 0f && Mathf.Abs(pt.x - bS) < 16f && absD < profile.RoadHalfWidth + 28f) return false;
-                if (profile.EnableBranchRoads && RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, start.ArcLength + pt.x, pt.y, 4.8f)) return false;
+                if (profile.EnableBranchRoads && (RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, start.ArcLength + pt.x, pt.y, 4.8f) || RoadBranchSystem.IsNearCrossroad(spline.Seed, profile, start.ArcLength + pt.x, 7.2f))) return false;
                 return true;
             });
 
@@ -710,7 +710,7 @@ namespace RoadTrip.World
                 if (chunkIndex == -1 && pt.x > len - 22f && absD < 18f) return false;
                 if (hasStation && pt.y > 0f && Mathf.Abs(pt.x - stationMidS) < 28f && pt.y < profile.RoadHalfWidth + 36f) return false;
                 if (hasBuilding && pt.y * bSide > 0f && Mathf.Abs(pt.x - bS) < 16f && absD < profile.RoadHalfWidth + 28f) return false;
-                if (profile.EnableBranchRoads && RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, start.ArcLength + pt.x, pt.y, 4.2f)) return false;
+                if (profile.EnableBranchRoads && (RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, start.ArcLength + pt.x, pt.y, 4.2f) || RoadBranchSystem.IsNearCrossroad(spline.Seed, profile, start.ArcLength + pt.x, 6.2f))) return false;
                 return true;
             });
 
@@ -780,7 +780,7 @@ namespace RoadTrip.World
                 if (chunkIndex == -1 && pt.x > len - 22f && absD < 16f) return false;
                 if (hasStation && pt.y > 0f && Mathf.Abs(pt.x - stationMidS) < 28f && pt.y < profile.RoadHalfWidth + 36f) return false;
                 if (hasBuilding && pt.y * bSide > 0f && Mathf.Abs(pt.x - bS) < 16f && absD < profile.RoadHalfWidth + 28f) return false;
-                if (profile.EnableBranchRoads && RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, start.ArcLength + pt.x, pt.y, 2.2f)) return false;
+                if (profile.EnableBranchRoads && (RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, start.ArcLength + pt.x, pt.y, 2.2f) || RoadBranchSystem.IsNearCrossroad(spline.Seed, profile, start.ArcLength + pt.x, 4.2f))) return false;
                 return true;
             });
 
@@ -1033,8 +1033,184 @@ namespace RoadTrip.World
             if (chunkIndex == -1 && pt.x > len - 22f && absD < 14f) return false;
             if (hasStation && pt.y > 0f && Mathf.Abs(pt.x - stationMidS) < 26f && pt.y < profile.RoadHalfWidth + 34f) return false;
             if (hasBuilding && pt.y * bSide > 0f && Mathf.Abs(pt.x - bS) < 15f && absD < profile.RoadHalfWidth + 26f) return false;
-            if (profile.EnableBranchRoads && RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, start.ArcLength + pt.x, pt.y, 1.35f)) return false;
+            if (profile.EnableBranchRoads && (RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, start.ArcLength + pt.x, pt.y, 1.35f) || RoadBranchSystem.IsNearCrossroad(spline.Seed, profile, start.ArcLength + pt.x, 3.2f))) return false;
             return true;
+        }
+
+        private static void BuildCrossroad(
+            int chunkIndex,
+            RoadSplineChain spline,
+            InfiniteRoadProfile profile,
+            RoadBoundaryState start,
+            Transform chunkRoot,
+            List<Mesh> ownedMeshes,
+            bool includeColliders,
+            bool isEditorPreview)
+        {
+            if (!RoadBranchSystem.TryGetCrossroadInChunk(spline.Seed, profile, chunkIndex, out CrossroadSpec cr))
+            {
+                return;
+            }
+
+            float sLocal = Mathf.Clamp((float)(cr.ArcLength - start.ArcLength), 4f, profile.ChunkLength - 4f);
+            RoadSample s = spline.EvaluateSampleAt(chunkIndex, sLocal);
+            float halfTerrain = profile.TerrainHalfWidth;
+            float hw = cr.HalfWidth;
+            const float stepLat = 6f;
+
+            var group = CreateChild(chunkRoot, $"Crossroad_C{chunkIndex:0000}", isEditorPreview);
+            Material roadMat = cr.IsPaved ? profile.RoadAsphaltMaterial : (profile.DirtRoadMaterial != null ? profile.DirtRoadMaterial : profile.RoadAsphaltMaterial);
+
+            // Build split left & right crossroad wings starting flush at the main asphalt edges (zero center z-fighting!)
+            // and continuing seamlessly into InfiniteExpanseTerrain's infinite crossroad ray at +-175..179m!
+            CrossroadRay ray = new CrossroadRay
+            {
+                ChunkIndex = chunkIndex,
+                OriginX = s.X,
+                OriginZ = s.Z,
+                OriginY = (float)s.Y,
+                DirX = s.RightHoriz.x,
+                DirZ = s.RightHoriz.z,
+                FwdX = s.Forward.x,
+                FwdZ = s.Forward.z,
+                HalfWidth = cr.HalfWidth,
+                IsPaved = cr.IsPaved
+            };
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float lat0 = side * (profile.RoadHalfWidth - 0.15f);
+                float lat1 = side * (halfTerrain + 5f);
+                int steps = Mathf.Max(8, Mathf.CeilToInt(Mathf.Abs(lat1 - lat0) / stepLat));
+
+                var verts = new List<Vector3>((steps + 1) * 5);
+                var norms = new List<Vector3>((steps + 1) * 5);
+                var uvs = new List<Vector2>((steps + 1) * 5);
+                var cols = new List<Color>((steps + 1) * 5);
+                var tris = new List<int>(steps * 24);
+                var mVerts = cr.IsPaved ? new List<Vector3>(64) : null;
+                var mNorms = cr.IsPaved ? new List<Vector3>(64) : null;
+                var mUvs = cr.IsPaved ? new List<Vector2>(64) : null;
+                var mCols = cr.IsPaved ? new List<Color>(64) : null;
+                var mTris = cr.IsPaved ? new List<int>(96) : null;
+
+                float[] crossF = { -1.14f, -1f, 0f, 1f, 1.14f };
+                float[] crossY = { -0.22f, 0f, cr.IsPaved ? 0.035f : 0.025f, 0f, -0.22f };
+
+                Vector3 prevC = Vector3.zero;
+                for (int k = 0; k <= steps; k++)
+                {
+                    float lat = Mathf.Lerp(lat0, lat1, k / (float)steps);
+                    float rayY = RoadBranchSystem.EvaluateCrossroadRayElevation(ray, lat, spline.Seed, profile) + 0.16f;
+                    float mainEdgeY = (float)s.Y + (-Mathf.Sin(s.BankRad) * (side * profile.RoadHalfWidth)) - 0.005f;
+                    float distOut = Mathf.Max(0f, Mathf.Abs(lat) - profile.RoadHalfWidth);
+                    float juncT = DeterministicNoise.SmoothStep01(0f, 22f, distOut);
+                    float baseY = Mathf.Lerp(mainEdgeY, rayY, juncT);
+
+                    double wx = s.X + s.RightHoriz.x * lat;
+                    double wz = s.Z + s.RightHoriz.z * lat;
+                    Vector3 center = new Vector3((float)(wx - start.X), (float)(baseY - start.Y), (float)(wz - start.Z));
+
+                    for (int ci = 0; ci < 5; ci++)
+                    {
+                        float offF = crossF[ci] * hw;
+                        verts.Add(center + s.Forward * offF + Vector3.up * crossY[ci]);
+                        norms.Add(Vector3.up);
+                        uvs.Add(new Vector2((crossF[ci] + 1f) * 0.5f, distOut * 0.125f));
+                        float wear = ci == 2 ? 0.16f : (ci == 1 || ci == 3 ? 0.58f : 0.90f);
+                        cols.Add(new Color(wear, 0.90f, cr.IsPaved ? 0.35f : 0.85f, 1f));
+                    }
+
+                    if (k > 0)
+                    {
+                        int r0 = (k - 1) * 5;
+                        int r1 = k * 5;
+                        for (int ci = 0; ci < 4; ci++)
+                        {
+                            int a = r0 + ci, bIdx = a + 1, c = r1 + ci, d = c + 1;
+                            if (side > 0) { tris.Add(a); tris.Add(bIdx); tris.Add(c); tris.Add(bIdx); tris.Add(d); tris.Add(c); }
+                            else { tris.Add(a); tris.Add(c); tris.Add(bIdx); tris.Add(bIdx); tris.Add(c); tris.Add(d); }
+                        }
+
+                        if (cr.IsPaved && distOut > 4f && (distOut % 12f) < 5.2f)
+                        {
+                            int di = mVerts.Count;
+                            const float hd = 0.09f;
+                            const float lift = 0.055f;
+                            mVerts.Add(prevC - s.Forward * hd + Vector3.up * lift);
+                            mVerts.Add(prevC + s.Forward * hd + Vector3.up * lift);
+                            mVerts.Add(center - s.Forward * hd + Vector3.up * lift);
+                            mVerts.Add(center + s.Forward * hd + Vector3.up * lift);
+                            mNorms.Add(Vector3.up); mNorms.Add(Vector3.up); mNorms.Add(Vector3.up); mNorms.Add(Vector3.up);
+                            mUvs.Add(Vector2.zero); mUvs.Add(Vector2.right); mUvs.Add(Vector2.up); mUvs.Add(Vector2.one);
+                            Color mc = new Color(0.22f, 0.90f, 0.35f, 1f);
+                            mCols.Add(mc); mCols.Add(mc); mCols.Add(mc); mCols.Add(mc);
+                            mTris.Add(di); mTris.Add(di + 1); mTris.Add(di + 2);
+                            mTris.Add(di + 1); mTris.Add(di + 3); mTris.Add(di + 2);
+                        }
+                    }
+
+                    prevC = center;
+                }
+
+                var mesh = new Mesh { name = $"CrossroadWing_{chunkIndex}_{side}" };
+                if (isEditorPreview) mesh.hideFlags = HideFlags.DontSave;
+                mesh.SetVertices(verts);
+                mesh.SetNormals(norms);
+                mesh.SetUVs(0, uvs);
+                mesh.SetColors(cols);
+                mesh.SetTriangles(tris, 0);
+                mesh.RecalculateNormals();
+                mesh.RecalculateTangents();
+                mesh.RecalculateBounds();
+                ownedMeshes.Add(mesh);
+
+                var wingGo = CreateChild(group.transform, side < 0 ? "Wing_West" : "Wing_East", isEditorPreview);
+                wingGo.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = wingGo.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = roadMat;
+                mr.shadowCastingMode = ShadowCastingMode.Off;
+                mr.receiveShadows = true;
+                if (includeColliders)
+                {
+                    var mc = wingGo.AddComponent<MeshCollider>();
+                    mc.sharedMesh = mesh;
+                    if (cr.IsPaved) wingGo.AddComponent<RoadSurface>().Configure(SurfaceType.Asphalt, 0.98f, 0.015f, 0f);
+                    else wingGo.AddComponent<RoadSurface>().Configure(SurfaceType.Dirt, 0.80f, 0.026f, 0.14f);
+                }
+
+                if (mVerts != null && mVerts.Count > 0 && profile.RoadLineMaterial != null)
+                {
+                    var dm = new Mesh { name = $"CrossroadMarks_{chunkIndex}_{side}" };
+                    if (isEditorPreview) dm.hideFlags = HideFlags.DontSave;
+                    dm.SetVertices(mVerts);
+                    dm.SetNormals(mNorms);
+                    dm.SetUVs(0, mUvs);
+                    dm.SetColors(mCols);
+                    dm.SetTriangles(mTris, 0);
+                    dm.RecalculateBounds();
+                    ownedMeshes.Add(dm);
+                    var dGo = CreateChild(wingGo.transform, "Markings", isEditorPreview);
+                    dGo.AddComponent<MeshFilter>().sharedMesh = dm;
+                    var dMr = dGo.AddComponent<MeshRenderer>();
+                    dMr.sharedMaterial = profile.RoadLineMaterial;
+                    dMr.shadowCastingMode = ShadowCastingMode.Off;
+                    dMr.receiveShadows = true;
+                }
+            }
+
+            // 4-Way directional signposts at NE & SW corners of intersection
+            BuildFourWaySignpost(group.transform, "CrossSign_NE", s, profile.RoadHalfWidth + 1.9f, cr.HalfWidth + 2.2f, start, profile, includeColliders, isEditorPreview);
+            BuildFourWaySignpost(group.transform, "CrossSign_SW", s, -(profile.RoadHalfWidth + 1.9f), -(cr.HalfWidth + 2.2f), start, profile, includeColliders, isEditorPreview);
+        }
+
+        private static void BuildFourWaySignpost(
+            Transform parent, string name, in RoadSample s, float lat, float fwdOff, RoadBoundaryState start,
+            InfiniteRoadProfile profile, bool includeColliders, bool isEditorPreview)
+        {
+            double wx = s.X + s.RightHoriz.x * lat + s.Forward.x * fwdOff;
+            double wz = s.Z + s.RightHoriz.z * lat + s.Forward.z * fwdOff;
+            Vector3 pos = new Vector3((float)(wx - start.X), (float)(s.Y - 0.05 - start.Y), (float)(wz - start.Z));
+            RoadSignMeshUtility.SpawnSculptedFourWaySign(parent, name, pos, s.YawRad * Mathf.Rad2Deg, profile, includeColliders, isEditorPreview);
         }
 
         private static void BuildBranchRoads(
@@ -1309,40 +1485,7 @@ namespace RoadTrip.World
             RoadSample s = spline.EvaluateSampleAt(chunkIndex, sLocal);
             float lat = sideSign * (profile.RoadHalfWidth + 1.85f);
             Vector3 pos = RoadPointLocal(s, lat, -0.05f, start);
-
-            var root = CreateChild(parent, name, isEditorPreview);
-            root.transform.localPosition = pos;
-            root.transform.localRotation = Quaternion.Euler(0f, s.YawRad * Mathf.Rad2Deg, 0f);
-
-            var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            pole.name = "Pole";
-            if (isEditorPreview) pole.hideFlags = HideFlags.DontSave;
-            pole.transform.SetParent(root.transform, false);
-            pole.transform.localPosition = new Vector3(0f, 1.45f, 0f);
-            pole.transform.localScale = new Vector3(0.11f, 1.45f, 0.11f);
-            pole.GetComponent<MeshRenderer>().sharedMaterial = profile.MarkerPostMaterial != null ? profile.MarkerPostMaterial : profile.RoadAsphaltMaterial;
-            if (!includeColliders) UnityEngine.Object.DestroyImmediate(pole.GetComponent<Collider>());
-
-            // Side-road turnoff arrow board angled outward toward the branching road!
-            var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            board.name = "TurnoffBoard";
-            if (isEditorPreview) board.hideFlags = HideFlags.DontSave;
-            board.transform.SetParent(root.transform, false);
-            board.transform.localPosition = new Vector3(sideSign * 0.48f, 2.55f, 0f);
-            board.transform.localRotation = Quaternion.Euler(0f, sideSign * -22f, 0f);
-            board.transform.localScale = new Vector3(1.18f, 0.34f, 0.06f);
-            board.GetComponent<MeshRenderer>().sharedMaterial = profile.RoadSignMaterial != null ? profile.RoadSignMaterial : profile.MarkerPostMaterial;
-            UnityEngine.Object.DestroyImmediate(board.GetComponent<Collider>());
-
-            // Straight-ahead highway marker board
-            var mainBoard = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            mainBoard.name = "HighwayBoard";
-            if (isEditorPreview) mainBoard.hideFlags = HideFlags.DontSave;
-            mainBoard.transform.SetParent(root.transform, false);
-            mainBoard.transform.localPosition = new Vector3(0f, 2.98f, 0f);
-            mainBoard.transform.localScale = new Vector3(0.84f, 0.28f, 0.06f);
-            mainBoard.GetComponent<MeshRenderer>().sharedMaterial = profile.RoadLineMaterial != null ? profile.RoadLineMaterial : profile.MarkerPostMaterial;
-            UnityEngine.Object.DestroyImmediate(mainBoard.GetComponent<Collider>());
+            RoadSignMeshUtility.SpawnSculptedJunctionSign(parent, name, pos, s.YawRad * Mathf.Rad2Deg, sideSign, profile, includeColliders, isEditorPreview);
         }
 
         private static void BuildSunbeams(

@@ -11,8 +11,9 @@ Shader "RoadTrip/ProceduralDesertSky"
         _SunSize ("Sun Disc Angular Radius", Range(0.005, 0.08)) = 0.022
         _CloudMap ("Cirrus Turbulence Map", 2D) = "gray" {}
         _CloudColor ("Cloud Color", Color) = (0.98, 0.92, 0.82, 1)
-        _CloudOpacity ("Cloud Opacity", Range(0, 0.6)) = 0.28
+        _CloudOpacity ("Cloud Opacity", Range(0, 1.0)) = 0.28
         _CloudSpeed ("Cloud Drift Speed", Range(0, 0.02)) = 0.0025
+        _StormFlash ("Lightning Sky Flash", Range(0, 2.0)) = 0.0
         _Exposure ("Sky Exposure", Range(0.2, 2.5)) = 1.08
         _NightBlend ("Night Blend", Range(0, 1)) = 0.0
         _MoonDirection ("Direction Toward Moon", Vector) = (-0.54, 0.47, -0.69, 0)
@@ -53,6 +54,7 @@ Shader "RoadTrip/ProceduralDesertSky"
                 float4 _CloudColor;
                 float _CloudOpacity;
                 float _CloudSpeed;
+                float _StormFlash;
                 float _Exposure;
                 float _NightBlend;
                 float4 _MoonDirection;
@@ -110,8 +112,10 @@ Shader "RoadTrip/ProceduralDesertSky"
                     float cloudMask = smoothstep(0.46, 0.80, c0 * 0.65 + c1 * 0.45);
                     cloudMask *= smoothstep(0.02, 0.22, y) * _CloudOpacity;
                     float3 cCol = lerp(_CloudColor.rgb, _SunHaloColor.rgb * 1.15, pow(sunDot, 4.0) * 0.6 * (1.0 - _NightBlend));
+                    cCol += float3(0.75, 0.85, 1.0) * (_StormFlash * 0.85);
                     sky = lerp(sky, cCol, cloudMask);
                 }
+                sky += float3(0.65, 0.78, 1.0) * (_StormFlash * 0.35);
 
                 // Crisp twinkling procedural starfield at night.
                 if (_StarIntensity > 0.001 && y > 0.03)
