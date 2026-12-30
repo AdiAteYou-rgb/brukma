@@ -381,11 +381,11 @@ namespace RoadTrip.Editor
                 LightsModelsDir + "/Taillight_Barkas.obj", LightsModelsDir + "/Taillight_Lens_Barkas.obj",
                 rubberBlack, tlLens, 1.6f, 3.8f, 6.4f, new Color(0.92f, 0.11f, 0.05f), 1.5f, 3.9f, 26);
 
-            // 3. Ensure existing 3 vehicles have TaillightSlot_L & TaillightSlot_R
+            // 3. Ensure existing 3 vehicles have TaillightSlot_L & TaillightSlot_R flush inside real taillight pockets
             UpgradeVehicleWithTaillights(VehiclePrefabsDir + "/Trabant601.prefab", tlTrabant,
-                new Vector3(-0.62f, 0.56f, -1.73f), new Vector3(0.62f, 0.56f, -1.73f));
+                new Vector3(-0.67f, 0.36f, -1.745f), new Vector3(0.67f, 0.36f, -1.745f));
             UpgradeVehicleWithTaillights(VehiclePrefabsDir + "/Wartburg353_1972.prefab", tlWartburg,
-                new Vector3(-0.66f, 0.58f, -2.04f), new Vector3(0.66f, 0.58f, -2.04f));
+                new Vector3(-0.53f, 0.275f, -2.025f), new Vector3(0.53f, 0.275f, -2.025f));
             UpgradeVehicleWithTaillights(VehiclePrefabsDir + "/BarkasB1000_Truck.prefab", tlBarkas,
                 new Vector3(-0.78f, 0.54f, -2.18f), new Vector3(0.78f, 0.54f, -2.18f));
 

@@ -357,19 +357,19 @@ def build_interior_cabin(col, M):
         (0.420, 0.640),
         (0.448, 0.668),
         (0.515, 0.682),
-        (0.625, 0.675),
-        (0.635, 0.548),
+        (0.578, 0.675),
+        (0.610, 0.548),
     ]
-    add_loft_profile_x("Dash_Pad_Right", col, -0.145, 0.625, pad_yz, M["dash_black"], x_segs=4, smooth=True)
-    add_loft_profile_x("Dash_Pad_Left", col, -0.625, -0.535, pad_yz, M["dash_black"], x_segs=2, smooth=True)
+    add_loft_profile_x("Dash_Pad_Right", col, -0.145, 0.558, pad_yz, M["dash_black"], x_segs=4, smooth=True)
+    add_loft_profile_x("Dash_Pad_Left", col, -0.558, -0.535, pad_yz, M["dash_black"], x_segs=2, smooth=True)
 
     # Molded overhanging instrument binnacle brow & frame around (-0.34, 0.44, 0.61)
     brow_yz = [
         (0.400, 0.662),
         (0.406, 0.682),
         (0.480, 0.690),
-        (0.620, 0.676),
-        (0.625, 0.654),
+        (0.575, 0.676),
+        (0.585, 0.654),
         (0.442, 0.660),
     ]
     add_loft_profile_x("Dash_BinnacleBrow", col, -0.545, -0.135, brow_yz, M["dash_black"], x_segs=3, smooth=True)
@@ -387,8 +387,8 @@ def build_interior_cabin(col, M):
         (0.615, 0.432),
         (0.625, 0.546),
     ]
-    add_loft_profile_x("Dash_LowerBlue_Left", col, -0.624, -0.056, blue_yz, M["trabant_blue"], x_segs=3, smooth=True)
-    add_loft_profile_x("Dash_LowerBlue_Right", col, 0.136, 0.624, blue_yz, M["trabant_blue"], x_segs=3, smooth=True)
+    add_loft_profile_x("Dash_LowerBlue_Left", col, -0.585, -0.056, blue_yz, M["trabant_blue"], x_segs=3, smooth=True)
+    add_loft_profile_x("Dash_LowerBlue_Right", col, 0.136, 0.585, blue_yz, M["trabant_blue"], x_segs=3, smooth=True)
     # Thin lower blue sill under radio bay + upper brow bar above radio bay
     add_box("Dash_RadioBelow", col, (0.04, 0.522, 0.454), (0.194, 0.188, 0.048), M["trabant_blue"], bevel_width=0.003)
     add_box("Dash_RadioBack", col, (0.04, 0.560, 0.518), (0.196, 0.016, 0.095), M["bakelite"])
@@ -485,7 +485,7 @@ def build_interior_cabin(col, M):
         add_box(f"SunVisor_{side}", col, (side * 0.255, 0.31, 0.992), (0.34, 0.016, 0.106), M["headliner"], rot_deg=(36, 0, 0), bevel_width=0.006, smooth=True)
         add_cylinder(f"SunVisor_Rod_{side}", col, (side * 0.44, 0.33, 1.026), (side * 0.39, 0.33, 1.026), 0.005, 0.005, 10, M["chrome"])
         # Inner A, B, C pillar trims
-        add_tube_along_points(f"Pillar_A_{side}", col, [(side * 0.59, 0.56, 0.58), (side * 0.565, 0.44, 0.80), (side * 0.53, 0.33, 1.02)], 0.024, 10, M["headliner"])
+        add_tube_along_points(f"Pillar_A_{side}", col, [(side * 0.555, 0.54, 0.58), (side * 0.540, 0.43, 0.80), (side * 0.515, 0.33, 1.01)], 0.022, 10, M["headliner"])
         add_tube_along_points(f"Pillar_B_{side}", col, [(side * 0.63, -0.275, 0.0), (side * 0.625, -0.275, 0.55), (side * 0.565, -0.275, 0.82), (side * 0.535, -0.275, 1.01)], 0.026, 10, M["headliner"])
         add_tube_along_points(f"Pillar_C_{side}", col, [(side * 0.615, -0.96, 0.55), (side * 0.565, -0.88, 0.82), (side * 0.525, -0.82, 1.01)], 0.032, 10, M["headliner"])
         add_box(f"DomeLamp_{side}", col, (side * 0.522, -0.27, 0.96), (0.016, 0.062, 0.028), M["ivory"], bevel_width=0.004)
@@ -514,7 +514,7 @@ def build_interior_cabin(col, M):
         t = p / 4.0
         add_box(f"RearSeat_BackPleat_{p}", col, (0.0, -0.85 - t * 0.095, 0.24 + t * 0.36), (1.14, 0.082, 0.078), M["trabant_seat_fabric"], rot_deg=(-14, 0, 0), bevel_width=0.020, smooth=True)
     add_cylinder("RearSeat_TopRoll", col, (-0.56, -0.96, 0.64), (0.56, -0.96, 0.64), 0.056, 0.056, 18, M["trabant_seat_fabric"])
-    add_box("Rear_ParcelShelf", col, (0.0, -1.06, 0.59), (1.20, 0.24, 0.022), M["parcel_black"], bevel_width=0.004)
+    add_box("Rear_ParcelShelf", col, (0.0, -0.95, 0.59), (1.12, 0.20, 0.022), M["parcel_black"], bevel_width=0.004)
 
 
 # ---------------------------------------------------------------------------

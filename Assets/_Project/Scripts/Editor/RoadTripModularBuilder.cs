@@ -1669,6 +1669,9 @@ namespace RoadTrip.Editor
 
         private static void AddVehicleSeamSeals(Transform modRoot, bool isWartburg, Material matRubber)
         {
+            // Disabled: primitive box weatherstrips protruded through the sculpted Sculta A-pillar/roof seams.
+            return;
+#pragma warning disable CS0162
             GameObject root = new GameObject("SeamWeatherstrips");
             root.transform.SetParent(modRoot, false);
 

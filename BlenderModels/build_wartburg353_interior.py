@@ -26,10 +26,11 @@ import bpy
 import bmesh
 from mathutils import Vector, Matrix, Euler
 
-REPO_ROOT = r"C:\Users\mm\My project (3)\brukma"
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(SCRIPT_DIR)
 BLEND_OUT = os.path.join(REPO_ROOT, "BlenderModels", "wartburg353_interior.blend")
 FBX_DIR = os.path.join(REPO_ROOT, "Assets", "_Project", "Art", "Models", "Vehicles", "Wartburg353")
-RENDER_DIR = r"C:\Users\mm\.gemini\antigravity\brain\391cc6a4-cc33-43cb-b360-f014072c05cb\scratch"
+RENDER_DIR = os.path.join(REPO_ROOT, "Temp", "wartburg_renders")
 OBJ_SHELL_REF = os.path.join(FBX_DIR, "Wartburg353_ChassisShell.obj")
 
 os.makedirs(os.path.dirname(BLEND_OUT), exist_ok=True)
@@ -416,20 +417,20 @@ def build_interior_cabin(col, M):
         (0.462, 0.625),
         (0.486, 0.665),
         (0.555, 0.684),
-        (0.700, 0.678),
-        (0.720, 0.532),
+        (0.625, 0.678),
+        (0.675, 0.532),
     ]
     # Right side of dash (from binnacle right edge to right A-pillar)
-    add_loft_profile_x("Dash_Pad_Right", col, -0.155, 0.655, pad_yz, M["dash_black"], x_segs=4, smooth=True)
+    add_loft_profile_x("Dash_Pad_Right", col, -0.155, 0.595, pad_yz, M["dash_black"], x_segs=4, smooth=True)
     # Left wing of dash (left of binnacle)
-    add_loft_profile_x("Dash_Pad_Left", col, -0.655, -0.565, pad_yz, M["dash_black"], x_segs=2, smooth=True)
+    add_loft_profile_x("Dash_Pad_Left", col, -0.595, -0.565, pad_yz, M["dash_black"], x_segs=2, smooth=True)
     # Top overhanging brow hood right across the instrument binnacle (matches museum photo!)
     brow_yz = [
         (0.442, 0.672),
         (0.448, 0.689),
         (0.520, 0.696),
-        (0.700, 0.682),
-        (0.710, 0.662),
+        (0.625, 0.682),
+        (0.635, 0.662),
         (0.482, 0.668),
     ]
     add_loft_profile_x("Dash_BinnacleBrow", col, -0.578, -0.142, brow_yz, M["dash_black"], x_segs=3, smooth=True)
@@ -542,9 +543,9 @@ def build_interior_cabin(col, M):
     add_cylinder("TurnSignal_Tip", col, (-0.522, 0.325, 0.621), (-0.554, 0.324, 0.629), 0.009, 0.007, 12, M["bakelite"])
 
     # --- E. Cream Scalloped Headliner, Roof Bows, Sun Visors & Rearview Mirror ---
-    # Inner roof fits strictly below outer roof (outer roof top = 1.16, edges = 1.05..1.09)
-    hl_xs = [-0.575, -0.50, -0.25, 0.0, 0.25, 0.50, 0.575]
-    hl_ys = [-0.90, -0.60, -0.26, 0.08, 0.39]
+    # Inner roof fits strictly below & inside rounded outer roof corners
+    hl_xs = [-0.505, -0.42, -0.21, 0.0, 0.21, 0.42, 0.505]
+    hl_ys = [-0.79, -0.54, -0.24, 0.06, 0.34]
     bm = bmesh.new()
     grid = []
     for y in hl_ys:
@@ -579,8 +580,8 @@ def build_interior_cabin(col, M):
         add_tube_along_points(
             f"Roof_Cantrail_{side}",
             col,
-            [(side * 0.562, -0.82, 1.022), (side * 0.568, -0.25, 1.035), (side * 0.558, 0.36, 1.018)],
-            0.018, 10, M["headliner"]
+            [(side * 0.505, -0.76, 1.022), (side * 0.530, -0.25, 1.035), (side * 0.505, 0.32, 1.018)],
+            0.016, 10, M["headliner"]
         )
 
     # Twin padded cream sun visors flanking rearview mirror (matches ref_interior_museum.jpg!)
@@ -601,8 +602,8 @@ def build_interior_cabin(col, M):
         add_tube_along_points(
             f"Pillar_A_{side}",
             col,
-            [(side * 0.618, 0.640, 0.560), (side * 0.588, 0.515, 0.805), (side * 0.556, 0.388, 1.028)],
-            0.026, 10, M["headliner"]
+            [(side * 0.585, 0.605, 0.560), (side * 0.550, 0.490, 0.805), (side * 0.505, 0.355, 1.015)],
+            0.022, 10, M["headliner"]
         )
         # B-pillar inner trim between front and rear doors
         add_tube_along_points(
@@ -615,8 +616,8 @@ def build_interior_cabin(col, M):
         add_tube_along_points(
             f"Pillar_C_{side}",
             col,
-            [(side * 0.645, -0.96, 0.53), (side * 0.595, -0.88, 0.82), (side * 0.555, -0.84, 1.015)],
-            0.036, 10, M["headliner"]
+            [(side * 0.600, -0.92, 0.53), (side * 0.545, -0.84, 0.82), (side * 0.505, -0.76, 1.015)],
+            0.030, 10, M["headliner"]
         )
         # Interior dome lamp on B-pillar top (period Wartburg detail!)
         add_box(f"DomeLamp_{side}", col, (side * 0.545, -0.02, 0.975), (0.018, 0.068, 0.030), M["ivory"], bevel_width=0.004)
@@ -659,7 +660,7 @@ def build_interior_cabin(col, M):
         add_box(f"RearSeat_BackPleat_{p}", col, (0.0, py, pz), (1.20, 0.088, 0.074), M["seat_fabric"], rot_deg=(-15, 0, 0), bevel_width=0.022, smooth=True)
     add_cylinder("RearSeat_TopRoll", col, (-0.59, -0.96, 0.65), (0.59, -0.96, 0.65), 0.062, 0.062, 18, M["seat_fabric"])
     # Rear parcel shelf
-    add_box("Rear_ParcelShelf", col, (0.0, -1.07, 0.56), (1.26, 0.26, 0.024), M["carpet"], bevel_width=0.004)
+    add_box("Rear_ParcelShelf", col, (0.0, -0.96, 0.56), (1.04, 0.16, 0.024), M["carpet"], bevel_width=0.004)
 
 
 # ---------------------------------------------------------------------------
