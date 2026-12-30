@@ -506,6 +506,312 @@ namespace RoadTrip.Editor
             return SaveMeshAsset(mesh, $"{RefinedDir}/DesertFernCluster_{variantSeed}.asset");
         }
 
+        private static Mesh CombineTwoSubmeshTree(
+            string meshName,
+            List<Vector3> bv, List<Vector2> buv, List<Color> bc, List<int> bt,
+            List<Vector3> lv, List<Vector2> luv, List<Color> lc, List<int> lt)
+        {
+            int offset = bv.Count;
+            var allV = new List<Vector3>(bv); allV.AddRange(lv);
+            var allUV = new List<Vector2>(buv); allUV.AddRange(luv);
+            var allC = new List<Color>(bc); allC.AddRange(lc);
+            var shifted = new int[lt.Count];
+            for (int i = 0; i < lt.Count; i++) shifted[i] = lt[i] + offset;
+
+            var mesh = new Mesh { name = meshName };
+            if (allV.Count > 60000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.subMeshCount = 2;
+            mesh.SetVertices(allV);
+            mesh.SetUVs(0, allUV);
+            mesh.SetColors(allC);
+            mesh.SetTriangles(bt, 0);
+            mesh.SetTriangles(shifted, 1);
+            mesh.RecalculateNormals();
+            mesh.RecalculateTangents();
+            mesh.RecalculateBounds();
+            return SaveMeshAsset(mesh, $"{RefinedDir}/{meshName}.asset");
+        }
+
+        /// <summary>
+        /// Tall sculpted umbrella acacia with flared root buttress, sweeping angled trunk,
+        /// wide horizontal primary limbs, and flat layered parasol foliage canopies.
+        /// </summary>
+        public static Mesh BakeUmbrellaAcaciaTree(int variantSeed)
+        {
+            EnsureDir();
+            var rng = new System.Random(3100 + variantSeed * 419);
+            var bv = new List<Vector3>(); var buv = new List<Vector2>(); var bc = new List<Color>(); var bt = new List<int>();
+            var lv = new List<Vector3>(); var luv = new List<Vector2>(); var lc = new List<Color>(); var lt = new List<int>();
+
+            float h = 3.2f + (float)rng.NextDouble() * 0.9f;
+            float baseR = 0.25f + (float)rng.NextDouble() * 0.05f;
+            Vector3 lean = new Vector3(((float)rng.NextDouble() - 0.5f) * 0.45f, 1f, ((float)rng.NextDouble() - 0.5f) * 0.45f).normalized;
+
+            // Flared buttress root collar
+            AddTaperedTube(Vector3.zero, Vector3.up * 0.45f, baseR * 1.48f, baseR, 8, true, bv, buv, bc, bt);
+            Vector3 pMid = Vector3.up * 0.45f + lean * (h * 0.52f) + new Vector3(((float)rng.NextDouble() - 0.5f) * 0.35f, 0f, ((float)rng.NextDouble() - 0.5f) * 0.35f);
+            Vector3 pTop = pMid + lean * (h * 0.46f);
+            AddTaperedTube(Vector3.up * 0.45f, pMid, baseR, baseR * 0.72f, 7, false, bv, buv, bc, bt);
+            AddTaperedTube(pMid, pTop, baseR * 0.72f, baseR * 0.48f, 7, false, bv, buv, bc, bt);
+
+            int limbs = 5 + rng.Next(2);
+            for (int i = 0; i < limbs; i++)
+            {
+                float azim = (i / (float)limbs) * Mathf.PI * 2f + ((float)rng.NextDouble() - 0.5f) * 0.42f;
+                float reach = 2.0f + (float)rng.NextDouble() * 1.1f;
+                float rise = 0.85f + (float)rng.NextDouble() * 0.65f;
+                Vector3 dir = new Vector3(Mathf.Cos(azim) * reach, rise, Mathf.Sin(azim) * reach);
+                Vector3 joint = pTop + dir * 0.48f + Vector3.up * 0.22f;
+                Vector3 tip = pTop + dir;
+
+                float rStart = baseR * 0.38f;
+                AddTaperedTube(pTop, joint, rStart, rStart * 0.62f, 5, false, bv, buv, bc, bt);
+                AddTaperedTube(joint, tip, rStart * 0.62f, rStart * 0.34f, 5, false, bv, buv, bc, bt);
+
+                // Two forked twigs per limb for a layered flat umbrella crown
+                for (int sub = 0; sub < 2; sub++)
+                {
+                    float sAng = azim + (sub == 0 ? -0.52f : 0.52f) + ((float)rng.NextDouble() - 0.5f) * 0.2f;
+                    Vector3 sTip = joint + new Vector3(Mathf.Cos(sAng) * 1.35f, 0.55f + (float)rng.NextDouble() * 0.35f, Mathf.Sin(sAng) * 1.35f);
+                    AddTaperedTube(joint, sTip, rStart * 0.45f, rStart * 0.18f, 4, false, bv, buv, bc, bt);
+                    SpawnLeafCluster(sTip, 5, 1.30f, 1.05f, 0.85f, true, rng, lv, luv, lc, lt);
+                }
+                SpawnLeafCluster(tip, 6, 1.45f, 1.10f, 0.90f, true, rng, lv, luv, lc, lt);
+            }
+
+            // Central cap canopy cluster
+            SpawnLeafCluster(pTop + Vector3.up * 1.15f, 7, 1.55f, 1.15f, 0.95f, true, rng, lv, luv, lc, lt);
+            return CombineTwoSubmeshTree($"Tree_UmbrellaAcacia_{variantSeed}", bv, buv, bc, bt, lv, luv, lc, lt);
+        }
+
+        /// <summary>
+        /// Tall steppe desert pine/cypress with tiered whorls of drooping boughs and layered foliage crown.
+        /// </summary>
+        public static Mesh BakeDesertPineTree(int variantSeed)
+        {
+            EnsureDir();
+            var rng = new System.Random(4300 + variantSeed * 523);
+            var bv = new List<Vector3>(); var buv = new List<Vector2>(); var bc = new List<Color>(); var bt = new List<int>();
+            var lv = new List<Vector3>(); var luv = new List<Vector2>(); var lc = new List<Color>(); var lt = new List<int>();
+
+            float totalH = 5.6f + (float)rng.NextDouble() * 1.4f;
+            float baseR = 0.23f + (float)rng.NextDouble() * 0.05f;
+            const int trunkSegs = 6;
+            Vector3[] pts = new Vector3[trunkSegs + 1];
+            pts[0] = Vector3.zero;
+            float driftX = ((float)rng.NextDouble() - 0.5f) * 0.28f;
+            float driftZ = ((float)rng.NextDouble() - 0.5f) * 0.28f;
+
+            for (int s = 1; s <= trunkSegs; s++)
+            {
+                float t = s / (float)trunkSegs;
+                pts[s] = new Vector3(
+                    Mathf.Sin(t * Mathf.PI) * driftX,
+                    t * totalH,
+                    Mathf.Sin(t * Mathf.PI) * driftZ);
+                float r0 = s == 1 ? baseR * 1.38f : Mathf.Lerp(baseR, 0.045f, (s - 1) / (float)trunkSegs);
+                float r1 = Mathf.Lerp(baseR, 0.045f, t);
+                AddTaperedTube(pts[s - 1], pts[s], r0, r1, s <= 2 ? 7 : 5, s == 1, bv, buv, bc, bt);
+            }
+
+            // 5 tiered whorls from 36% height up to 92% height
+            int tiers = 5;
+            for (int ti = 0; ti < tiers; ti++)
+            {
+                float tNorm = Mathf.Lerp(0.36f, 0.90f, ti / (float)(tiers - 1));
+                float yPos = tNorm * totalH;
+                Vector3 origin = new Vector3(
+                    Mathf.Sin(tNorm * Mathf.PI) * driftX,
+                    yPos,
+                    Mathf.Sin(tNorm * Mathf.PI) * driftZ);
+
+                int count = ti < 2 ? 5 : (ti < 4 ? 4 : 3);
+                float reach = Mathf.Lerp(2.15f, 0.72f, ti / (float)(tiers - 1));
+                float baseAng = ti * 0.65f + (float)rng.NextDouble() * 0.4f;
+
+                for (int b = 0; b < count; b++)
+                {
+                    float az = baseAng + (b / (float)count) * Mathf.PI * 2f + ((float)rng.NextDouble() - 0.5f) * 0.35f;
+                    float len = reach * (0.85f + (float)rng.NextDouble() * 0.3f);
+                    Vector3 mid = origin + new Vector3(Mathf.Cos(az) * len * 0.55f, -0.14f, Mathf.Sin(az) * len * 0.55f);
+                    Vector3 tip = origin + new Vector3(Mathf.Cos(az) * len, -0.02f + ti * 0.08f, Mathf.Sin(az) * len);
+                    float rb = Mathf.Lerp(0.095f, 0.04f, ti / (float)(tiers - 1));
+                    AddTaperedTube(origin, mid, rb, rb * 0.6f, 4, false, bv, buv, bc, bt);
+                    AddTaperedTube(mid, tip, rb * 0.6f, rb * 0.3f, 4, false, bv, buv, bc, bt);
+
+                    float cSize = Mathf.Lerp(1.38f, 0.92f, ti / (float)(tiers - 1));
+                    SpawnLeafCluster(tip, 5, cSize, cSize * 0.88f, 0.78f, false, rng, lv, luv, lc, lt);
+                    SpawnLeafCluster(mid + Vector3.up * 0.14f, 3, cSize * 0.85f, cSize * 0.78f, 0.55f, false, rng, lv, luv, lc, lt);
+                }
+            }
+
+            // Sculpted pine spire top
+            SpawnLeafCluster(pts[trunkSegs] + Vector3.up * 0.15f, 6, 1.08f, 1.15f, 0.95f, false, rng, lv, luv, lc, lt);
+            return CombineTwoSubmeshTree($"Tree_DesertPine_{variantSeed}", bv, buv, bc, bt, lv, luv, lc, lt);
+        }
+
+        /// <summary>
+        /// Broad gnarled desert oak/olive with thick buttressed trunk, twisting split primary limbs,
+        /// and dense billowing dome canopy.
+        /// </summary>
+        public static Mesh BakeDesertOakTree(int variantSeed)
+        {
+            EnsureDir();
+            var rng = new System.Random(5700 + variantSeed * 613);
+            var bv = new List<Vector3>(); var buv = new List<Vector2>(); var bc = new List<Color>(); var bt = new List<int>();
+            var lv = new List<Vector3>(); var luv = new List<Vector2>(); var lc = new List<Color>(); var lt = new List<int>();
+
+            float baseR = 0.31f + (float)rng.NextDouble() * 0.06f;
+            float trunkH = 2.0f + (float)rng.NextDouble() * 0.5f;
+            AddTaperedTube(Vector3.zero, Vector3.up * 0.55f, baseR * 1.45f, baseR, 8, true, bv, buv, bc, bt);
+            Vector3 crownHub = new Vector3(((float)rng.NextDouble() - 0.5f) * 0.3f, trunkH, ((float)rng.NextDouble() - 0.5f) * 0.3f);
+            AddTaperedTube(Vector3.up * 0.55f, crownHub, baseR, baseR * 0.76f, 7, false, bv, buv, bc, bt);
+
+            int primary = 4 + rng.Next(2);
+            for (int i = 0; i < primary; i++)
+            {
+                float az = (i / (float)primary) * Mathf.PI * 2f + ((float)rng.NextDouble() - 0.5f) * 0.45f;
+                float r1 = 1.15f + (float)rng.NextDouble() * 0.5f;
+                float y1 = 1.15f + (float)rng.NextDouble() * 0.45f;
+                Vector3 elbow = crownHub + new Vector3(Mathf.Cos(az) * r1, y1, Mathf.Sin(az) * r1);
+                AddTaperedTube(crownHub, elbow, baseR * 0.56f, baseR * 0.34f, 6, false, bv, buv, bc, bt);
+
+                int sec = 3;
+                for (int s = 0; s < sec; s++)
+                {
+                    float sAz = az + (s - 1) * 0.68f + ((float)rng.NextDouble() - 0.5f) * 0.3f;
+                    float sLen = 0.95f + (float)rng.NextDouble() * 0.45f;
+                    Vector3 tip = elbow + new Vector3(Mathf.Cos(sAz) * sLen, 0.70f + (float)rng.NextDouble() * 0.55f, Mathf.Sin(sAz) * sLen);
+                    AddTaperedTube(elbow, tip, baseR * 0.28f, baseR * 0.12f, 4, false, bv, buv, bc, bt);
+                    SpawnLeafCluster(tip, 6, 1.48f, 1.32f, 0.85f, false, rng, lv, luv, lc, lt);
+                }
+            }
+
+            // Inner upper billowing crown filler
+            SpawnLeafCluster(crownHub + Vector3.up * 2.1f, 8, 1.68f, 1.42f, 0.92f, false, rng, lv, luv, lc, lt);
+            return CombineTwoSubmeshTree($"Tree_DesertOak_{variantSeed}", bv, buv, bc, bt, lv, luv, lc, lt);
+        }
+
+        /// <summary>
+        /// Iconic Mojave / Long Drive Joshua tree with crooked fibrous trunk splitting into
+        /// upturned candelabra arms crowned by dense spiky rosettes.
+        /// </summary>
+        public static Mesh BakeJoshuaYuccaTree(int variantSeed)
+        {
+            EnsureDir();
+            var rng = new System.Random(6900 + variantSeed * 709);
+            var bv = new List<Vector3>(); var buv = new List<Vector2>(); var bc = new List<Color>(); var bt = new List<int>();
+            var lv = new List<Vector3>(); var luv = new List<Vector2>(); var lc = new List<Color>(); var lt = new List<int>();
+
+            float baseR = 0.22f + (float)rng.NextDouble() * 0.04f;
+            float stemH = 1.9f + (float)rng.NextDouble() * 0.7f;
+            Vector3 p1 = new Vector3(((float)rng.NextDouble() - 0.5f) * 0.35f, stemH * 0.55f, ((float)rng.NextDouble() - 0.5f) * 0.35f);
+            Vector3 fork = p1 + new Vector3(((float)rng.NextDouble() - 0.5f) * 0.30f, stemH * 0.48f, ((float)rng.NextDouble() - 0.5f) * 0.30f);
+
+            AddTaperedTube(Vector3.zero, p1, baseR * 1.18f, baseR * 0.95f, 7, true, bv, buv, bc, bt);
+            AddTaperedTube(p1, fork, baseR * 0.95f, baseR * 0.86f, 7, false, bv, buv, bc, bt);
+
+            int arms = 3 + rng.Next(3);
+            for (int i = 0; i < arms; i++)
+            {
+                float az = (i / (float)arms) * Mathf.PI * 2f + ((float)rng.NextDouble() - 0.5f) * 0.55f;
+                float outR = 0.75f + (float)rng.NextDouble() * 0.65f;
+                float armH = 1.0f + (float)rng.NextDouble() * 0.85f;
+                Vector3 elbow = fork + new Vector3(Mathf.Cos(az) * outR, 0.30f + (float)rng.NextDouble() * 0.25f, Mathf.Sin(az) * outR);
+                Vector3 tip = elbow + new Vector3(Mathf.Cos(az) * 0.22f, armH, Mathf.Sin(az) * 0.22f);
+
+                AddTaperedTube(fork, elbow, baseR * 0.72f, baseR * 0.64f, 6, false, bv, buv, bc, bt);
+                AddTaperedTube(elbow, tip, baseR * 0.64f, baseR * 0.56f, 6, false, bv, buv, bc, bt);
+                SpawnRosetteCrown(tip, 10, 0.95f, rng, lv, luv, lc, lt);
+
+                if (rng.NextDouble() < 0.45)
+                {
+                    float subAz = az + (rng.NextDouble() < 0.5 ? -0.9f : 0.9f);
+                    Vector3 sElbow = elbow + new Vector3(Mathf.Cos(subAz) * 0.55f, 0.24f, Mathf.Sin(subAz) * 0.55f);
+                    Vector3 sTip = sElbow + new Vector3(Mathf.Cos(subAz) * 0.14f, 0.72f, Mathf.Sin(subAz) * 0.14f);
+                    AddTaperedTube(elbow, sElbow, baseR * 0.52f, baseR * 0.46f, 5, false, bv, buv, bc, bt);
+                    AddTaperedTube(sElbow, sTip, baseR * 0.46f, baseR * 0.40f, 5, false, bv, buv, bc, bt);
+                    SpawnRosetteCrown(sTip, 8, 0.82f, rng, lv, luv, lc, lt);
+                }
+            }
+
+            return CombineTwoSubmeshTree($"Tree_JoshuaYucca_{variantSeed}", bv, buv, bc, bt, lv, luv, lc, lt);
+        }
+
+        private static void SpawnLeafCluster(
+            Vector3 center, int count, float sizeW, float sizeH, float windTip, bool flattenCrown, System.Random rng,
+            List<Vector3> lv, List<Vector2> luv, List<Color> lc, List<int> lt)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float yaw = (float)rng.NextDouble() * 360f;
+                float pitch = flattenCrown
+                    ? (60f + (float)rng.NextDouble() * 34f)
+                    : (-20f + (float)rng.NextDouble() * 48f);
+                float roll = ((float)rng.NextDouble() - 0.5f) * (flattenCrown ? 28f : 36f);
+                Quaternion rot = Quaternion.Euler(pitch, yaw, roll);
+                float jitter = 0.80f + (float)rng.NextDouble() * 0.42f;
+                float spreadXZ = flattenCrown ? 0.62f : 0.42f;
+                Vector3 pos = center + new Vector3(
+                    ((float)rng.NextDouble() - 0.5f) * spreadXZ * sizeW,
+                    flattenCrown ? ((float)rng.NextDouble() * 0.28f) : ((float)rng.NextDouble() * 0.42f),
+                    ((float)rng.NextDouble() - 0.5f) * spreadXZ * sizeW);
+                AddFoliageCard(pos, rot, sizeW * jitter, sizeH * jitter, (float)rng.NextDouble(), windTip, lv, luv, lc, lt);
+            }
+        }
+
+        private static void SpawnRosetteCrown(
+            Vector3 center, int cardCount, float size, System.Random rng,
+            List<Vector3> lv, List<Vector2> luv, List<Color> lc, List<int> lt)
+        {
+            for (int i = 0; i < cardCount; i++)
+            {
+                float yaw = (i / (float)cardCount) * 360f + ((float)rng.NextDouble() - 0.5f) * 20f;
+                float pitch = -15f + (i % 3) * 26f + ((float)rng.NextDouble() - 0.5f) * 14f;
+                Quaternion rot = Quaternion.Euler(pitch, yaw, ((float)rng.NextDouble() - 0.5f) * 18f);
+                Vector3 off = rot * new Vector3(0f, 0.12f, 0.18f);
+                AddFoliageCard(center + off, rot, size * 0.82f, size * 0.96f, (float)rng.NextDouble(), 0.72f, lv, luv, lc, lt);
+            }
+        }
+
+        /// <summary>
+        /// Multi-blade curved desert grass clump mesh (3 distinct silhouettes) with root-to-tip wind weights.
+        /// </summary>
+        public static Mesh BakeDesertGrassClump(int variantSeed)
+        {
+            EnsureDir();
+            var rng = new System.Random(8100 + variantSeed * 389);
+            var v = new List<Vector3>();
+            var uv = new List<Vector2>();
+            var c = new List<Color>();
+            var t = new List<int>();
+
+            int cardCount = variantSeed == 0 ? 4 : (variantSeed == 1 ? 5 : 6);
+            float baseW = variantSeed == 2 ? 1.15f : 0.88f;
+            float baseH = variantSeed == 0 ? 1.05f : (variantSeed == 1 ? 0.72f : 0.52f);
+
+            for (int i = 0; i < cardCount; i++)
+            {
+                float yaw = (i / (float)cardCount) * 180f + ((float)rng.NextDouble() - 0.5f) * 24f;
+                float offsetR = variantSeed == 2 ? (0.15f + (float)rng.NextDouble() * 0.28f) : ((float)rng.NextDouble() * 0.12f);
+                float offAng = (float)rng.NextDouble() * Mathf.PI * 2f;
+                Vector3 root = new Vector3(Mathf.Cos(offAng) * offsetR, 0f, Mathf.Sin(offAng) * offsetR);
+                float tilt = ((float)rng.NextDouble() - 0.5f) * 18f;
+                float w = baseW * (0.85f + (float)rng.NextDouble() * 0.35f);
+                float h = baseH * (0.78f + (float)rng.NextDouble() * 0.44f);
+                AddCurvedFernBlade(root, Quaternion.Euler(tilt, yaw, 0f), w, h, (float)rng.NextDouble(), v, uv, c, t);
+            }
+
+            var mesh = new Mesh { name = $"DesertGrassClump_{variantSeed}" };
+            mesh.SetVertices(v);
+            mesh.SetUVs(0, uv);
+            mesh.SetColors(c);
+            mesh.SetTriangles(t, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return SaveMeshAsset(mesh, $"{RefinedDir}/DesertGrassClump_{variantSeed}.asset");
+        }
+
         private static void AddFoliageCard(
             Vector3 center, Quaternion rot, float width, float height, float tintVar, float windTip,
             List<Vector3> v, List<Vector2> uv, List<Color> c, List<int> t)

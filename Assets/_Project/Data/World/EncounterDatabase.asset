@@ -15,14 +15,28 @@ MonoBehaviour:
   gasStationPrefab: {fileID: 929193797995823891, guid: a175ce4892fcdf94ea9a1b1560480237, type: 3}
   firstGasStationChunk: 2
   gasStationIntervalChunks: 6
+  abandonedBuildingPrefabs:
+  - {fileID: 5858540880749501269, guid: 776667528dbdfec418397f749dbc1488, type: 3}
+  - {fileID: 8502417819340225928, guid: 0fa8876d27f73ff49a4e54bbd8a32d1f, type: 3}
+  - {fileID: 5582707754433373620, guid: af87282ab2b06b24ebf50b7043dd4728, type: 3}
+  salvageableDrivablePrefabs:
+  - {fileID: 2762348737806869725, guid: dd63da562cbd0ea48991ee0b224cab38, type: 3}
+  - {fileID: 6250644022007182454, guid: c9264df20ab08d8458a4ea9811ea41a7, type: 3}
+  - {fileID: 710512539810078543, guid: 3ff4cd5b2b59d8b4eaef107065723d8d, type: 3}
+  - {fileID: 1187123277810592328, guid: cb7ca0855c9c3274b8f169408c596938, type: 3}
+  - {fileID: 3161542931781278441, guid: 8fda2c63f55048744ab7f8263a77f16a, type: 3}
+  - {fileID: 5467873965364399275, guid: 64cc7842441a4c24ebe44b5ba8cd6ace, type: 3}
+  - {fileID: 6961528600962180985, guid: 1ae3c6da0aa44cc4a8cfa886634adfed, type: 3}
+  - {fileID: 699897399306506611, guid: 21a0a987f5a71f7488e03b4b6e837ee5, type: 3}
   abandonedCarPrefabs:
   - {fileID: 5493786993101128361, guid: 67785bfca06c07d4b9015a2ef975b085, type: 3}
   - {fileID: 2494390017639556720, guid: 0521e99f0c2f65a4cbfae5246896bc63, type: 3}
   - {fileID: 7164012914653313389, guid: e2a350a2e23d18640843adce7107b53a, type: 3}
-  - {fileID: 1258990676742071787, guid: 4ea2304a137e7e348b89557804815de6, type: 3}
-  - {fileID: 4191361498948282749, guid: 0f8efd55f33807d46846c29b605d17da, type: 3}
   - {fileID: 2559718875015941691, guid: c61264e973b2fae4e9b503f56ebf7023, type: 3}
   - {fileID: 5707045885061225612, guid: c22d7b78677b1474e8a266b95e6a1800, type: 3}
+  - {fileID: 3224810613176206424, guid: a70c19e49d58c4348ba67cdb2c679c13, type: 3}
+  - {fileID: 669048825654156097, guid: a416d8312bce1ad4b966c4cd2140f8fa, type: 3}
+  - {fileID: 8459526505302632626, guid: 41d2a10878cdbd5499c9477f43abc912, type: 3}
   looseLootPrefabs:
   - {fileID: 1515940912379094284, guid: 11671b859e90e87458e39c433d2c7db8, type: 3}
   - {fileID: 4795744491985056726, guid: 8a84ec4e38c1a7e4597a89bc9bb52a31, type: 3}
@@ -35,10 +49,11 @@ MonoBehaviour:
   - {fileID: 7203901340531068715, guid: 06585d9a726ac95449d2b2c60936182d, type: 3}
   - {fileID: 4675964027652838605, guid: 3279558ffa730b143b2ffc673dccd31c, type: 3}
   - {fileID: 9174307074459760188, guid: 8dc2e5dd461c3a8429647cffaf10eb69, type: 3}
-  - {fileID: 531191277526709766, guid: 5f3c179d19505104c96d78cc19522a29, type: 3}
-  - {fileID: 4378005691349783432, guid: d768d3b94c1477942a2e075e5ccb2701, type: 3}
   - {fileID: 3494754833045025368, guid: 617f9651957567a48818426674f2b987, type: 3}
   - {fileID: 1438316970904447862, guid: da0d9478c30f2e246bdfe875d69684ca, type: 3}
+  - {fileID: 8376417102855925078, guid: 59c85208d037e5348b45e20b3df31c95, type: 3}
+  - {fileID: 5807673765580608916, guid: 94dfcb38ac1b9b24ab4062519ffe054c, type: 3}
+  - {fileID: 3004897762125464992, guid: 387ea359690ba404dae4660178e21fbc, type: 3}
   looseTaillightPrefabs:
   - {fileID: 7146408379879169470, guid: a8d327d695cd46044b561c95f7fc2216, type: 3}
   - {fileID: 4136296593217982758, guid: 50013bb662bbf5d4eab153ece84a00d2, type: 3}
@@ -46,9 +61,17 @@ MonoBehaviour:
   - {fileID: 6438292287259251538, guid: 7624c875fa3a9314491b35d3c725ffac, type: 3}
   - {fileID: 8907445498010492547, guid: e258612056db8dc4c8f1470140b694fd, type: 3}
   - {fileID: 985999252808308358, guid: 0fdd6a8c19051b34080423d24c82e602, type: 3}
-  - {fileID: 2267658905022811086, guid: 15eac781f2195ed42997ada4c4897b08, type: 3}
-  - {fileID: 5775164983485986326, guid: 8bdd3df35f7c9284f9f032d3d5e9d1ba, type: 3}
   - {fileID: 1873409444106885468, guid: 11b857ffd1d12c347aa57c386e4350a3, type: 3}
   - {fileID: 1843221215665892705, guid: 98d1a5f238cb6d94fa4fea9806933e77, type: 3}
-  abandonedCarChance: 0.5
-  roadsideScrapChance: 0.35
+  - {fileID: 4973687841407860151, guid: f86f60eff6f5ca54799f8091babf9bb8, type: 3}
+  - {fileID: 944469082706472452, guid: 62e5c5341cedc5b4cbf27fbbbd59b1ed, type: 3}
+  - {fileID: 5297660150329088561, guid: b59d408a4f0df5b4d9fa5a5baa027471, type: 3}
+  looseEnginePrefabs:
+  - {fileID: 4712612130010053057, guid: 61de80f6c1ece4745afc623fa1475039, type: 3}
+  - {fileID: 8969033651978915093, guid: 7a0d307aa894d4d46a161cf7c13747c3, type: 3}
+  - {fileID: 8311699776655553407, guid: 4afa4df492340a648a0950ad68a5d8de, type: 3}
+  - {fileID: 3765364486947968760, guid: 588c51b1edbb5ff44a4a635ee6fb9f20, type: 3}
+  abandonedBuildingChance: 0.28
+  crashPileupChance: 0.12
+  abandonedCarChance: 0.3
+  roadsideScrapChance: 0.2

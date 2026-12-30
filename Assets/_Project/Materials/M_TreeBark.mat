@@ -58,6 +58,8 @@ Material:
     - _RoughnessVariation: 0.28
     - _Smoothness: 0.12
     - _SubsurfaceStrength: 0
+    - _TreeWindBend: 0.44
+    - _TreeWindHeight: 5.2
     - _TriplanarScale: 1
     - _TriplanarSharpness: 4
     - _TriplanarWorldSpace: 0

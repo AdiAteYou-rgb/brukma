@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0407165387d757e4e9f35e6a4ac5bfbd, type: 3}
+  m_Name: RadioStationDatabase
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.RadioStationDatabase
+  stations:
+  - stationName: Desert Wave
+    isFm: 1
+    frequencyMhz: 89.4
+    playlistClips: []
+    trackTitles: []
+    playFromStartOnFirstTune: 0
+    fallbackSynthPreset: 0
+  - stationName: Late Night Frequency (Title Fight)
+    isFm: 1
+    frequencyMhz: 94.5
+    playlistClips:
+    - {fileID: 8300000, guid: d8f604925916f8444b10106aa950bebf, type: 3}
+    - {fileID: 8300000, guid: a51cab619e334414c9e1abf65a012247, type: 3}
+    - {fileID: 8300000, guid: 2fcd4f3f3783cdb4790655d8d5a86ce7, type: 3}
+    - {fileID: 8300000, guid: cc20481dea1fa7144bc9a79b2525b570, type: 3}
+    - {fileID: 8300000, guid: 85f9829a1b9b62e4fafeb4a713ea537c, type: 3}
+    - {fileID: 8300000, guid: ab6e43e7482335648a80287943fb223c, type: 3}
+    - {fileID: 8300000, guid: b9b0d7769fc8b0a4499e39e57e3f0177, type: 3}
+    - {fileID: 8300000, guid: 11fc949e740187f42bffc160bf8eefec, type: 3}
+    - {fileID: 8300000, guid: 3d3c0f0f105b7b748bdcb69fbb61e7bc, type: 3}
+    - {fileID: 8300000, guid: 85052befc858a2341998b2bb49818adb, type: 3}
+    - {fileID: 8300000, guid: e62f97ea786524c4b9bc58b8e57e5655, type: 3}
+    trackTitles:
+    - "Late Night Frequency \u2014 Title Fight Intro"
+    - 1. Numb, But I Still Feel It
+    - 2. Leaf
+    - 3. Like a Ritual
+    - 5. Head in the Ceiling Fan
+    - 6. Make You Cry
+    - 7. Sympathy
+    - 8. Frown
+    - 9. Calloused
+    - 10. Lefty
+    - 11. In-Between
+    playFromStartOnFirstTune: 1
+    fallbackSynthPreset: -1
+  - stationName: Highway Jazz
+    isFm: 1
+    frequencyMhz: 102.8
+    playlistClips: []
+    trackTitles: []
+    playFromStartOnFirstTune: 0
+    fallbackSynthPreset: 1
+  - stationName: East Bloc Weather
+    isFm: 0
+    frequencyMhz: 96.2
+    playlistClips: []
+    trackTitles: []
+    playFromStartOnFirstTune: 0
+    fallbackSynthPreset: 2

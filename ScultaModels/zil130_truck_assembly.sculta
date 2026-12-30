@@ -1,0 +1,251 @@
+# 1972 ZIL-130 Soviet Heavy Cargo Truck — Finished Multi-Part Sculta Assembly
+units("m")
+
+front_axle_y = 2.25
+rear_axle_y = -1.55
+wheel_center_z = 0.14
+arch_r = 0.525
+
+# ---- 1. Steel Ladder Frame Rails & Crossmembers ----
+_rail_l = box(0.11, 6.24, 0.22, at=(-0.48, -0.05, 0.52))
+_rail_r = box(0.11, 6.24, 0.22, at=(0.48, -0.05, 0.52))
+_cross_f = box(1.06, 0.14, 0.20, at=(0, 3.00, 0.52))
+_cross_r = box(1.06, 0.14, 0.20, at=(0, -3.08, 0.52))
+_frame = _rail_l | add(_rail_r) | add(_cross_f) | add(_cross_r)
+
+# ---- 2. Iconic Sky-Blue ZIL-130 Cab & Sealed Rounded Alligator Nose ----
+_cab_base = box(1.96, 1.48, 1.18, at=(0, 0.72, 1.16)) | bevel(sharp, 0.08, segs=2)
+_cab_top = loft([
+    (1.26, rect2d(1.94, 1.46, at=(0, 0.70), r=0.12, segs=4)),
+    (1.75, rect2d(1.86, 1.36, at=(0, 0.66), r=0.11, segs=4)),
+    (2.10, rect2d(1.76, 1.24, at=(0, 0.62), r=0.10, segs=4)),
+    (2.22, rect2d(1.50, 1.04, at=(0, 0.60), r=0.08, segs=4)),
+])
+# Tall seamless nose core meets hood bottom (z=1.34) with zero side gap!
+_nose_core = box(1.26, 1.84, 0.90, at=(0, 2.34, 0.94)) | bevel(sharp, 0.08, segs=3)
+# Lowered fuller front fenders with smooth wheel-arch flare lips!
+_fender_l = box(0.64, 1.84, 0.64, at=(-0.88, 2.34, 0.76)) | bevel(sharp, 0.09, segs=3)
+_fender_r = box(0.64, 1.84, 0.64, at=(0.88, 2.34, 0.76)) | bevel(sharp, 0.09, segs=3)
+# Twin-step running boards under cab doors
+_step_l = box(0.28, 0.94, 0.07, at=(-1.06, 0.80, 0.44)) | add(box(0.22, 0.90, 0.06, at=(-1.02, 0.80, 0.28)))
+_step_r = box(0.28, 0.94, 0.07, at=(1.06, 0.80, 0.44)) | add(box(0.22, 0.90, 0.06, at=(1.02, 0.80, 0.28)))
+# Inner valance aprons sealing hood-to-fender flanks
+_apron_l = box(0.10, 1.76, 0.46, at=(-0.60, 2.34, 1.15))
+_apron_r = box(0.10, 1.76, 0.46, at=(0.60, 2.34, 1.15))
+
+_master_cab = _cab_base | add(_cab_top) | add(_nose_core) | add(_fender_l) | add(_fender_r) | add(_step_l) | add(_step_r) | add(_apron_l) | add(_apron_r)
+
+_arch_fl = cyl(arch_r, 1.1, segs=30, axis=x, at=(-0.92, front_axle_y, wheel_center_z))
+_arch_fr = cyl(arch_r, 1.1, segs=30, axis=x, at=(0.92, front_axle_y, wheel_center_z))
+_cab_void = box(1.66, 1.24, 1.44, at=(0, 0.68, 1.40))
+_ws_cut = box(1.56, 0.48, 0.62, at=(0, 1.32, 1.72))
+_rw_cut = box(1.16, 0.36, 0.40, at=(0, 0.02, 1.68))
+_door_portal_l = box(0.60, 0.98, 1.38, at=(-0.98, 0.78, 1.34))
+_door_portal_r = box(0.60, 0.98, 1.38, at=(0.98, 0.78, 1.34))
+# Tight hood recess so hood sits flush on nose side walls with zero floating gap!
+_hood_cut = box(1.18, 1.72, 0.16, at=(0, 2.34, 1.39))
+_eng_void = box(1.04, 1.56, 0.74, at=(0, 2.34, 0.96))
+_hl_pockets = cyl(0.115, 0.24, segs=20, axis=y, at=(-0.82, 3.22, 0.84))
+  | add(cyl(0.115, 0.24, segs=20, axis=y, at=(0.82, 3.22, 0.84)))
+
+chassis = _master_cab
+  | cut(_arch_fl)
+  | cut(_arch_fr)
+  | cut(_cab_void)
+  | cut(_ws_cut)
+  | cut(_rw_cut)
+  | cut(_door_portal_l)
+  | cut(_door_portal_r)
+  | cut(_hood_cut)
+  | cut(_eng_void)
+  | cut(_hl_pockets)
+  | add(_frame)
+  | smooth(32)
+  | mat("zil_blue", color=(0.26, 0.54, 0.78), metallic=0.08, roughness=0.28)
+
+# ---- 3. Sealed Rounded Alligator Hood & Rear Wooden Tailgate with Steel Ribs ----
+hood = box(1.24, 1.78, 0.16, at=(0, 2.34, 1.39)) | bevel(sharp, 0.06, segs=3)
+  | add(box(0.32, 1.52, 0.06, at=(0, 2.26, 1.47)) | bevel(sharp, 0.022, segs=2))
+  | add(box(1.22, 0.16, 0.14, at=(0, 3.16, 1.34)) | bevel(sharp, 0.05, segs=2))
+  | smooth(32) | mat("zil_blue", color=(0.26, 0.54, 0.78), metallic=0.08, roughness=0.28)
+
+# Rear wooden cargo tailgate with 3 vertical dark steel stake ribs + top rim cap
+_tg_rib = box(0.06, 0.10, 0.68)
+trunk_lid = box(2.24, 0.08, 0.68, at=(0, -3.28, 1.18)) | bevel(sharp, 0.012, segs=1)
+  | add(_tg_rib | move(-0.76, -3.29, 1.18))
+  | add(_tg_rib | move( 0.00, -3.29, 1.18))
+  | add(_tg_rib | move( 0.76, -3.29, 1.18))
+  | add(box(2.26, 0.10, 0.045, at=(0, -3.28, 1.53)))
+  | smooth(24) | mat("wood_bed", color=(0.46, 0.34, 0.22), metallic=0.0, roughness=0.82)
+
+# ---- 4. Strictly Single-Sided Opening Cab Doors ----
+_d_win_l = box(0.42, 0.78, 0.52, at=(-0.92, 0.76, 1.68))
+door_left = box(0.12, 0.96, 1.32, at=(-0.93, 0.78, 1.34))
+  | cut(_d_win_l)
+  | smooth(28) | mat("zil_blue", color=(0.26, 0.54, 0.78), metallic=0.08, roughness=0.28)
+
+_d_win_r = box(0.42, 0.78, 0.52, at=(0.92, 0.76, 1.68))
+door_right = box(0.12, 0.96, 1.32, at=(0.93, 0.78, 1.34))
+  | cut(_d_win_r)
+  | smooth(28) | mat("zil_blue", color=(0.26, 0.54, 0.78), metallic=0.08, roughness=0.28)
+
+door_left_glass = box(0.012, 0.76, 0.50, at=(-0.92, 0.76, 1.68))
+  | smooth(16) | mat("glass", color=(0.64, 0.80, 0.88), alpha=0.38)
+door_right_glass = box(0.012, 0.76, 0.50, at=(0.92, 0.76, 1.68))
+  | smooth(16) | mat("glass", color=(0.64, 0.80, 0.88), alpha=0.38)
+
+_hdl = box(0.032, 0.14, 0.028) | bevel(sharp, 0.005, segs=1)
+door_left_chrome = _hdl | move(-1.005, 0.44, 1.18) | smooth(24) | mat("chrome", color=(0.9, 0.92, 0.94), metallic=0.9, roughness=0.12)
+door_right_chrome = _hdl | move(1.005, 0.44, 1.18) | smooth(24) | mat("chrome", color=(0.9, 0.92, 0.94), metallic=0.9, roughness=0.12)
+
+# ---- 5. Classic ZIL Grille, Headlight Bezels, Wipers, Roof Marker Lamps, Arch Flares & Steel Bed Trim ----
+grille_black = box(1.12, 0.08, 0.50, at=(0, 3.22, 0.96))
+  | smooth(16) | mat("grille_black", color=(0.06, 0.06, 0.07), metallic=0.1, roughness=0.72)
+
+_g_bar = box(1.08, 0.035, 0.045)
+_hl_ring = cyl(0.125, 0.045, segs=22, axis=y) | cut(cyl(0.095, 0.08, segs=22, axis=y))
+_stake_rib = box(0.06, 0.065, 0.78)
+chrome_trim = box(1.16, 0.040, 0.52, at=(0, 3.265, 0.96)) | cut(box(1.06, 0.08, 0.42, at=(0, 3.265, 0.96)))
+  | add(_g_bar, at=[(0, 3.268, 0.80 + i * 0.105) for i in range(4)])
+  | add(_hl_ring, at=[(-0.82, 3.26, 0.84), (0.82, 3.26, 0.84)])
+  | add(box(0.026, 0.04, 0.48, at=(0, 3.27, 0.96)))
+  | add(box(0.28, 0.03, 0.04, at=(0, -3.32, 0.96)))
+  | add(box(0.04, 0.16, 0.04, at=(-0.60, 1.44, 1.45)))
+  | add(box(0.04, 0.16, 0.04, at=( 0.60, 1.44, 1.45)))
+  | smooth(28) | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+
+bumper_front = box(2.36, 0.19, 0.22, at=(0, 3.32, 0.44)) | bevel(sharp, 0.018, segs=1)
+  | add(box(0.18, 0.22, 0.26, at=(-0.56, 3.34, 0.44)))
+  | add(box(0.18, 0.22, 0.26, at=( 0.56, 3.34, 0.44)))
+  | smooth(24) | mat("steel_dark", color=(0.18, 0.20, 0.22), metallic=0.55, roughness=0.42)
+bumper_rear = box(2.16, 0.15, 0.18, at=(0, -3.26, 0.52)) | bevel(sharp, 0.014, segs=1)
+  | smooth(24) | mat("steel_dark", color=(0.18, 0.20, 0.22), metallic=0.55, roughness=0.42)
+
+# Fuel tank, mudflaps, wheel-arch flares, dual windshield wipers, cargo bed steel stake ribs & top rail
+_tank = cyl(0.22, 0.92, segs=18, axis=y, at=(-0.86, -0.45, 0.52))
+_mud = box(0.46, 0.025, 0.46)
+_wiper = box(0.42, 0.022, 0.024) | rot(0, 0, 28)
+_arch_lip_l = (cyl(arch_r + 0.04, 0.09, segs=26, axis=x) | cut(cyl(arch_r - 0.01, 0.14, segs=26, axis=x)))
+  | cut(box(0.3, 1.3, 0.65, at=(0, 0, -0.35)))
+  | move(-1.17, front_axle_y, wheel_center_z)
+_arch_lip_r = _arch_lip_l | mirror(x)
+rubber_trim = _tank
+  | add(_mud | move(-0.96, -2.18, 0.24))
+  | add(_mud | move( 0.96, -2.18, 0.24))
+  | add(_arch_lip_l)
+  | add(_arch_lip_r)
+  | add(_wiper | move(-0.32, 1.40, 1.49))
+  | add(_wiper | move( 0.34, 1.40, 1.49))
+  | add(box(0.50, 0.02, 0.12, at=(0, 3.42, 0.44)))
+  | add(box(1.58, 0.04, 0.04, at=(0, 1.40, 1.44)))
+  | add(box(1.58, 0.04, 0.04, at=(0, 1.34, 1.99)))
+  | add(box(0.05, 0.04, 0.56, at=(-0.78, 1.37, 1.72)))
+  | add(box(0.05, 0.04, 0.56, at=( 0.78, 1.37, 1.72)))
+  | add(_stake_rib, at=[(-1.16, -0.22 - i * 0.94, 1.18) for i in range(4)])
+  | add(_stake_rib, at=[( 1.16, -0.22 - i * 0.94, 1.18) for i in range(4)])
+  | add(box(0.11, 3.32, 0.045, at=(-1.11, -1.65, 1.56)))
+  | add(box(0.11, 3.32, 0.045, at=( 1.11, -1.65, 1.56)))
+  | add(box(2.32, 0.11, 0.045, at=(0.00, -0.05, 1.66)))
+  | smooth(24) | mat("rubber_black", color=(0.10, 0.10, 0.11), metallic=0.05, roughness=0.76)
+
+# Front turn signals + 3 iconic Soviet amber cab roof clearance lights!
+_sig = cyl(0.052, 0.045, segs=14, axis=y)
+_roof_lamp = box(0.08, 0.10, 0.06) | bevel(sharp, 0.015, segs=2)
+front_signals = (_sig | move(-0.82, 3.26, 1.04)) | add(_sig | move(0.82, 3.26, 1.04))
+  | add(_roof_lamp | move(-0.24, 1.14, 2.24))
+  | add(_roof_lamp | move( 0.00, 1.14, 2.24))
+  | add(_roof_lamp | move( 0.24, 1.14, 2.24))
+  | smooth(20) | mat("amber", color=(0.95, 0.46, 0.05), metallic=0.04, roughness=0.18)
+
+glass = box(1.52, 0.018, 0.56, at=(0, 1.38, 1.72))
+  | add(box(1.12, 0.018, 0.36, at=(0, 0.02, 1.68)))
+  | smooth(16) | mat("glass", color=(0.64, 0.80, 0.88), alpha=0.38)
+
+# ---- 6. Hollow Wooden High-Sided Cargo Bed (trunk_bay) + Front Engine Bay + Spare Wheel ----
+_bed_floor = box(2.30, 3.30, 0.12, at=(0, -1.65, 0.78))
+_bed_front = box(2.30, 0.10, 0.84, at=(0, -0.05, 1.24))
+_bed_side_l = box(0.10, 3.30, 0.72, at=(-1.10, -1.65, 1.18))
+_bed_side_r = box(0.10, 3.30, 0.72, at=(1.10, -1.65, 1.18))
+trunk_bay = _bed_floor | add(_bed_front) | add(_bed_side_l) | add(_bed_side_r)
+  | smooth(16) | mat("wood_bed", color=(0.46, 0.34, 0.22), metallic=0.0, roughness=0.82)
+
+engine_bay = box(1.08, 1.56, 0.06, at=(0, 2.34, 0.60))
+  | add(box(1.10, 0.08, 0.70, at=(0, 1.54, 0.96)))
+  | add(box(1.10, 0.08, 0.62, at=(0, 3.12, 0.92)))
+  | add(box(0.06, 1.56, 0.66, at=(-0.53, 2.34, 0.94)))
+  | add(box(0.06, 1.56, 0.66, at=( 0.53, 2.34, 0.94)))
+  | smooth(20) | mat("engine_bay", color=(0.14, 0.15, 0.16), metallic=0.25, roughness=0.64)
+
+engine_bay_details = box(0.76, 0.10, 0.50, at=(0, 2.98, 0.92))
+  | add(cyl(0.18, 0.12, segs=18, axis=y, at=(0, 2.86, 0.94)))
+  | add(box(0.32, 0.24, 0.26, at=(0.34, 2.02, 0.80)) | bevel(sharp, 0.01, segs=1))
+  | add(cyl(0.16, 0.22, segs=16, at=(-0.32, 2.18, 1.06)))
+  | smooth(24) | mat("engine_details", color=(0.28, 0.30, 0.34), metallic=0.48, roughness=0.44)
+
+spare_wheel = cyl(0.44, 0.24, segs=22, at=(0.0, -2.18, 0.42))
+  | smooth(28) | mat("rubber_spare", color=(0.12, 0.12, 0.13), metallic=0.08, roughness=0.78)
+
+# ---- 7. Flush Swappable Lights ----
+hl_body = cyl(0.105, 0.068, segs=20, axis=y) | cut(cyl(0.090, 0.05, segs=20, axis=y, at=(0, 0.022, 0)))
+  | smooth(28) | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+hl_lens = cyl(0.088, 0.022, segs=20, axis=y, at=(0, 0.028, 0))
+  | smooth(28) | mat("headlight", color=(1.0, 0.94, 0.78), metallic=0.08, roughness=0.08)
+
+tl_body = cyl(0.082, 0.052, segs=18, axis=y) | cut(cyl(0.068, 0.04, segs=18, axis=y, at=(0, -0.016, 0)))
+  | smooth(22) | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+tl_lens = cyl(0.065, 0.020, segs=18, axis=y, at=(0, -0.022, 0))
+  | smooth(22) | mat("taillight_red", color=(0.92, 0.10, 0.06), metallic=0.05, roughness=0.18)
+
+dashboard = box(1.58, 0.24, 0.18, at=(0, 1.20, 1.28)) | mat("dash_black", color=(0.12, 0.12, 0.13))
+seats = box(1.48, 0.52, 0.44, at=(0, 0.42, 0.96)) | mat("seat_vinyl", color=(0.35, 0.26, 0.18))
+
+
+_tire_prof = [
+    (0.2520, -0.1570),
+    (0.3600, -0.1830),
+    (0.4420, -0.1750),
+    (0.4700, -0.0840),
+    (0.4640, 0.0),
+    (0.4700, 0.0840),
+    (0.4420, 0.1750),
+    (0.3600, 0.1830),
+    (0.2520, 0.1570),
+    (0.2480, 0.0),
+    (0.2520, -0.1570),
+]
+tire_proto = revolve(_tire_prof, segs=30) | rot(0, 90, 0) | smooth(36)
+  | mat("rubber", color=(0.10, 0.11, 0.12), metallic=0.0, roughness=0.84)
+
+_rim_prof = [
+    (0.0, 0.015),
+    (0.1550, 0.015),
+    (0.1800, 0.0875),
+    (0.2300, 0.1015),
+    (0.2500, 0.1260),
+    (0.2500, -0.1190),
+    (0.2125, -0.0875),
+    (0.1550, -0.015),
+    (0.0, -0.015),
+]
+_vent = box(0.016, 0.038, 0.2012)
+rim_proto = revolve(_rim_prof, segs=28)
+  | cut([_vent | move(0.2000, 0, 0) | rot(0, 0, i * 30) for i in range(12)])
+  | rot(0, 90, 0)
+  | smooth(32)
+  | mat("rim", color=(0.24, 0.26, 0.28), metallic=0.35, roughness=0.34)
+
+_cap_prof = [
+    (0.0, 0.1435),
+    (0.0630, 0.1365),
+    (0.1120, 0.1085),
+    (0.1400, 0.0630),
+    (0.1400, 0.0315),
+    (0.0, 0.0315),
+]
+hubcap_proto = revolve(_cap_prof, segs=22) | rot(0, 90, 0) | smooth(36)
+  | mat("chrome", color=(0.86, 0.88, 0.90), metallic=0.88, roughness=0.14)
+
+
+wheels_tire = inst(tire_proto, at=[(-0.96, front_axle_y, wheel_center_z), (0.96, front_axle_y, wheel_center_z), (-0.96, rear_axle_y, wheel_center_z), (0.96, rear_axle_y, wheel_center_z)])
+wheels_rim = inst(rim_proto, at=[(-0.96, front_axle_y, wheel_center_z), (0.96, front_axle_y, wheel_center_z), (-0.96, rear_axle_y, wheel_center_z), (0.96, rear_axle_y, wheel_center_z)], rot=[(0, 0, 180), (0, 0, 0), (0, 0, 180), (0, 0, 0)])
+wheels_hubcap = inst(hubcap_proto, at=[(-0.96, front_axle_y, wheel_center_z), (0.96, front_axle_y, wheel_center_z), (-0.96, rear_axle_y, wheel_center_z), (0.96, rear_axle_y, wheel_center_z)], rot=[(0, 0, 180), (0, 0, 0), (0, 0, 180), (0, 0, 0)])

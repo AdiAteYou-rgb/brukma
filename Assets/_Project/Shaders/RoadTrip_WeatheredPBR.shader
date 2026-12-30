@@ -42,6 +42,9 @@ Shader "RoadTrip/URP_WeatheredPBR"
 
         _ClearCoatMask ("Clear Coat", Range(0, 1)) = 0.0
         _ClearCoatSmoothness ("Clear Coat Smoothness", Range(0, 1)) = 0.85
+
+        _TreeWindBend ("Tree Wind Bend", Range(0, 1)) = 0.0
+        _TreeWindHeight ("Tree Wind Reference Height", Float) = 5.5
     }
 
     SubShader
@@ -87,7 +90,11 @@ Shader "RoadTrip/URP_WeatheredPBR"
             float _EmissionStrength;
             float _ClearCoatMask;
             float _ClearCoatSmoothness;
+            float _TreeWindBend;
+            float _TreeWindHeight;
         CBUFFER_END
+
+        #include "RoadTripWind.hlsl"
 
         TEXTURE2D(_BaseMap);        SAMPLER(sampler_BaseMap);
         TEXTURE2D(_BumpMap);        SAMPLER(sampler_BumpMap);
@@ -156,11 +163,13 @@ Shader "RoadTrip/URP_WeatheredPBR"
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-                VertexPositionInputs posInputs = GetVertexPositionInputs(input.positionOS.xyz);
+                float3 displacedOS = RoadTripApplyTreeBend(input.positionOS.xyz, _TreeWindBend, _TreeWindHeight);
+                VertexPositionInputs posInputs = GetVertexPositionInputs(displacedOS);
                 VertexNormalInputs normInputs = GetVertexNormalInputs(input.normalOS, input.tangentOS);
 
                 output.positionCS = posInputs.positionCS;
                 output.positionWS = posInputs.positionWS;
+                // Keep object-space triplanar coordinates un-displaced so bark texture never swims during wind bend!
                 output.positionOS = input.positionOS.xyz;
                 output.normalWS = normInputs.normalWS;
                 output.normalOS = input.normalOS;
@@ -387,7 +396,8 @@ Shader "RoadTrip/URP_WeatheredPBR"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
 
-                float3 posWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 displacedOS = RoadTripApplyTreeBend(input.positionOS.xyz, _TreeWindBend, _TreeWindHeight);
+                float3 posWS = TransformObjectToWorld(displacedOS);
                 float3 normWS = TransformObjectToWorldNormal(input.normalOS);
 
                 #if _CASTING_PUNCTUAL_LIGHT_SHADOW
@@ -443,7 +453,8 @@ Shader "RoadTrip/URP_WeatheredPBR"
             {
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                float3 displacedOS = RoadTripApplyTreeBend(input.positionOS.xyz, _TreeWindBend, _TreeWindHeight);
+                output.positionCS = TransformObjectToHClip(displacedOS);
                 return output;
             }
 
@@ -488,7 +499,8 @@ Shader "RoadTrip/URP_WeatheredPBR"
             {
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                float3 displacedOS = RoadTripApplyTreeBend(input.positionOS.xyz, _TreeWindBend, _TreeWindHeight);
+                output.positionCS = TransformObjectToHClip(displacedOS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 return output;
             }

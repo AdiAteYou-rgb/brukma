@@ -36,6 +36,7 @@ namespace RoadTrip.Editor
             public Texture2D WaterRipplesN;
             public Texture2D DesertFoliageAlpha;
             public Texture2D DesertFernAlpha;
+            public Texture2D DesertGrassAlpha;
             public Texture2D RadiatorFinsA, RadiatorFinsN;
             public Texture2D SoftParticle;
         }
@@ -87,9 +88,10 @@ namespace RoadTrip.Editor
             GenerateRadiatorFins(set, forceOverwrite);
             GenerateWaterMaps(set, forceOverwrite);
 
-            // 11. Alpha-masked Foliage & Fern cards + Soft Dust Particle
+            // 11. Alpha-masked Foliage, Fern & Grass cards + Soft Dust Particle
             GenerateDesertFoliageAlpha(set, forceOverwrite);
             GenerateDesertFernAlpha(set, forceOverwrite);
+            GenerateDesertGrassAlpha(set, forceOverwrite);
             GenerateSoftParticle(set, forceOverwrite);
 
             AssetDatabase.SaveAssets();
@@ -816,6 +818,57 @@ namespace RoadTrip.Editor
 
             BleedAlphaColors(cols, s, 4);
             set.DesertFernAlpha = SaveAndImport("T_DesertFern_Alpha", s, cols, false, true, true, overwrite);
+        }
+
+        public static Texture2D GenerateGrassTextureIfMissing(bool forceOverwrite = false)
+        {
+            if (!Directory.Exists(OutputDir)) Directory.CreateDirectory(OutputDir);
+            var set = new TextureSet();
+            GenerateDesertGrassAlpha(set, forceOverwrite);
+            AssetDatabase.SaveAssets();
+            return set.DesertGrassAlpha;
+        }
+
+        private static void GenerateDesertGrassAlpha(TextureSet set, bool overwrite)
+        {
+            const int s = 512;
+            var cols = new Color[s * s];
+            for (int i = 0; i < cols.Length; i++) cols[i] = new Color(0.42f, 0.44f, 0.22f, 0f);
+
+            var rng = new System.Random(7331);
+            // Draw 18 gracefully arched desert/steppe grass blades rising from the bottom base.
+            int blades = 18;
+            for (int b = 0; b < blades; b++)
+            {
+                float rootX = 0.14f + (b / (float)(blades - 1)) * 0.72f + ((float)rng.NextDouble() - 0.5f) * 0.045f;
+                float height = 0.44f + (float)rng.NextDouble() * 0.48f;
+                // Outer blades arch wider outward for a lush natural bunchgrass silhouette.
+                float distFromMid = (rootX - 0.5f) * 2f;
+                float lean = distFromMid * (0.16f + (float)rng.NextDouble() * 0.14f) + ((float)rng.NextDouble() - 0.5f) * 0.12f;
+                float baseWidth = 0.015f + (float)rng.NextDouble() * 0.010f;
+                float dryMix = (float)rng.NextDouble();
+
+                Color rootCol = Color.Lerp(new Color(0.24f, 0.28f, 0.11f, 1f), new Color(0.32f, 0.29f, 0.14f, 1f), dryMix);
+                Color midCol = Color.Lerp(new Color(0.42f, 0.47f, 0.19f, 1f), new Color(0.56f, 0.49f, 0.23f, 1f), dryMix);
+                Color tipCol = Color.Lerp(new Color(0.64f, 0.61f, 0.28f, 1f), new Color(0.76f, 0.64f, 0.34f, 1f), dryMix * 0.85f);
+
+                const int segs = 14;
+                Vector2 prev = new Vector2(rootX, 0.01f);
+                for (int k = 1; k <= segs; k++)
+                {
+                    float t = k / (float)segs;
+                    float x = rootX + lean * (t * t) * 1.15f;
+                    float y = 0.01f + height * (t - t * t * 0.08f);
+                    Vector2 cur = new Vector2(x, y);
+                    float w = baseWidth * Mathf.Lerp(1.0f, 0.14f, t * t);
+                    Color segCol = t < 0.5f ? Color.Lerp(rootCol, midCol, t * 2f) : Color.Lerp(midCol, tipCol, (t - 0.5f) * 2f);
+                    DrawSegment(cols, s, prev, cur, w, segCol);
+                    prev = cur;
+                }
+            }
+
+            BleedAlphaColors(cols, s, 4);
+            set.DesertGrassAlpha = SaveAndImport("T_DesertGrass_Alpha", s, cols, false, true, true, overwrite);
         }
 
         private static void GenerateSoftParticle(TextureSet set, bool overwrite)

@@ -246,17 +246,61 @@ namespace RoadTrip.World
             float stepped = Mathf.Floor(scaled) / 5f + DeterministicNoise.SmoothStep01(0.65f, 0.95f, scaled - Mathf.Floor(scaled)) * 0.2f;
             float mesaH = Mathf.Max(0f, (stepped - 0.28f) * _profile.MesaHeight) * mesaMask;
 
-            // Flatten around the starter garage & spawn apron so parked cars & workbench sit cleanly.
+            // Flatten around the starter garage, showcase lineup, Minol station, & abandoned garage apron so everything sits cleanly.
             float flatten = DeterministicNoise.SmoothStep01(_profile.CorridorClearWidth, _profile.TerrainBlendEndWidth, absD);
-            double starterMinZ = _profile.StarterStartZ - 8.0;
-            double starterMaxZ = _profile.StarterStartZ + _profile.StarterFlatLength * 0.72;
+            double starterMinZ = _profile.StarterStartZ - 10.0;
+            double starterMaxZ = Math.Max(_profile.StarterStartZ + _profile.StarterFlatLength * 0.72, 48.0);
             if (wz > starterMinZ - 26.0 && wz < starterMaxZ + 26.0)
             {
-                float dX = Mathf.Abs((float)wx) - 18f;
+                float dX = Mathf.Abs((float)wx) - 38f;
                 float dZ = Mathf.Max((float)(starterMinZ - wz), (float)(wz - starterMaxZ));
                 float spawnDist = Mathf.Max(dX, dZ);
                 float spawnClear = Mathf.Clamp01(spawnDist / 26f);
                 flatten = Mathf.Min(flatten, spawnClear);
+            }
+
+            // Deterministic pad flattening for every procedural Gas Station and Abandoned Building along the highway.
+            EncounterDatabase encDb = _profile.EncounterDatabase;
+            if (encDb != null && sample.ArcLength > 0.0)
+            {
+                float chunkLen = Mathf.Max(1f, _profile.ChunkLength);
+                int approxChunk = Mathf.FloorToInt((float)(sample.ArcLength / chunkLen));
+                for (int ci = Mathf.Max(1, approxChunk - 1); ci <= approxChunk + 1; ci++)
+                {
+                    float sInChunk = (float)(sample.ArcLength - ci * (double)chunkLen);
+                    if (RoadEncounterSpawner.IsGasStationChunk(ci, encDb))
+                    {
+                        float dsPad = Mathf.Abs(sInChunk - chunkLen * 0.5f) - 16f;
+                        float ddPad = Mathf.Abs(lateralDist - (roadHalfW + 14.5f)) - 14f;
+                        float dist = Mathf.Max(dsPad, ddPad);
+                        if (dist < 14f)
+                        {
+                            flatten = Mathf.Min(flatten, DeterministicNoise.SmoothStep01(0f, 14f, dist));
+                        }
+                    }
+                    else if (RoadEncounterSpawner.IsAbandonedBuildingChunk(ci, _seed, chunkLen, encDb, out float bSide, out float bS))
+                    {
+                        float dsPad = Mathf.Abs(sInChunk - bS) - 9f;
+                        float ddPad = Mathf.Abs(lateralDist - bSide * (roadHalfW + 13.5f)) - 9f;
+                        float dist = Mathf.Max(dsPad, ddPad);
+                        if (dist < 12f)
+                        {
+                            flatten = Mathf.Min(flatten, DeterministicNoise.SmoothStep01(0f, 12f, dist));
+                        }
+                    }
+                }
+            }
+
+            // Branching side road / bypass loop / dirt spur carving & POI pad flattening.
+            float branchShoulderBoost = 0f;
+            float branchRecessY = 0f;
+            bool onBranchSurface = false;
+            if (_profile.EnableBranchRoads && sample.ArcLength > 10.0)
+            {
+                RoadBranchSystem.EvaluateTerrainModification(
+                    _seed, _profile, sample.ArcLength, lateralDist,
+                    out float branchFlatten, out branchShoulderBoost, out branchRecessY, out onBranchSurface);
+                flatten = Mathf.Min(flatten, branchFlatten);
             }
 
             // Scenic canyon backstop cliff rising smoothly behind the starter garage.
@@ -294,9 +338,15 @@ namespace RoadTrip.World
                 y = ditchReturn + rawOffset;
             }
 
+            if (onBranchSurface && absD > roadHalfW)
+            {
+                y -= branchRecessY;
+            }
+
             // Vertex splat weights for RoadTrip_DesertSplat.shader:
             // R = mud/wet gravel patch, G = cavity/AO, B = road shoulder mask, A = relative height above road.
             float shoulder = 1f - DeterministicNoise.SmoothStep01(roadHalfW + 0.2f, roadHalfW + shoulderW + 4.5f, absD);
+            shoulder = Mathf.Max(shoulder, branchShoulderBoost);
             float patchNoise = DeterministicNoise.Perlin2D(wx * 0.045, wz * 0.045, _seed + 97);
             float ao = Mathf.Clamp01(1f - Mathf.Abs(patchNoise - 0.5f) * 0.45f);
             float relAboveRoad = Mathf.Max(0f, y - (float)sample.Y);

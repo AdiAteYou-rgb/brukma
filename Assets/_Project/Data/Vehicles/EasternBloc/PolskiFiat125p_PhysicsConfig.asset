@@ -25,14 +25,14 @@ MonoBehaviour:
   reverseGearRatio: -3.6
   finalDriveRatio: 3.7
   drivetrainEfficiency: 0.88
-  maxBrakeTorquePerWheel: 950
-  handbrakeTorquePerWheel: 1400
+  maxBrakeTorquePerWheel: 620
+  handbrakeTorquePerWheel: 950
   restLength: 0.3
   maxTravel: 0.22
   wheelRadius: 0.305
   wheelWidth: 0.176
   springStiffness: 24638.299
-  damperStiffness: 2250
+  damperStiffness: 2297.3684
   antiRollStiffness: 6200
   maxSuspensionForce: 24000
   baseGrip: 1.05

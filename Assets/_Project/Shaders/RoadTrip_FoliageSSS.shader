@@ -13,6 +13,9 @@ Shader "RoadTrip/URP_FoliageSSS"
 
         _WindSpeed ("Wind Speed", Range(0, 4)) = 1.15
         _WindStrength ("Wind Sway Amplitude", Range(0, 0.35)) = 0.065
+        _TreeWindBend ("Synchronized Tree Trunk Bend", Range(0, 1)) = 0.0
+        _TreeWindHeight ("Tree Wind Reference Height", Float) = 5.5
+        _GrassWindWave ("Grass/Fern Wind Wave", Range(0, 2)) = 0.0
         _Smoothness ("Leaf Smoothness", Range(0, 1)) = 0.22
     }
 
@@ -38,20 +41,36 @@ Shader "RoadTrip/URP_FoliageSSS"
             float4 _GroundBounceColor;
             float _WindSpeed;
             float _WindStrength;
+            float _TreeWindBend;
+            float _TreeWindHeight;
+            float _GrassWindWave;
             float _Smoothness;
         CBUFFER_END
+
+        #include "RoadTripWind.hlsl"
 
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
 
         float3 ApplyWind(float3 posOS, float3 posWS, float weight)
         {
-            float t = _Time.y * _WindSpeed;
+            // Synchronize canopy bend identically with bark trunks!
+            float3 bentOS = RoadTripApplyTreeBend(posOS, _TreeWindBend, _TreeWindHeight);
+
+            if (_GrassWindWave > 0.001)
+            {
+                return RoadTripApplyGrassSway(bentOS, posWS, weight, _GrassWindWave, _WindStrength);
+            }
+
+            float gStr = (_RoadTripWindParams.y > 0.0001) ? _RoadTripWindParams.y : 0.45;
+            float t = (_RoadTripWindParams.y > 0.0001) ? (_RoadTripWindParams.x * _WindSpeed) : (_Time.y * _WindSpeed);
+            float fScale = (_RoadTripWindParams.y > 0.0001) ? _RoadTripWindParams.w : 1.0;
             float phase = posWS.x * 0.45 + posWS.z * 0.37 + posWS.y * 0.6;
             float swayX = sin(t + phase) * 0.7 + sin(t * 2.1 + phase * 1.6) * 0.3;
             float swayZ = cos(t * 0.85 + phase * 1.3) * 0.6;
-            posOS.x += swayX * _WindStrength * weight;
-            posOS.z += swayZ * _WindStrength * 0.65 * weight;
-            return posOS;
+            float flutter = _WindStrength * fScale * (0.55 + gStr * 0.75) * weight;
+            bentOS.x += swayX * flutter;
+            bentOS.z += swayZ * flutter * 0.65;
+            return bentOS;
         }
         ENDHLSL
 

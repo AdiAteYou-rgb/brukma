@@ -143,14 +143,20 @@ namespace RoadTrip.World
                 }
             }
 
-            // 4) Roadside Marker Posts (with BoxCollider).
+            // 4) Roadside Marker Posts (with BoxCollider, cleared at branch junctions!).
             if (profile.MarkerPostMaterial != null)
             {
-                BuildMarkerPosts(chunkIndex, samples, profile, startState, root.transform, ownedMeshes, includeColliders, isEditorPreview);
+                BuildMarkerPosts(chunkIndex, spline, samples, profile, startState, root.transform, ownedMeshes, includeColliders, isEditorPreview);
             }
 
-            // 5) Poisson-scattered Fractal Desert Trees (with trunk CapsuleCollider).
-            var treePositionsLocal = new List<Vector3>(16);
+            // 4b) Branching Side Roads (The Long Drive style bypass loops, dirt spurs, turnaround pads & signposts).
+            if (chunkIndex >= 0 && profile.EnableBranchRoads)
+            {
+                BuildBranchRoads(chunkIndex, spline, profile, startState, root.transform, ownedMeshes, includeColliders, isEditorPreview);
+            }
+
+            // 5) Poisson-scattered Fractal & Multi-Species Desert Trees (with trunk CapsuleCollider).
+            var treePositionsLocal = new List<Vector3>(24);
             if (profile.TreeMeshes != null && profile.TreeMeshes.Length > 0 && profile.MaxTreesPerChunk > 0)
             {
                 BuildTrees(chunkIndex, spline, profile, startState, root.transform, includeColliders, isEditorPreview, treePositionsLocal);
@@ -178,16 +184,36 @@ namespace RoadTrip.World
                 }
             }
 
+            // 7b) Combined Swaying Desert Grass Tufts (1 draw call, GPU wind wave animation!).
+            if (profile.GrassMeshes != null && profile.GrassMeshes.Length > 0 && profile.MaxGrassPerChunk > 0 && profile.GrassMaterial != null)
+            {
+                Mesh grassMesh = BuildCombinedGrassMesh(chunkIndex, spline, profile, startState, isEditorPreview);
+                if (grassMesh != null)
+                {
+                    ownedMeshes.Add(grassMesh);
+                    var grassGo = CreateChild(root.transform, "Grass", isEditorPreview);
+                    grassGo.AddComponent<MeshFilter>().sharedMesh = grassMesh;
+                    var grassMr = grassGo.AddComponent<MeshRenderer>();
+                    grassMr.sharedMaterial = profile.GrassMaterial;
+                    grassMr.shadowCastingMode = ShadowCastingMode.Off;
+                    grassMr.receiveShadows = true;
+                }
+            }
+
             // 8) Volumetric sunbeams slanting from scene sun across scenic tree clusters.
             if (chunkIndex >= 0 && profile.ShaftConeMesh != null && profile.VolumetricSunbeamMaterial != null && profile.SunbeamsPerChunk > 0 && treePositionsLocal.Count > 0)
             {
                 BuildSunbeams(chunkIndex, spline, profile, root.transform, treePositionsLocal, isEditorPreview);
             }
 
-            // 9) Deterministic Gas Stations, Abandoned Eastern Bloc Cars & Roadside Salvage Encounters.
+            // 9) Deterministic Gas Stations, Abandoned Eastern Bloc Cars, Roadside Salvage & Branch POIs.
             if (chunkIndex > 0 && profile.EncounterDatabase != null)
             {
                 RoadEncounterSpawner.SpawnForChunk(chunkIndex, spline, profile, startState, root.transform, isEditorPreview);
+                if (profile.EnableBranchRoads)
+                {
+                    RoadEncounterSpawner.SpawnBranchEncounters(chunkIndex, spline, profile, startState, root.transform, isEditorPreview);
+                }
             }
 
             _ = anchorDoubleOffset;
@@ -497,6 +523,7 @@ namespace RoadTrip.World
 
         private static void BuildMarkerPosts(
             int chunkIndex,
+            RoadSplineChain spline,
             RoadSample[] samples,
             InfiniteRoadProfile profile,
             RoadBoundaryState start,
@@ -532,6 +559,10 @@ namespace RoadTrip.World
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float d = side * lateral;
+                    if (profile.EnableBranchRoads && RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, arc, d, 5.5f))
+                    {
+                        continue;
+                    }
                     Vector3 pos = RoadPointLocal(s, d, -0.05f, start);
                     var post = CreateChild(postsGroup.transform, $"Post_{(side < 0 ? "L" : "R")}_{Mathf.RoundToInt((float)arc)}", isEditorPreview);
                     post.transform.localPosition = pos;
@@ -595,13 +626,16 @@ namespace RoadTrip.World
             Rect bounds = new Rect(2f, -maxLat, Mathf.Max(4f, len - 4f), maxLat * 2f);
             bool hasStation = RoadEncounterSpawner.IsGasStationChunk(chunkIndex, profile.EncounterDatabase);
             float stationMidS = len * 0.5f;
+            bool hasBuilding = RoadEncounterSpawner.IsAbandonedBuildingChunk(chunkIndex, spline.Seed, len, profile.EncounterDatabase, out float bSide, out float bS);
             var pts = RuntimePoissonDiskSampler.Sample(bounds, profile.TreeMinRadius, 18, rng, pt =>
             {
                 float absD = Mathf.Abs(pt.y);
                 if (absD < minLat) return false;
-                if (chunkIndex == 0 && pt.x < 44f && absD < 18f) return false;
+                if (chunkIndex == 0 && pt.x < 74f && absD < 38f) return false;
                 if (chunkIndex == -1 && pt.x > len - 22f && absD < 18f) return false;
-                if (hasStation && pt.y > 0f && Mathf.Abs(pt.x - stationMidS) < 22f && pt.y < profile.RoadHalfWidth + 26f) return false;
+                if (hasStation && pt.y > 0f && Mathf.Abs(pt.x - stationMidS) < 28f && pt.y < profile.RoadHalfWidth + 36f) return false;
+                if (hasBuilding && pt.y * bSide > 0f && Mathf.Abs(pt.x - bS) < 16f && absD < profile.RoadHalfWidth + 28f) return false;
+                if (profile.EnableBranchRoads && RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, start.ArcLength + pt.x, pt.y, 4.8f)) return false;
                 return true;
             });
 
@@ -617,12 +651,16 @@ namespace RoadTrip.World
 
                 double wx = s.X + s.RightHoriz.x * pt.y;
                 double wz = s.Z + s.RightHoriz.z * pt.y;
-                Vector3 localPos = new Vector3((float)(wx - start.X), (float)(y - 0.14f - start.Y), (float)(wz - start.Z));
+                Vector3 localPos = new Vector3((float)(wx - start.X), (float)(y - 0.16f - start.Y), (float)(wz - start.Z));
 
-                float scale = 0.85f + (float)rng.NextDouble() * 0.57f;
+                // Wide organic size variation (saplings to towering desert landmarks)
+                float tSize = (float)rng.NextDouble();
+                float scale = Mathf.Lerp(profile.TreeScaleMin, profile.TreeScaleMax, tSize * tSize * 0.45f + tSize * 0.55f);
+                float scaleXZ = scale * (0.90f + (float)rng.NextDouble() * 0.22f);
+                float scaleY = scale * (0.86f + (float)rng.NextDouble() * 0.30f);
                 var go = CreateChild(treesGroup.transform, $"Tree_{i:00}", isEditorPreview);
                 go.transform.localPosition = localPos;
-                go.transform.localScale = Vector3.one * scale;
+                go.transform.localScale = new Vector3(scaleXZ, scaleY, scaleXZ);
                 go.transform.localRotation = Quaternion.Euler(
                     ((float)rng.NextDouble() - 0.5f) * 5f,
                     (float)rng.NextDouble() * 360f,
@@ -663,13 +701,16 @@ namespace RoadTrip.World
             Rect bounds = new Rect(2f, -maxLat, Mathf.Max(4f, len - 4f), maxLat * 2f);
             bool hasStation = RoadEncounterSpawner.IsGasStationChunk(chunkIndex, profile.EncounterDatabase);
             float stationMidS = len * 0.5f;
+            bool hasBuilding = RoadEncounterSpawner.IsAbandonedBuildingChunk(chunkIndex, spline.Seed, len, profile.EncounterDatabase, out float bSide, out float bS);
             var pts = RuntimePoissonDiskSampler.Sample(bounds, profile.BoulderMinRadius, 18, rng, pt =>
             {
                 float absD = Mathf.Abs(pt.y);
                 if (absD < minLat) return false;
-                if (chunkIndex == 0 && pt.x < 44f && absD < 18f) return false;
+                if (chunkIndex == 0 && pt.x < 74f && absD < 38f) return false;
                 if (chunkIndex == -1 && pt.x > len - 22f && absD < 18f) return false;
-                if (hasStation && pt.y > 0f && Mathf.Abs(pt.x - stationMidS) < 22f && pt.y < profile.RoadHalfWidth + 26f) return false;
+                if (hasStation && pt.y > 0f && Mathf.Abs(pt.x - stationMidS) < 28f && pt.y < profile.RoadHalfWidth + 36f) return false;
+                if (hasBuilding && pt.y * bSide > 0f && Mathf.Abs(pt.x - bS) < 16f && absD < profile.RoadHalfWidth + 28f) return false;
+                if (profile.EnableBranchRoads && RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, start.ArcLength + pt.x, pt.y, 4.2f)) return false;
                 return true;
             });
 
@@ -728,12 +769,18 @@ namespace RoadTrip.World
             float minLat = profile.FernMinLateral;
 
             Rect bounds = new Rect(1.5f, -maxLat, Mathf.Max(3f, len - 3f), maxLat * 2f);
+            bool hasStation = RoadEncounterSpawner.IsGasStationChunk(chunkIndex, profile.EncounterDatabase);
+            float stationMidS = len * 0.5f;
+            bool hasBuilding = RoadEncounterSpawner.IsAbandonedBuildingChunk(chunkIndex, spline.Seed, len, profile.EncounterDatabase, out float bSide, out float bS);
             var pts = RuntimePoissonDiskSampler.Sample(bounds, profile.FernMinRadius, 14, rng, pt =>
             {
                 float absD = Mathf.Abs(pt.y);
                 if (absD < minLat) return false;
-                if (chunkIndex == 0 && pt.x < 42f && absD < 16f) return false;
+                if (chunkIndex == 0 && pt.x < 74f && absD < 38f) return false;
                 if (chunkIndex == -1 && pt.x > len - 22f && absD < 16f) return false;
+                if (hasStation && pt.y > 0f && Mathf.Abs(pt.x - stationMidS) < 28f && pt.y < profile.RoadHalfWidth + 36f) return false;
+                if (hasBuilding && pt.y * bSide > 0f && Mathf.Abs(pt.x - bS) < 16f && absD < profile.RoadHalfWidth + 28f) return false;
+                if (profile.EnableBranchRoads && RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, start.ArcLength + pt.x, pt.y, 2.2f)) return false;
                 return true;
             });
 
@@ -772,9 +819,10 @@ namespace RoadTrip.World
                 double wx = s.X + s.RightHoriz.x * pt.y;
                 double wz = s.Z + s.RightHoriz.z * pt.y;
                 Vector3 pos = new Vector3((float)(wx - start.X), (float)(y - 0.04f - start.Y), (float)(wz - start.Z));
-                float scale = 0.72f + (float)rng.NextDouble() * 0.78f;
+                float scale = Mathf.Lerp(profile.FernScaleMin, profile.FernScaleMax, (float)rng.NextDouble());
+                float scaleY = scale * (0.80f + (float)rng.NextDouble() * 0.45f);
                 Quaternion rot = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f);
-                Matrix4x4 mtx = Matrix4x4.TRS(pos, rot, Vector3.one * scale);
+                Matrix4x4 mtx = Matrix4x4.TRS(pos, rot, new Vector3(scale, scaleY, scale));
 
                 int mIdx = rng.Next(meshCount);
                 Vector3[] sv = srcVerts[mIdx];
@@ -813,6 +861,488 @@ namespace RoadTrip.World
             mesh.SetTriangles(outT, 0);
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        private static Mesh BuildCombinedGrassMesh(
+            int chunkIndex,
+            RoadSplineChain spline,
+            InfiniteRoadProfile profile,
+            RoadBoundaryState start,
+            bool isEditorPreview)
+        {
+            int seed = unchecked((int)DeterministicNoise.Hash(spline.Seed, chunkIndex, 606));
+            var rng = new System.Random(seed);
+            float len = profile.ChunkLength;
+            float maxLat = profile.GrassMaxLateral;
+            float minLat = profile.GrassMinLateral;
+
+            bool hasStation = RoadEncounterSpawner.IsGasStationChunk(chunkIndex, profile.EncounterDatabase);
+            float stationMidS = len * 0.5f;
+            bool hasBuilding = RoadEncounterSpawner.IsAbandonedBuildingChunk(chunkIndex, spline.Seed, len, profile.EncounterDatabase, out float bSide, out float bS);
+
+            // Stratified dual-zone scatter guarantees balanced lush grass along BOTH highway verges AND rolling hills
+            // (eliminating the single-cluster bias of capped Poisson-disk sampling across a huge rect).
+            int totalTarget = Mathf.Max(profile.MaxGrassPerChunk, 260);
+            int vergeTarget = Mathf.RoundToInt(totalTarget * 0.54f);
+            int hillTarget = totalTarget - vergeTarget;
+            var pts = new List<Vector2>(totalTarget);
+
+            // Zone A: Dense roadside verges on BOTH left & right sides (plus near branch edges)
+            int vergeCols = Mathf.Max(8, vergeTarget / 4);
+            float vergeOuter = Mathf.Min(23.5f, maxLat * 0.4f);
+            for (int c = 0; c < vergeCols; c++)
+            {
+                float baseS = (c + 0.5f) * (len / vergeCols);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float s = Mathf.Clamp(baseS + ((float)rng.NextDouble() - 0.5f) * (len / vergeCols * 0.9f), 1.0f, len - 1.0f);
+                        float dMag = Mathf.Lerp(minLat + 0.35f, vergeOuter, Mathf.Pow((float)rng.NextDouble(), 0.72f));
+                        Vector2 pt = new Vector2(s, side * dMag);
+                        if (IsGrassPointValid(pt, chunkIndex, len, spline, profile, start, hasStation, stationMidS, hasBuilding, bSide, bS))
+                        {
+                            pts.Add(pt);
+                        }
+                    }
+                }
+            }
+
+            // Zone B: Rolling desert hillsides on BOTH sides out to maxLat
+            int hillCols = 8;
+            int hillRows = Mathf.Max(4, hillTarget / (hillCols * 2));
+            for (int c = 0; c < hillCols; c++)
+            {
+                float s0 = c * (len / hillCols);
+                float ds = len / hillCols;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    for (int r = 0; r < hillRows; r++)
+                    {
+                        float s = Mathf.Clamp(s0 + (float)rng.NextDouble() * ds, 1.5f, len - 1.5f);
+                        float d0 = Mathf.Lerp(vergeOuter - 2f, maxLat, r / (float)hillRows);
+                        float d1 = Mathf.Lerp(vergeOuter - 2f, maxLat, (r + 1) / (float)hillRows);
+                        float d = Mathf.Lerp(d0, d1, (float)rng.NextDouble());
+                        Vector2 pt = new Vector2(s, side * d);
+                        if (IsGrassPointValid(pt, chunkIndex, len, spline, profile, start, hasStation, stationMidS, hasBuilding, bSide, bS))
+                        {
+                            pts.Add(pt);
+                        }
+                    }
+                }
+            }
+
+            int count = pts.Count;
+            if (count == 0) return null;
+
+            int meshCount = profile.GrassMeshes.Length;
+            var srcVerts = new Vector3[meshCount][];
+            var srcNorms = new Vector3[meshCount][];
+            var srcUvs = new Vector2[meshCount][];
+            var srcCols = new Color[meshCount][];
+            var srcTris = new int[meshCount][];
+            for (int m = 0; m < meshCount; m++)
+            {
+                Mesh gm = profile.GrassMeshes[m];
+                srcVerts[m] = gm.vertices;
+                srcNorms[m] = gm.normals;
+                srcUvs[m] = gm.uv;
+                srcCols[m] = gm.colors;
+                srcTris[m] = gm.triangles;
+            }
+
+            var outV = new List<Vector3>(count * 42);
+            var outN = new List<Vector3>(count * 42);
+            var outUv = new List<Vector2>(count * 42);
+            var outC = new List<Color>(count * 42);
+            var outT = new List<int>(count * 64);
+
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 pt = pts[i];
+                RoadSample s = spline.EvaluateSampleAt(chunkIndex, pt.x);
+                float y = spline.EvaluateTerrainHeight(s, pt.y, out _, out _, out _, out _);
+
+                double wx = s.X + s.RightHoriz.x * pt.y;
+                double wz = s.Z + s.RightHoriz.z * pt.y;
+                Vector3 pos = new Vector3((float)(wx - start.X), (float)(y - 0.05f - start.Y), (float)(wz - start.Z));
+
+                float scale = Mathf.Lerp(profile.GrassScaleMin, profile.GrassScaleMax, (float)rng.NextDouble());
+                float scaleY = scale * (0.78f + (float)rng.NextDouble() * 0.48f);
+                Quaternion rot = Quaternion.Euler(
+                    ((float)rng.NextDouble() - 0.5f) * 8f,
+                    (float)rng.NextDouble() * 360f,
+                    ((float)rng.NextDouble() - 0.5f) * 8f);
+                Matrix4x4 mtx = Matrix4x4.TRS(pos, rot, new Vector3(scale, scaleY, scale));
+
+                int mIdx = rng.Next(meshCount);
+                Vector3[] sv = srcVerts[mIdx];
+                Vector3[] sn = srcNorms[mIdx];
+                Vector2[] suv = srcUvs[mIdx];
+                Color[] sc = srcCols[mIdx];
+                int[] st = srcTris[mIdx];
+
+                int vOffset = outV.Count;
+                for (int k = 0; k < sv.Length; k++)
+                {
+                    outV.Add(mtx.MultiplyPoint3x4(sv[k]));
+                    outN.Add(sn.Length == sv.Length ? (rot * sn[k]) : Vector3.up);
+                    outUv.Add(suv.Length == sv.Length ? suv[k] : Vector2.zero);
+                    outC.Add(sc.Length == sv.Length ? sc[k] : Color.white);
+                }
+
+                for (int k = 0; k < st.Length; k++)
+                {
+                    outT.Add(st[k] + vOffset);
+                }
+            }
+
+            if (outV.Count == 0) return null;
+
+            var mesh = new Mesh
+            {
+                name = $"CombinedGrassMesh_{chunkIndex}",
+                indexFormat = outV.Count > 60000 ? IndexFormat.UInt32 : IndexFormat.UInt16
+            };
+            if (isEditorPreview) mesh.hideFlags = HideFlags.DontSave;
+            mesh.SetVertices(outV);
+            mesh.SetNormals(outN);
+            mesh.SetUVs(0, outUv);
+            mesh.SetColors(outC);
+            mesh.SetTriangles(outT, 0);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        private static bool IsGrassPointValid(
+            Vector2 pt,
+            int chunkIndex,
+            float len,
+            RoadSplineChain spline,
+            InfiniteRoadProfile profile,
+            RoadBoundaryState start,
+            bool hasStation,
+            float stationMidS,
+            bool hasBuilding,
+            float bSide,
+            float bS)
+        {
+            float absD = Mathf.Abs(pt.y);
+            if (absD < profile.GrassMinLateral) return false;
+            if (chunkIndex == 0 && pt.x < 72f && absD < 36f) return false;
+            if (chunkIndex == -1 && pt.x > len - 22f && absD < 14f) return false;
+            if (hasStation && pt.y > 0f && Mathf.Abs(pt.x - stationMidS) < 26f && pt.y < profile.RoadHalfWidth + 34f) return false;
+            if (hasBuilding && pt.y * bSide > 0f && Mathf.Abs(pt.x - bS) < 15f && absD < profile.RoadHalfWidth + 26f) return false;
+            if (profile.EnableBranchRoads && RoadBranchSystem.IsNearAnyBranch(spline.Seed, profile, start.ArcLength + pt.x, pt.y, 1.35f)) return false;
+            return true;
+        }
+
+        private static void BuildBranchRoads(
+            int chunkIndex,
+            RoadSplineChain spline,
+            InfiniteRoadProfile profile,
+            RoadBoundaryState start,
+            Transform chunkRoot,
+            List<Mesh> ownedMeshes,
+            bool includeColliders,
+            bool isEditorPreview)
+        {
+            var branches = RoadBranchSystem.GetBranchesOverlappingChunk(spline.Seed, profile, chunkIndex);
+            if (branches.Count == 0) return;
+
+            float chunkLen = profile.ChunkLength;
+            double cStartArc = start.ArcLength;
+            double cEndArc = cStartArc + chunkLen;
+            var group = CreateChild(chunkRoot, "BranchRoads", isEditorPreview);
+
+            for (int bi = 0; bi < branches.Count; bi++)
+            {
+                RoadBranchSegment b = branches[bi];
+                double segStart = Math.Max(b.StartArc, cStartArc);
+                double segEnd = Math.Min(b.EndArc, cEndArc);
+
+                if (segEnd - segStart > 1.5)
+                {
+                    int steps = Mathf.Max(8, Mathf.CeilToInt((float)((segEnd - segStart) / 3.0)));
+                    var verts = new List<Vector3>((steps + 1) * 5);
+                    var norms = new List<Vector3>((steps + 1) * 5);
+                    var uvs = new List<Vector2>((steps + 1) * 5);
+                    var cols = new List<Color>((steps + 1) * 5);
+                    var tris = new List<int>(steps * 24);
+
+                    var dashVerts = b.IsPaved ? new List<Vector3>(128) : null;
+                    var dashNorms = b.IsPaved ? new List<Vector3>(128) : null;
+                    var dashUvs = b.IsPaved ? new List<Vector2>(128) : null;
+                    var dashCols = b.IsPaved ? new List<Color>(128) : null;
+                    var dashTris = b.IsPaved ? new List<int>(192) : null;
+
+                    float hw = b.HalfWidth;
+                    float crown = b.IsPaved ? 0.035f : 0.025f;
+                    float[] crossF = { -1.16f, -1f, 0f, 1f, 1.16f };
+                    float[] crossY = { -0.22f, 0.0f, crown, 0.0f, -0.22f };
+
+                    Vector3 prevCenter = Vector3.zero;
+                    Vector3 prevRight = Vector3.right;
+                    bool hasPrev = false;
+
+                    for (int k = 0; k <= steps; k++)
+                    {
+                        double arc = segStart + (segEnd - segStart) * (k / (double)steps);
+                        float sLocal = Mathf.Clamp((float)(arc - cStartArc), 0f, chunkLen);
+                        RoadSample s = spline.EvaluateSampleAt(chunkIndex, sLocal);
+                        RoadBranchSystem.EvaluateBranchLateral(b, arc, out float cLat, out float slopeLatPerS, out float blend01);
+
+                        // Blend elevation smoothly from exact main road outer edge at junction to carved terrain height.
+                        float terrainY = spline.EvaluateTerrainHeight(s, cLat, out _, out _, out _, out _);
+                        float mainEdgeY = (float)s.Y + (-Mathf.Sin(s.BankRad) * (b.SideSign * profile.RoadHalfWidth)) - 0.01f;
+                        float distOut = Mathf.Max(0f, Mathf.Abs(cLat) - b.StartLateral);
+                        float juncT = Mathf.Clamp01(distOut / 10f);
+                        float baseY = Mathf.Lerp(mainEdgeY, terrainY + 0.16f, DeterministicNoise.SmoothStep01(0.0f, 1.0f, juncT));
+                        baseY += (b.IsPaved ? 0.03f : 0.025f) * juncT;
+
+                        double wx = s.X + s.RightHoriz.x * cLat;
+                        double wz = s.Z + s.RightHoriz.z * cLat;
+                        Vector3 center = new Vector3((float)(wx - start.X), (float)(baseY - start.Y), (float)(wz - start.Z));
+
+                        Vector3 tangent = (s.Forward + s.RightHoriz * slopeLatPerS);
+                        tangent.y = 0f;
+                        if (tangent.sqrMagnitude < 1e-5f) tangent = s.Forward;
+                        tangent.Normalize();
+                        Vector3 right = new Vector3(tangent.z, 0f, -tangent.x).normalized;
+
+                        float arcV = (float)(arc * 0.125);
+                        for (int ci = 0; ci < 5; ci++)
+                        {
+                            float latOff = crossF[ci] * hw;
+                            float yOff = crossY[ci];
+                            verts.Add(center + right * latOff + Vector3.up * yOff);
+                            norms.Add(Vector3.up);
+                            uvs.Add(new Vector2((crossF[ci] + 1f) * 0.5f, arcV));
+                            float wear = ci == 2 ? 0.16f : (ci == 1 || ci == 3 ? 0.58f : 0.90f);
+                            cols.Add(new Color(wear, 0.90f, b.IsPaved ? 0.35f : 0.85f, 1f));
+                        }
+
+                        if (k > 0)
+                        {
+                            int r0 = (k - 1) * 5;
+                            int r1 = k * 5;
+                            for (int ci = 0; ci < 4; ci++)
+                            {
+                                int a = r0 + ci, bIdx = a + 1, c = r1 + ci, d = c + 1;
+                                tris.Add(a); tris.Add(c); tris.Add(bIdx);
+                                tris.Add(bIdx); tris.Add(c); tris.Add(d);
+                            }
+
+                            if (b.IsPaved && hasPrev && blend01 > 0.18f)
+                            {
+                                double mod = arc % 11.0;
+                                if (mod < 4.5)
+                                {
+                                    int di = dashVerts.Count;
+                                    const float hd = 0.08f;
+                                    const float lift = 0.052f;
+                                    dashVerts.Add(prevCenter - prevRight * hd + Vector3.up * lift);
+                                    dashVerts.Add(prevCenter + prevRight * hd + Vector3.up * lift);
+                                    dashVerts.Add(center - right * hd + Vector3.up * lift);
+                                    dashVerts.Add(center + right * hd + Vector3.up * lift);
+                                    dashNorms.Add(Vector3.up); dashNorms.Add(Vector3.up); dashNorms.Add(Vector3.up); dashNorms.Add(Vector3.up);
+                                    dashUvs.Add(new Vector2(0, 0)); dashUvs.Add(new Vector2(1, 0)); dashUvs.Add(new Vector2(0, 1)); dashUvs.Add(new Vector2(1, 1));
+                                    Color mc = new Color(0.22f, 0.90f, 0.35f, 1f);
+                                    dashCols.Add(mc); dashCols.Add(mc); dashCols.Add(mc); dashCols.Add(mc);
+                                    dashTris.Add(di); dashTris.Add(di + 2); dashTris.Add(di + 1);
+                                    dashTris.Add(di + 1); dashTris.Add(di + 2); dashTris.Add(di + 3);
+                                }
+                            }
+                        }
+
+                        prevCenter = center;
+                        prevRight = right;
+                        hasPrev = true;
+                    }
+
+                    var bMesh = new Mesh
+                    {
+                        name = $"BranchRoadMesh_{chunkIndex}_{b.GroupId}",
+                        indexFormat = verts.Count > 60000 ? IndexFormat.UInt32 : IndexFormat.UInt16
+                    };
+                    if (isEditorPreview) bMesh.hideFlags = HideFlags.DontSave;
+                    bMesh.SetVertices(verts);
+                    bMesh.SetNormals(norms);
+                    bMesh.SetUVs(0, uvs);
+                    bMesh.SetColors(cols);
+                    bMesh.SetTriangles(tris, 0);
+                    bMesh.RecalculateNormals();
+                    bMesh.RecalculateTangents();
+                    bMesh.RecalculateBounds();
+                    ownedMeshes.Add(bMesh);
+
+                    Material roadMat = b.IsPaved ? profile.RoadAsphaltMaterial : (profile.DirtRoadMaterial != null ? profile.DirtRoadMaterial : profile.RoadAsphaltMaterial);
+                    var bGo = CreateChild(group.transform, $"Branch_{(b.IsPaved ? "Asphalt" : "Dirt")}_G{b.GroupId}", isEditorPreview);
+                    bGo.AddComponent<MeshFilter>().sharedMesh = bMesh;
+                    var bMr = bGo.AddComponent<MeshRenderer>();
+                    bMr.sharedMaterial = roadMat;
+                    bMr.shadowCastingMode = ShadowCastingMode.Off;
+                    bMr.receiveShadows = true;
+                    if (includeColliders)
+                    {
+                        var mc = bGo.AddComponent<MeshCollider>();
+                        mc.convex = false;
+                        mc.sharedMesh = bMesh;
+                        if (b.IsPaved) bGo.AddComponent<RoadSurface>().Configure(SurfaceType.Asphalt, 0.96f, 0.016f, 0f);
+                        else bGo.AddComponent<RoadSurface>().Configure(SurfaceType.Dirt, 0.80f, 0.026f, 0.14f);
+                    }
+
+                    if (dashVerts != null && dashVerts.Count > 0 && profile.RoadLineMaterial != null)
+                    {
+                        var dm = new Mesh { name = $"BranchMarkings_{chunkIndex}_{b.GroupId}" };
+                        if (isEditorPreview) dm.hideFlags = HideFlags.DontSave;
+                        dm.SetVertices(dashVerts);
+                        dm.SetNormals(dashNorms);
+                        dm.SetUVs(0, dashUvs);
+                        dm.SetColors(dashCols);
+                        dm.SetTriangles(dashTris, 0);
+                        dm.RecalculateBounds();
+                        ownedMeshes.Add(dm);
+                        var dGo = CreateChild(bGo.transform, "Markings", isEditorPreview);
+                        dGo.AddComponent<MeshFilter>().sharedMesh = dm;
+                        var dMr = dGo.AddComponent<MeshRenderer>();
+                        dMr.sharedMaterial = profile.RoadLineMaterial;
+                        dMr.shadowCastingMode = ShadowCastingMode.Off;
+                        dMr.receiveShadows = true;
+                    }
+                }
+
+                // DirtSpur circular turnaround pad
+                if (b.Kind == BranchKind.DirtSpur && b.EndArc >= cStartArc && b.EndArc < cEndArc && b.TurnaroundRadius > 1f)
+                {
+                    float sLocal = Mathf.Clamp((float)(b.EndArc - cStartArc), 0f, chunkLen);
+                    RoadSample s = spline.EvaluateSampleAt(chunkIndex, sLocal);
+                    float lat = b.SideSign * b.MaxLateral;
+                    float y = spline.EvaluateTerrainHeight(s, lat, out _, out _, out _, out _) + 0.16f;
+                    double wx = s.X + s.RightHoriz.x * lat;
+                    double wz = s.Z + s.RightHoriz.z * lat;
+                    Vector3 center = new Vector3((float)(wx - start.X), (float)(y - start.Y), (float)(wz - start.Z));
+
+                    Mesh disc = CreateTurnaroundDiscMesh(b.TurnaroundRadius, isEditorPreview);
+                    ownedMeshes.Add(disc);
+                    var padGo = CreateChild(group.transform, $"TurnaroundPad_G{b.GroupId}", isEditorPreview);
+                    padGo.transform.localPosition = center;
+                    padGo.AddComponent<MeshFilter>().sharedMesh = disc;
+                    var pmr = padGo.AddComponent<MeshRenderer>();
+                    pmr.sharedMaterial = profile.DirtRoadMaterial != null ? profile.DirtRoadMaterial : profile.RoadAsphaltMaterial;
+                    pmr.shadowCastingMode = ShadowCastingMode.Off;
+                    pmr.receiveShadows = true;
+                    if (includeColliders)
+                    {
+                        var mc = padGo.AddComponent<MeshCollider>();
+                        mc.sharedMesh = disc;
+                        padGo.AddComponent<RoadSurface>().Configure(SurfaceType.Dirt, 0.80f, 0.026f, 0.14f);
+                    }
+                }
+
+                // Directional Eastern European junction signpost at StartArc (and EndArc for bypass loops!)
+                if (b.StartArc >= cStartArc && b.StartArc < cEndArc)
+                {
+                    BuildJunctionSignpost(group.transform, $"JunctionSign_Start_G{b.GroupId}", chunkIndex, b.StartArc - 2.0, b.SideSign, spline, profile, start, includeColliders, isEditorPreview);
+                }
+                if (b.Kind == BranchKind.BypassLoop && b.EndArc >= cStartArc && b.EndArc < cEndArc)
+                {
+                    BuildJunctionSignpost(group.transform, $"JunctionSign_End_G{b.GroupId}", chunkIndex, b.EndArc + 2.0, b.SideSign, spline, profile, start, includeColliders, isEditorPreview);
+                }
+            }
+        }
+
+        private static Mesh CreateTurnaroundDiscMesh(float radius, bool isEditorPreview)
+        {
+            const int segs = 20;
+            var v = new Vector3[segs + 1];
+            var n = new Vector3[segs + 1];
+            var uv = new Vector2[segs + 1];
+            var c = new Color[segs + 1];
+            var t = new int[segs * 3];
+
+            v[0] = new Vector3(0f, 0.02f, 0f);
+            n[0] = Vector3.up;
+            uv[0] = new Vector2(0.5f, 0.5f);
+            c[0] = new Color(0.25f, 0.90f, 0.80f, 1f);
+
+            for (int i = 0; i < segs; i++)
+            {
+                float a = (i / (float)segs) * Mathf.PI * 2f;
+                float cx = Mathf.Cos(a);
+                float sz = Mathf.Sin(a);
+                v[i + 1] = new Vector3(cx * radius, -0.06f, sz * radius);
+                n[i + 1] = Vector3.up;
+                uv[i + 1] = new Vector2(cx * 0.5f + 0.5f, sz * 0.5f + 0.5f);
+                c[i + 1] = new Color(0.85f, 0.88f, 0.95f, 1f);
+
+                int next = ((i + 1) % segs) + 1;
+                t[i * 3] = 0;
+                t[i * 3 + 1] = next;
+                t[i * 3 + 2] = i + 1;
+            }
+
+            var mesh = new Mesh { name = "TurnaroundDiscMesh" };
+            if (isEditorPreview) mesh.hideFlags = HideFlags.DontSave;
+            mesh.vertices = v;
+            mesh.normals = n;
+            mesh.uv = uv;
+            mesh.colors = c;
+            mesh.triangles = t;
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        private static void BuildJunctionSignpost(
+            Transform parent,
+            string name,
+            int chunkIndex,
+            double arc,
+            float sideSign,
+            RoadSplineChain spline,
+            InfiniteRoadProfile profile,
+            RoadBoundaryState start,
+            bool includeColliders,
+            bool isEditorPreview)
+        {
+            float sLocal = Mathf.Clamp((float)(arc - start.ArcLength), 0f, profile.ChunkLength);
+            RoadSample s = spline.EvaluateSampleAt(chunkIndex, sLocal);
+            float lat = sideSign * (profile.RoadHalfWidth + 1.85f);
+            Vector3 pos = RoadPointLocal(s, lat, -0.05f, start);
+
+            var root = CreateChild(parent, name, isEditorPreview);
+            root.transform.localPosition = pos;
+            root.transform.localRotation = Quaternion.Euler(0f, s.YawRad * Mathf.Rad2Deg, 0f);
+
+            var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pole.name = "Pole";
+            if (isEditorPreview) pole.hideFlags = HideFlags.DontSave;
+            pole.transform.SetParent(root.transform, false);
+            pole.transform.localPosition = new Vector3(0f, 1.45f, 0f);
+            pole.transform.localScale = new Vector3(0.11f, 1.45f, 0.11f);
+            pole.GetComponent<MeshRenderer>().sharedMaterial = profile.MarkerPostMaterial != null ? profile.MarkerPostMaterial : profile.RoadAsphaltMaterial;
+            if (!includeColliders) UnityEngine.Object.DestroyImmediate(pole.GetComponent<Collider>());
+
+            // Side-road turnoff arrow board angled outward toward the branching road!
+            var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            board.name = "TurnoffBoard";
+            if (isEditorPreview) board.hideFlags = HideFlags.DontSave;
+            board.transform.SetParent(root.transform, false);
+            board.transform.localPosition = new Vector3(sideSign * 0.48f, 2.55f, 0f);
+            board.transform.localRotation = Quaternion.Euler(0f, sideSign * -22f, 0f);
+            board.transform.localScale = new Vector3(1.18f, 0.34f, 0.06f);
+            board.GetComponent<MeshRenderer>().sharedMaterial = profile.RoadSignMaterial != null ? profile.RoadSignMaterial : profile.MarkerPostMaterial;
+            UnityEngine.Object.DestroyImmediate(board.GetComponent<Collider>());
+
+            // Straight-ahead highway marker board
+            var mainBoard = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            mainBoard.name = "HighwayBoard";
+            if (isEditorPreview) mainBoard.hideFlags = HideFlags.DontSave;
+            mainBoard.transform.SetParent(root.transform, false);
+            mainBoard.transform.localPosition = new Vector3(0f, 2.98f, 0f);
+            mainBoard.transform.localScale = new Vector3(0.84f, 0.28f, 0.06f);
+            mainBoard.GetComponent<MeshRenderer>().sharedMaterial = profile.RoadLineMaterial != null ? profile.RoadLineMaterial : profile.MarkerPostMaterial;
+            UnityEngine.Object.DestroyImmediate(mainBoard.GetComponent<Collider>());
         }
 
         private static void BuildSunbeams(

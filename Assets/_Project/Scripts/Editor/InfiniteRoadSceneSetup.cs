@@ -88,6 +88,181 @@ namespace RoadTrip.Editor
             Debug.Log($"[InfiniteRoadSceneSetup] Configured InfiniteHighway ({profile.name}, seed={manager.ActiveSeed}) in scene '{activeScene.name}'.");
         }
 
+        [MenuItem("Tools/RoadTrip/Setup Flora Wind And Branching Roads")]
+        public static void SetupFloraWindAndBranchingRoads()
+        {
+            EnsureFolders();
+
+            // 1) Generate procedural desert grass texture if missing.
+            Texture2D grassTex = RoadTripProceduralTextures.GenerateGrassTextureIfMissing(forceOverwrite: false);
+            Texture2D sandTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Textures/Generated/T_Sand_A.png");
+            Texture2D mudNorm = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Textures/Generated/T_Mud_N.png");
+            Texture2D concreteRough = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Textures/Generated/T_Concrete_R.png");
+            Texture2D turbTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Textures/Generated/T_Turbulence_RGBA.png");
+
+            // 2) Bake 4 brand-new high-craft tree species (8 variants) + 3 grass clump silhouettes.
+            var allTrees = new System.Collections.Generic.List<Mesh>();
+            allTrees.AddRange(LoadMeshArray("FractalDesertTree", 3));
+            allTrees.Add(MeshDetailBaker.BakeUmbrellaAcaciaTree(0));
+            allTrees.Add(MeshDetailBaker.BakeUmbrellaAcaciaTree(1));
+            allTrees.Add(MeshDetailBaker.BakeDesertPineTree(0));
+            allTrees.Add(MeshDetailBaker.BakeDesertPineTree(1));
+            allTrees.Add(MeshDetailBaker.BakeDesertOakTree(0));
+            allTrees.Add(MeshDetailBaker.BakeDesertOakTree(1));
+            allTrees.Add(MeshDetailBaker.BakeJoshuaYuccaTree(0));
+            allTrees.Add(MeshDetailBaker.BakeJoshuaYuccaTree(1));
+
+            Mesh[] grassMeshes =
+            {
+                MeshDetailBaker.BakeDesertGrassClump(0),
+                MeshDetailBaker.BakeDesertGrassClump(1),
+                MeshDetailBaker.BakeDesertGrassClump(2)
+            };
+
+            // 3) Configure wind bending on existing tree bark, canopy & fern materials.
+            Material treeBark = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_TreeBark.mat");
+            if (treeBark != null)
+            {
+                if (treeBark.HasProperty("_TreeWindBend")) treeBark.SetFloat("_TreeWindBend", 0.44f);
+                if (treeBark.HasProperty("_TreeWindHeight")) treeBark.SetFloat("_TreeWindHeight", 5.2f);
+                EditorUtility.SetDirty(treeBark);
+            }
+
+            Material canopy = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_FoliageCanopy.mat");
+            if (canopy != null)
+            {
+                if (canopy.HasProperty("_TreeWindBend")) canopy.SetFloat("_TreeWindBend", 0.44f);
+                if (canopy.HasProperty("_TreeWindHeight")) canopy.SetFloat("_TreeWindHeight", 5.2f);
+                if (canopy.HasProperty("_GrassWindWave")) canopy.SetFloat("_GrassWindWave", 0.0f);
+                if (canopy.HasProperty("_WindStrength")) canopy.SetFloat("_WindStrength", 0.09f);
+                EditorUtility.SetDirty(canopy);
+            }
+
+            Material fern = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/M_FoliageFern.mat");
+            if (fern != null)
+            {
+                if (fern.HasProperty("_TreeWindBend")) fern.SetFloat("_TreeWindBend", 0.0f);
+                if (fern.HasProperty("_GrassWindWave")) fern.SetFloat("_GrassWindWave", 0.92f);
+                if (fern.HasProperty("_WindStrength")) fern.SetFloat("_WindStrength", 0.14f);
+                EditorUtility.SetDirty(fern);
+            }
+
+            // 4) Create/update M_DesertGrass, M_DirtRoad, and M_RoadSign materials.
+            Shader sFoliage = Shader.Find("RoadTrip/URP_FoliageSSS");
+            Shader sPbr = Shader.Find("RoadTrip/URP_WeatheredPBR");
+
+            Material grassMat = GetOrCreateMaterial($"{MaterialsDir}/M_DesertGrass.mat", sFoliage);
+            if (grassTex != null) grassMat.SetTexture("_BaseMap", grassTex);
+            grassMat.SetColor("_BaseColor", new Color(0.84f, 0.80f, 0.50f, 1f));
+            grassMat.SetColor("_SSSColor", new Color(0.95f, 0.88f, 0.36f, 1f));
+            grassMat.SetFloat("_SSSStrength", 1.25f);
+            grassMat.SetFloat("_Cutoff", 0.34f);
+            grassMat.SetFloat("_TreeWindBend", 0.0f);
+            grassMat.SetFloat("_GrassWindWave", 1.20f);
+            grassMat.SetFloat("_WindStrength", 0.19f);
+            grassMat.SetFloat("_WindSpeed", 1.35f);
+            EditorUtility.SetDirty(grassMat);
+
+            Material dirtRoadMat = GetOrCreateMaterial($"{MaterialsDir}/M_DirtRoad.mat", sPbr);
+            if (sandTex != null) dirtRoadMat.SetTexture("_BaseMap", sandTex);
+            if (mudNorm != null) dirtRoadMat.SetTexture("_BumpMap", mudNorm);
+            if (concreteRough != null) dirtRoadMat.SetTexture("_RoughnessMap", concreteRough);
+            if (turbTex != null) dirtRoadMat.SetTexture("_TurbulenceMap", turbTex);
+            dirtRoadMat.SetColor("_BaseColor", new Color(0.56f, 0.43f, 0.29f, 1f));
+            dirtRoadMat.SetFloat("_Metallic", 0.0f);
+            dirtRoadMat.SetFloat("_Smoothness", 0.14f);
+            dirtRoadMat.SetFloat("_BumpScale", 0.95f);
+            dirtRoadMat.SetFloat("_UseTriplanar", 1f);
+            dirtRoadMat.SetFloat("_TriplanarWorldSpace", 1f);
+            dirtRoadMat.SetFloat("_TriplanarScale", 0.25f);
+            dirtRoadMat.SetFloat("_EdgeWearStrength", 0.0f);
+            dirtRoadMat.SetFloat("_GrimeStrength", 0.48f);
+            dirtRoadMat.SetFloat("_DirtStrength", 0.25f);
+            dirtRoadMat.SetFloat("_TreeWindBend", 0.0f);
+            EditorUtility.SetDirty(dirtRoadMat);
+
+            Material signMat = GetOrCreateMaterial($"{MaterialsDir}/M_RoadSign.mat", sPbr);
+            signMat.SetColor("_BaseColor", new Color(0.86f, 0.68f, 0.16f, 1f));
+            signMat.SetFloat("_Metallic", 0.12f);
+            signMat.SetFloat("_Smoothness", 0.42f);
+            signMat.SetFloat("_UseTriplanar", 1f);
+            signMat.SetFloat("_EdgeWearStrength", 0.22f);
+            signMat.SetFloat("_TreeWindBend", 0.0f);
+            EditorUtility.SetDirty(signMat);
+
+            // 5) Update DesertHighwayProfile.asset with branch roads, 11 tree meshes, 3 grass meshes & wide variety.
+            InfiniteRoadProfile profile = AssetDatabase.LoadAssetAtPath<InfiniteRoadProfile>(ProfilePath);
+            if (profile != null)
+            {
+                profile.ConfigureBranchAndFlora(
+                    enableBranches: true,
+                    spawnChance: 0.78f,
+                    dirtRoadMat: dirtRoadMat,
+                    roadSignMat: signMat,
+                    grassMat: grassMat,
+                    trees: allTrees.ToArray(),
+                    grass: grassMeshes,
+                    crossHalfCount: 26,
+                    maxCurvature: 0.0044f,
+                    maxGrade: 0.115f,
+                    straightChance: 0.18f);
+                EditorUtility.SetDirty(profile);
+            }
+
+            // 6) Attach DesertWindController to InfiniteHighway prefab and active scene instance.
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            if (prefab != null)
+            {
+                GameObject pRoot = PrefabUtility.LoadPrefabContents(PrefabPath);
+                try
+                {
+                    DesertWindController wc = pRoot.GetComponent<DesertWindController>();
+                    if (wc == null) wc = pRoot.AddComponent<DesertWindController>();
+                    wc.Configure(0.92f, 1.18f);
+                    PrefabUtility.SaveAsPrefabAsset(pRoot, PrefabPath);
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(pRoot);
+                }
+            }
+
+            Scene activeScene = SceneManager.GetActiveScene();
+            Transform worldRoot = FindRootOrChild(activeScene, "TestTrackWorld");
+            Transform windVfx = worldRoot != null ? worldRoot.Find("DesertAtmosphereVFX/RoadWindWisps") : null;
+            GameObject highwayGo = FindRoot(activeScene, "InfiniteHighway");
+            if (highwayGo != null)
+            {
+                DesertWindController wc = highwayGo.GetComponent<DesertWindController>();
+                if (wc == null) wc = highwayGo.AddComponent<DesertWindController>();
+                wc.Configure(0.92f, 1.18f, windVfx);
+                EditorUtility.SetDirty(wc);
+
+                InfiniteRoadManager mgr = highwayGo.GetComponent<InfiniteRoadManager>();
+                if (mgr != null) mgr.RebuildEditorPreviewNow();
+            }
+
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.MarkSceneDirty(activeScene);
+            EditorSceneManager.SaveScene(activeScene);
+            Debug.Log($"[InfiniteRoadSceneSetup] Configured {allTrees.Count} tree meshes, {grassMeshes.Length} grass meshes, DesertWindController, and branching roads!");
+        }
+
+        private static Material GetOrCreateMaterial(string path, Shader shader)
+        {
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else if (shader != null && mat.shader != shader)
+            {
+                mat.shader = shader;
+            }
+            return mat;
+        }
+
         private static void EnsureFolders()
         {
             if (!Directory.Exists(WorldDataDir)) Directory.CreateDirectory(WorldDataDir);

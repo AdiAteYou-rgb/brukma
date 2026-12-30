@@ -59,6 +59,8 @@ namespace RoadTrip.World
         [SerializeField, Range(0, 60)] private int maxTreesPerChunk = 24;
         [SerializeField, Min(8f)] private float treeMinLateral = 13.0f;
         [SerializeField, Min(20f)] private float treeMaxLateral = 105f;
+        [SerializeField, Range(0.25f, 1.5f)] private float treeScaleMin = 0.56f;
+        [SerializeField, Range(0.8f, 3.0f)] private float treeScaleMax = 1.74f;
 
         [SerializeField, Min(3f)] private float boulderMinRadius = 10.5f;
         [SerializeField, Range(0, 80)] private int maxBouldersPerChunk = 36;
@@ -69,8 +71,23 @@ namespace RoadTrip.World
         [SerializeField, Range(0, 140)] private int maxFernsPerChunk = 64;
         [SerializeField, Min(7f)] private float fernMinLateral = 9.0f;
         [SerializeField, Min(15f)] private float fernMaxLateral = 62f;
+        [SerializeField, Range(0.2f, 1.2f)] private float fernScaleMin = 0.42f;
+        [SerializeField, Range(0.8f, 3.0f)] private float fernScaleMax = 1.92f;
+
+        [SerializeField, Min(1.5f)] private float grassMinRadius = 2.4f;
+        [SerializeField, Range(0, 320)] private int maxGrassPerChunk = 170;
+        [SerializeField, Min(5f)] private float grassMinLateral = 5.8f;
+        [SerializeField, Min(15f)] private float grassMaxLateral = 78f;
+        [SerializeField, Range(0.25f, 1.2f)] private float grassScaleMin = 0.55f;
+        [SerializeField, Range(0.8f, 2.8f)] private float grassScaleMax = 1.68f;
 
         [SerializeField, Range(0, 6)] private int sunbeamsPerChunk = 2;
+
+        [Header("Branching Roads (The Long Drive Style)")]
+        [SerializeField] private bool enableBranchRoads = true;
+        [SerializeField, Range(0f, 1f)] private float branchSpawnChance = 0.72f;
+        [SerializeField] private Material dirtRoadMaterial;
+        [SerializeField] private Material roadSignMaterial;
 
         [Header("Materials")]
         [SerializeField] private Material roadAsphaltMaterial;
@@ -79,6 +96,7 @@ namespace RoadTrip.World
         [SerializeField] private Material treeBarkMaterial;
         [SerializeField] private Material foliageCanopyMaterial;
         [SerializeField] private Material foliageFernMaterial;
+        [SerializeField] private Material grassMaterial;
         [SerializeField] private Material boulderMaterial;
         [SerializeField] private Material markerPostMaterial;
         [SerializeField] private Material volumetricSunbeamMaterial;
@@ -87,6 +105,7 @@ namespace RoadTrip.World
         [SerializeField] private Mesh[] treeMeshes;
         [SerializeField] private Mesh[] boulderMeshes;
         [SerializeField] private Mesh[] fernMeshes;
+        [SerializeField] private Mesh[] grassMeshes;
         [SerializeField] private Mesh shaftConeMesh;
 
         [Header("Encounters & Gas Stations")]
@@ -139,6 +158,8 @@ namespace RoadTrip.World
         public int MaxTreesPerChunk => maxTreesPerChunk;
         public float TreeMinLateral => treeMinLateral;
         public float TreeMaxLateral => treeMaxLateral;
+        public float TreeScaleMin => treeScaleMin;
+        public float TreeScaleMax => treeScaleMax;
 
         public float BoulderMinRadius => boulderMinRadius;
         public int MaxBouldersPerChunk => maxBouldersPerChunk;
@@ -149,8 +170,22 @@ namespace RoadTrip.World
         public int MaxFernsPerChunk => maxFernsPerChunk;
         public float FernMinLateral => fernMinLateral;
         public float FernMaxLateral => fernMaxLateral;
+        public float FernScaleMin => fernScaleMin;
+        public float FernScaleMax => fernScaleMax;
+
+        public float GrassMinRadius => grassMinRadius;
+        public int MaxGrassPerChunk => maxGrassPerChunk;
+        public float GrassMinLateral => grassMinLateral;
+        public float GrassMaxLateral => grassMaxLateral;
+        public float GrassScaleMin => grassScaleMin;
+        public float GrassScaleMax => grassScaleMax;
 
         public int SunbeamsPerChunk => sunbeamsPerChunk;
+
+        public bool EnableBranchRoads => enableBranchRoads;
+        public float BranchSpawnChance => branchSpawnChance;
+        public Material DirtRoadMaterial => dirtRoadMaterial;
+        public Material RoadSignMaterial => roadSignMaterial;
 
         public Material RoadAsphaltMaterial => roadAsphaltMaterial;
         public Material RoadLineMaterial => roadLineMaterial;
@@ -158,6 +193,7 @@ namespace RoadTrip.World
         public Material TreeBarkMaterial => treeBarkMaterial;
         public Material FoliageCanopyMaterial => foliageCanopyMaterial;
         public Material FoliageFernMaterial => foliageFernMaterial;
+        public Material GrassMaterial => grassMaterial;
         public Material BoulderMaterial => boulderMaterial;
         public Material MarkerPostMaterial => markerPostMaterial;
         public Material VolumetricSunbeamMaterial => volumetricSunbeamMaterial;
@@ -165,6 +201,7 @@ namespace RoadTrip.World
         public Mesh[] TreeMeshes => treeMeshes;
         public Mesh[] BoulderMeshes => boulderMeshes;
         public Mesh[] FernMeshes => fernMeshes;
+        public Mesh[] GrassMeshes => grassMeshes;
         public Mesh ShaftConeMesh => shaftConeMesh;
         public EncounterDatabase EncounterDatabase => encounterDatabase;
 
@@ -219,6 +256,42 @@ namespace RoadTrip.World
         public void ConfigureEncounterDatabase(EncounterDatabase db)
         {
             encounterDatabase = db;
+        }
+
+        public void ConfigureBranchAndFlora(
+            bool enableBranches,
+            float spawnChance,
+            Material dirtRoadMat,
+            Material roadSignMat,
+            Material grassMat,
+            Mesh[] trees,
+            Mesh[] grass,
+            int crossHalfCount = 26,
+            float maxCurvature = 0.0044f,
+            float maxGrade = 0.115f,
+            float straightChance = 0.18f)
+        {
+            enableBranchRoads = enableBranches;
+            branchSpawnChance = Mathf.Clamp01(spawnChance);
+            dirtRoadMaterial = dirtRoadMat;
+            roadSignMaterial = roadSignMat;
+            grassMaterial = grassMat;
+            if (trees != null && trees.Length > 0) treeMeshes = trees;
+            if (grass != null && grass.Length > 0) grassMeshes = grass;
+            crossSectionHalfCount = Mathf.Clamp(crossHalfCount, 8, 36);
+            maxCurvatureRadPerMeter = Mathf.Clamp(maxCurvature, 0f, 0.78f / Mathf.Max(1f, terrainHalfWidth));
+            maxGrade = Mathf.Clamp(maxGrade, 0f, 0.22f);
+            this.maxGrade = maxGrade;
+            straightStretchChance = Mathf.Clamp01(straightChance);
+            treeScaleMin = 0.56f;
+            treeScaleMax = 1.74f;
+            fernScaleMin = 0.42f;
+            fernScaleMax = 1.92f;
+            grassScaleMin = 0.55f;
+            grassScaleMax = 1.68f;
+            maxTreesPerChunk = 26;
+            maxFernsPerChunk = 72;
+            maxGrassPerChunk = 175;
         }
     }
 }

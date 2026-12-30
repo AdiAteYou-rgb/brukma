@@ -1227,9 +1227,9 @@ namespace RoadTrip.Interaction
                     return;
                 }
 
-                // 2. Car Radio (sub-controls + [F] dismount)
+                // 2. Car Radio (sub-controls + [F] dismount ONLY when mounted in a car; loose radios fall through to pickup!)
                 CarRadioPart radio = hitCol.GetComponentInParent<CarRadioPart>();
-                if (radio != null)
+                if (radio != null && radio.IsMounted)
                 {
                     _hoveredRadio = radio;
                     _hoveredRadioCollider = hitCol;

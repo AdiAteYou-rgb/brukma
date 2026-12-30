@@ -339,18 +339,29 @@ namespace RoadTrip.Vehicle
             if (effectiveThrottle > 0.02f)
             {
                 EngineTorqueNm = peakTorque * effectiveThrottle * revLimiter * powerScale;
+                totalDrivenWheelTorqueNm = EngineTorqueNm * combinedRatio * efficiency;
             }
             else
             {
-                EngineTorqueNm = -Mathf.Sign(CurrentGear) * spec.EngineBrakingTorque * Mathf.Clamp01(Mathf.Abs(forwardSpeedMs) * 0.4f);
+                float speedMag = Mathf.Abs(forwardSpeedMs);
+                if (speedMag > 0.05f)
+                {
+                    float brakeMag = spec.EngineBrakingTorque * Mathf.Clamp01(speedMag * 0.4f);
+                    EngineTorqueNm = -brakeMag;
+                    // Engine braking must ALWAYS oppose actual travel direction (forward OR reverse).
+                    totalDrivenWheelTorqueNm = -Mathf.Sign(forwardSpeedMs) * brakeMag * Mathf.Abs(combinedRatio) * efficiency;
+                }
+                else
+                {
+                    EngineTorqueNm = 0f;
+                    totalDrivenWheelTorqueNm = 0f;
+                }
             }
 
             if (powerScale < 0.85f && effectiveThrottle > 0.1f)
             {
                 CurrentRpm = Mathf.Lerp(CurrentRpm, CurrentRpm * Mathf.Lerp(0.72f, 1.0f, powerScale / 0.85f), fixedDt * 6f);
             }
-
-            totalDrivenWheelTorqueNm = EngineTorqueNm * combinedRatio * efficiency;
         }
     }
 }

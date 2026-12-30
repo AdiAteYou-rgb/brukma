@@ -41,6 +41,7 @@ namespace RoadTrip.Editor
             for (int i = 0; i < guids.Length; i++)
             {
                 string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                if (path.Contains("/Radio/")) continue; // Preserve stereo Streaming radio MP3s & podcast WAV!
                 AudioImporter importer = AssetImporter.GetAtPath(path) as AudioImporter;
                 if (importer == null)
                 {
@@ -75,6 +76,18 @@ namespace RoadTrip.Editor
             }
 
             return updated;
+        }
+
+        public static void WireSingleVehiclePrefab(GameObject root)
+        {
+            if (root == null) return;
+            VehicleAudioController vac = root.GetComponent<VehicleAudioController>();
+            if (vac == null)
+            {
+                vac = root.AddComponent<VehicleAudioController>();
+            }
+            AssignVehicleAudioClips(vac);
+            WireVehicleSubAudio(root);
         }
 
         private static void WireVehiclePrefabs()

@@ -30,11 +30,14 @@ Material:
     m_Ints: []
     m_Floats:
     - _Cutoff: 0.36
+    - _GrassWindWave: 0.92
     - _SSSPower: 3.2
     - _SSSStrength: 1
     - _Smoothness: 0.22
+    - _TreeWindBend: 0
+    - _TreeWindHeight: 5.5
     - _WindSpeed: 1.15
-    - _WindStrength: 0.045
+    - _WindStrength: 0.14
     m_Colors:
     - _BaseColor: {r: 0.7, g: 0.7, b: 0.42, a: 1}
     - _GroundBounceColor: {r: 0.56, g: 0.43999997, b: 0.29999998, a: 1}

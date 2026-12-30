@@ -662,22 +662,6 @@ CAR_SPECS = [
         "door_card": (0.25, 0.27, 0.30), "door_lower": (0.14, 0.15, 0.17),
     },
     {
-        "id": "Moskvitch412", "paint": (0.74, 0.86, 0.83),
-        "hw_in": 0.615, "fw_y": 0.72, "rb_y": -1.06, "floor_z": -0.055, "belt_z": 0.57, "headliner_z": 1.08,
-        "door_y0": -0.02, "door_y1": 0.72, "ws_bot_y": 0.72, "ws_top_y": 0.43, "rw_bot_y": -1.10, "rw_top_y": -0.82,
-        "seat_x": 0.31, "seat_y": 0.12, "rear_seat_y": -0.60,
-        "seat_fabric": (0.48, 0.16, 0.15), "seat_vinyl": (0.38, 0.11, 0.11),
-        "door_card": (0.44, 0.15, 0.14), "door_lower": (0.26, 0.09, 0.09),
-    },
-    {
-        "id": "Skoda100", "paint": (0.36, 0.68, 0.56),
-        "hw_in": 0.645, "fw_y": 0.72, "rb_y": -1.04, "floor_z": -0.055, "belt_z": 0.50, "headliner_z": 1.00,
-        "door_y0": -0.02, "door_y1": 0.72, "ws_bot_y": 0.72, "ws_top_y": 0.42, "rw_bot_y": -1.08, "rw_top_y": -0.80,
-        "seat_x": 0.33, "seat_y": 0.12, "rear_seat_y": -0.58,
-        "seat_fabric": (0.42, 0.43, 0.38), "seat_vinyl": (0.30, 0.31, 0.27),
-        "door_card": (0.38, 0.39, 0.34), "door_lower": (0.22, 0.23, 0.20),
-    },
-    {
         "id": "ZAZ968", "paint": (0.78, 0.13, 0.12),
         "hw_in": 0.625, "fw_y": 0.61, "rb_y": -0.94, "floor_z": -0.055, "belt_z": 0.49, "headliner_z": 0.95,
         "door_y0": -0.26, "door_y1": 0.62, "ws_bot_y": 0.62, "ws_top_y": 0.34, "rw_bot_y": -0.98, "rw_top_y": -0.72,

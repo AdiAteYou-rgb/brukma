@@ -1,0 +1,227 @@
+# 1972 Ikarus 260 Hungarian City Bus — Finished Multi-Part Sculta Assembly
+units("m")
+
+front_axle_y = 2.35
+rear_axle_y = -2.25
+wheel_center_z = 0.13
+arch_r = 0.535
+
+_body_outer = box(2.42, 8.38, 2.54, at=(0, 0, 1.46)) | bevel(sharp, 0.10, segs=3)
+_bus_void = box(2.18, 7.98, 2.26, at=(0, 0, 1.50))
+_arch_f = cyl(arch_r, 2.75, segs=28, axis=x, at=(0, front_axle_y, wheel_center_z))
+_arch_r = cyl(arch_r, 2.75, segs=28, axis=x, at=(0, rear_axle_y, wheel_center_z))
+
+_ws_cut = box(2.08, 0.44, 1.18, at=(0, 4.10, 1.88))
+_rw_cut = box(1.92, 0.44, 0.88, at=(0, -4.10, 1.96))
+_side_w_l = box(0.44, 1.42, 1.06)
+_door_l = box(0.48, 0.96, 2.02, at=(-1.12, 3.05, 1.32))
+_door_r = box(0.48, 1.12, 2.02, at=(1.12, 3.15, 1.32))
+
+# Front service flap & rear engine hatch cuts
+_front_flap_cut = box(1.52, 0.30, 0.52, at=(0, 4.12, 0.72))
+_rear_hatch_cut = box(1.62, 0.34, 0.68, at=(0, -4.12, 0.72))
+
+chassis = _body_outer
+  | cut(_bus_void)
+  | cut(_arch_f)
+  | cut(_arch_r)
+  | cut(_ws_cut)
+  | cut(_rw_cut)
+  | cut(_side_w_l, at=[(-1.12, -2.90 + i * 1.65, 1.82) for i in range(4)])
+  | cut(_side_w_l, at=[(1.12, -2.90 + i * 1.65, 1.82) for i in range(4)])
+  | cut(_door_l)
+  | cut(_door_r)
+  | cut(_front_flap_cut)
+  | cut(_rear_hatch_cut)
+  | smooth(28)
+  | mat("ikarus_yellow", color=(0.90, 0.68, 0.14), metallic=0.06, roughness=0.28)
+
+# Front service flap (with clean recessed louver slots — zero z-fighting with grille_black!)
+hood = box(1.48, 0.08, 0.48, at=(0, 4.17, 0.72)) | bevel(sharp, 0.012, segs=1)
+  | add(box(1.12, 0.025, 0.036, at=(0, 4.215, 0.80)))
+  | add(box(1.12, 0.025, 0.036, at=(0, 4.215, 0.72)))
+  | add(box(1.12, 0.025, 0.036, at=(0, 4.215, 0.64)))
+  | smooth(22) | mat("ikarus_yellow", color=(0.90, 0.68, 0.14), metallic=0.06, roughness=0.28)
+
+# Rear diesel engine hatch with cooling louvers
+trunk_lid = box(1.58, 0.08, 0.64, at=(0, -4.17, 0.72)) | bevel(sharp, 0.012, segs=1)
+  | add(box(1.26, 0.024, 0.036, at=(0, -4.215, 0.86)))
+  | add(box(1.26, 0.024, 0.036, at=(0, -4.215, 0.76)))
+  | add(box(1.26, 0.024, 0.036, at=(0, -4.215, 0.66)))
+  | add(box(1.26, 0.024, 0.036, at=(0, -4.215, 0.56)))
+  | smooth(22) | mat("ikarus_yellow", color=(0.90, 0.68, 0.14), metallic=0.06, roughness=0.28)
+
+# Strictly Single-Sided Driver Door (Left) & Wide Entry Door (Right)
+door_left = box(0.10, 0.94, 1.98, at=(-1.16, 3.05, 1.32))
+  | cut(box(0.32, 0.70, 0.94, at=(-1.16, 3.05, 1.76)))
+  | smooth(22) | mat("ikarus_yellow", color=(0.90, 0.68, 0.14), metallic=0.06, roughness=0.28)
+door_right = box(0.10, 1.10, 1.98, at=(1.16, 3.15, 1.32))
+  | cut(box(0.32, 0.84, 1.24, at=(1.16, 3.15, 1.62)))
+  | smooth(22) | mat("ikarus_yellow", color=(0.90, 0.68, 0.14), metallic=0.06, roughness=0.28)
+
+door_left_glass = box(0.014, 0.68, 0.92, at=(-1.16, 3.05, 1.76))
+  | smooth(16) | mat("glass", color=(0.64, 0.80, 0.88), alpha=0.38)
+door_right_glass = box(0.014, 0.82, 1.22, at=(1.16, 3.15, 1.62))
+  | smooth(16) | mat("glass", color=(0.64, 0.80, 0.88), alpha=0.38)
+
+_hdl = box(0.032, 0.14, 0.03)
+door_left_chrome = _hdl | move(-1.22, 2.72, 1.12) | mat("chrome", color=(0.9, 0.92, 0.94), metallic=0.9, roughness=0.14)
+door_right_chrome = _hdl | move(1.22, 2.78, 1.12) | mat("chrome", color=(0.9, 0.92, 0.94), metallic=0.9, roughness=0.14)
+
+# Recessed Front Destination Sign Box (moved cleanly above windshield; NO black block overlapping hood flap!)
+grille_black = box(1.24, 0.07, 0.24, at=(0, 4.185, 2.58))
+  | add(box(0.04, 1.18, 0.20, at=(1.21, -0.42, 2.54)))
+  | add(box(0.04, 1.18, 0.20, at=(-1.21, -0.42, 2.54)))
+  | add(box(1.16, 0.06, 0.10, at=(0, 4.19, 0.42)))
+  | smooth(16) | mat("grille_black", color=(0.06, 0.06, 0.07), metallic=0.1, roughness=0.72)
+
+# Chrome Trim: Ikarus sliding transom bars across all 4 side windows + headlight bezels + center divider + front badge bar
+_hl_ring = cyl(0.118, 0.042, segs=22, axis=y) | cut(cyl(0.090, 0.08, segs=22, axis=y))
+_transom_bar = box(0.032, 1.44, 0.032)
+_door_seam = box(0.025, 0.028, 1.94)
+chrome_trim = box(1.38, 0.032, 0.032, at=(0, 4.22, 0.42))
+  | add(_hl_ring, at=[(-0.84, 4.20, 0.62), (0.84, 4.20, 0.62)])
+  | add(box(0.028, 0.024, 1.16, at=(0, 4.205, 1.88)))
+  | add(box(0.28, 0.025, 0.04, at=(0, -4.22, 1.12)))
+  | add(box(0.032, 8.20, 0.035, at=(-1.225, 0, 1.24)))
+  | add(box(0.032, 8.20, 0.035, at=( 1.225, 0, 1.24)))
+  | add(_transom_bar, at=[(-1.21, -2.90 + i * 1.65, 2.08) for i in range(4)])
+  | add(_transom_bar, at=[( 1.21, -2.90 + i * 1.65, 2.08) for i in range(4)])
+  | add(_door_seam | move(1.215, 3.15, 1.32))
+  | smooth(24) | mat("chrome", color=(0.9, 0.92, 0.94), metallic=0.92, roughness=0.12)
+
+bumper_front = box(2.48, 0.19, 0.22, at=(0, 4.24, 0.34)) | bevel(sharp, 0.022, segs=2)
+  | smooth(22) | mat("steel_dark", color=(0.16, 0.17, 0.19), metallic=0.45, roughness=0.48)
+bumper_rear = box(2.48, 0.19, 0.22, at=(0, -4.24, 0.34)) | bevel(sharp, 0.022, segs=2)
+  | smooth(22) | mat("steel_dark", color=(0.16, 0.17, 0.19), metallic=0.45, roughness=0.48)
+
+# Signature black rubber details: waist rub-rail, skirt trim, ALL window gaskets, roof hatches, rear scoop, wipers, wheel arch flares!
+_hatch = box(0.88, 0.88, 0.09) | bevel(sharp, 0.018, segs=1)
+_wg_s_top = box(0.04, 1.48, 0.045)
+_wg_s_side = box(0.04, 0.045, 1.12)
+_wiper = box(0.62, 0.026, 0.028) | rot(0, 0, 18)
+_b_arch = (cyl(arch_r + 0.04, 0.09, segs=26, axis=x) | cut(cyl(arch_r - 0.01, 0.14, segs=26, axis=x)))
+  | cut(box(0.3, 1.3, 0.65, at=(0, 0, -0.35)))
+rubber_trim = (_hatch | move(0, 1.90, 2.75))
+  | add(_hatch | move(0, -1.65, 2.75))
+  | add(box(1.10, 0.62, 0.11, at=(0, -3.55, 2.75)) | bevel(sharp, 0.02, segs=1))
+  | add(box(2.47, 8.32, 0.085, at=(0, 0, 1.24)))
+  | add(box(2.45, 8.30, 0.14, at=(0, 0, 0.24)))
+  | add(box(0.54, 0.02, 0.12, at=(0, 4.34, 0.34)))
+  | add(_wiper | move(-0.48, 4.21, 1.42))
+  | add(_wiper | move( 0.50, 4.21, 1.42))
+  | add(box(2.14, 0.04, 0.048, at=(0, 4.20, 2.47)))
+  | add(box(2.14, 0.04, 0.048, at=(0, 4.20, 1.29)))
+  | add(box(0.05, 0.04, 1.20, at=(-1.05, 4.20, 1.88)))
+  | add(box(0.05, 0.04, 1.20, at=( 1.05, 4.20, 1.88)))
+  | add(box(1.98, 0.04, 0.048, at=(0, -4.20, 2.40)))
+  | add(box(1.98, 0.04, 0.048, at=(0, -4.20, 1.52)))
+  | add(_wg_s_top, at=[(-1.21, -2.90 + i * 1.65, 2.36) for i in range(4)])
+  | add(_wg_s_top, at=[(-1.21, -2.90 + i * 1.65, 1.29) for i in range(4)])
+  | add(_wg_s_top, at=[( 1.21, -2.90 + i * 1.65, 2.36) for i in range(4)])
+  | add(_wg_s_top, at=[( 1.21, -2.90 + i * 1.65, 1.29) for i in range(4)])
+  | add(_wg_s_side, at=[(-1.21, -3.62 + i * 1.65, 1.82) for i in range(4)])
+  | add(_wg_s_side, at=[(-1.21, -2.18 + i * 1.65, 1.82) for i in range(4)])
+  | add(_wg_s_side, at=[( 1.21, -3.62 + i * 1.65, 1.82) for i in range(4)])
+  | add(_wg_s_side, at=[( 1.21, -2.18 + i * 1.65, 1.82) for i in range(4)])
+  | add(_b_arch | move(-1.19, front_axle_y, wheel_center_z))
+  | add(_b_arch | move( 1.19, front_axle_y, wheel_center_z))
+  | add(_b_arch | move(-1.19, rear_axle_y, wheel_center_z))
+  | add(_b_arch | move( 1.19, rear_axle_y, wheel_center_z))
+  | smooth(20) | mat("rubber_black", color=(0.09, 0.09, 0.10), metallic=0.04, roughness=0.78)
+
+_sig = box(0.14, 0.04, 0.06)
+_marker = box(0.08, 0.08, 0.05)
+front_signals = (_sig | move(-0.98, 4.21, 0.48)) | add(_sig | move(0.98, 4.21, 0.48))
+  | add(_marker | move(-0.96, 4.18, 2.58))
+  | add(_marker | move( 0.96, 4.18, 2.58))
+  | smooth(20) | mat("amber", color=(0.95, 0.46, 0.05), metallic=0.04, roughness=0.18)
+
+_sg = box(0.016, 1.40, 1.04)
+glass = box(2.04, 0.018, 1.14, at=(0, 4.18, 1.88))
+  | add(box(1.88, 0.018, 0.84, at=(0, -4.18, 1.96)))
+  | add(_sg, at=[(-1.20, -2.90 + i * 1.65, 1.82) for i in range(4)])
+  | add(_sg, at=[( 1.20, -2.90 + i * 1.65, 1.82) for i in range(4)])
+  | smooth(16) | mat("glass", color=(0.64, 0.80, 0.88), alpha=0.38)
+
+# Front service/spare bay + Rear diesel engine bay
+trunk_bay = box(1.52, 0.62, 0.06, at=(0, 3.82, 0.42))
+  | add(box(1.52, 0.06, 0.56, at=(0, 3.50, 0.70)))
+  | smooth(16) | mat("trunk_liner", color=(0.18, 0.17, 0.16), metallic=0.0, roughness=0.88)
+spare_wheel = cyl(0.42, 0.22, segs=20, at=(0, 3.78, 0.56))
+  | smooth(24) | mat("rubber_spare", color=(0.12, 0.12, 0.13), metallic=0.08, roughness=0.78)
+
+engine_bay = box(1.64, 0.92, 0.06, at=(0, -3.68, 0.42))
+  | add(box(1.64, 0.06, 0.68, at=(0, -3.22, 0.74)))
+  | add(box(0.06, 0.92, 0.68, at=(-0.80, -3.68, 0.74)))
+  | add(box(0.06, 0.92, 0.68, at=( 0.80, -3.68, 0.74)))
+  | smooth(16) | mat("engine_bay", color=(0.14, 0.15, 0.16), metallic=0.25, roughness=0.64)
+engine_bay_details = box(0.68, 0.12, 0.44, at=(-0.38, -3.86, 0.70))
+  | add(box(0.34, 0.26, 0.24, at=(0.48, -3.76, 0.58)))
+  | add(cyl(0.14, 0.46, segs=16, axis=x, at=(0.18, -3.96, 0.56)))
+  | smooth(20) | mat("engine_details", color=(0.28, 0.30, 0.34), metallic=0.48, roughness=0.44)
+
+# Flush Swappable Lights
+hl_body = cyl(0.102, 0.065, segs=20, axis=y) | cut(cyl(0.088, 0.05, segs=20, axis=y, at=(0, 0.022, 0)))
+  | smooth(26) | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+hl_lens = cyl(0.086, 0.022, segs=20, axis=y, at=(0, 0.028, 0))
+  | smooth(26) | mat("headlight", color=(1.0, 0.96, 0.84), metallic=0.08, roughness=0.08)
+
+tl_body = box(0.14, 0.052, 0.34) | cut(box(0.11, 0.04, 0.30, at=(0, -0.018, 0)))
+  | smooth(20) | mat("chrome", color=(0.90, 0.92, 0.94), metallic=0.92, roughness=0.10)
+tl_lens = box(0.106, 0.020, 0.29, at=(0, -0.022, 0))
+  | smooth(20) | mat("taillight_red", color=(0.94, 0.10, 0.06), metallic=0.05, roughness=0.18)
+
+dashboard = box(2.10, 0.34, 0.22, at=(0, 3.85, 1.18)) | mat("dash_black", color=(0.12, 0.12, 0.13))
+seats = box(0.55, 0.55, 0.45, at=(-0.65, 3.10, 0.92)) | mat("seat_vinyl", color=(0.35, 0.26, 0.18))
+
+
+_tire_prof = [
+    (0.2620, -0.1470),
+    (0.3600, -0.1730),
+    (0.4320, -0.1650),
+    (0.4600, -0.0792),
+    (0.4540, 0.0),
+    (0.4600, 0.0792),
+    (0.4320, 0.1650),
+    (0.3600, 0.1730),
+    (0.2620, 0.1470),
+    (0.2580, 0.0),
+    (0.2620, -0.1470),
+]
+tire_proto = revolve(_tire_prof, segs=30) | rot(0, 90, 0) | smooth(36)
+  | mat("rubber", color=(0.10, 0.11, 0.12), metallic=0.0, roughness=0.84)
+
+_rim_prof = [
+    (0.0, 0.015),
+    (0.1612, 0.015),
+    (0.1872, 0.0825),
+    (0.2392, 0.0957),
+    (0.2600, 0.1188),
+    (0.2600, -0.1122),
+    (0.2210, -0.0825),
+    (0.1612, -0.015),
+    (0.0, -0.015),
+]
+_vent = box(0.016, 0.038, 0.1898)
+rim_proto = revolve(_rim_prof, segs=28)
+  | cut([_vent | move(0.2080, 0, 0) | rot(0, 0, i * 30) for i in range(12)])
+  | rot(0, 90, 0)
+  | smooth(32)
+  | mat("rim", color=(0.76, 0.78, 0.80), metallic=0.55, roughness=0.34)
+
+_cap_prof = [
+    (0.0, 0.1353),
+    (0.0655, 0.1287),
+    (0.1165, 0.1023),
+    (0.1456, 0.0594),
+    (0.1456, 0.0297),
+    (0.0, 0.0297),
+]
+hubcap_proto = revolve(_cap_prof, segs=22) | rot(0, 90, 0) | smooth(36)
+  | mat("chrome", color=(0.86, 0.88, 0.90), metallic=0.88, roughness=0.14)
+
+
+wheels_tire = inst(tire_proto, at=[(-0.98, front_axle_y, wheel_center_z), (0.98, front_axle_y, wheel_center_z), (-0.98, rear_axle_y, wheel_center_z), (0.98, rear_axle_y, wheel_center_z)])
+wheels_rim = inst(rim_proto, at=[(-0.98, front_axle_y, wheel_center_z), (0.98, front_axle_y, wheel_center_z), (-0.98, rear_axle_y, wheel_center_z), (0.98, rear_axle_y, wheel_center_z)], rot=[(0, 0, 180), (0, 0, 0), (0, 0, 180), (0, 0, 0)])
+wheels_hubcap = inst(hubcap_proto, at=[(-0.98, front_axle_y, wheel_center_z), (0.98, front_axle_y, wheel_center_z), (-0.98, rear_axle_y, wheel_center_z), (0.98, rear_axle_y, wheel_center_z)], rot=[(0, 0, 180), (0, 0, 0), (0, 0, 180), (0, 0, 0)])

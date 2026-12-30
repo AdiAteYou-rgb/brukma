@@ -30,17 +30,17 @@ MonoBehaviour:
   dashWidth: 0.18
   edgeLineWidth: 0.14
   markerSpacing: 40
-  maxCurvatureRadPerMeter: 0.004
+  maxCurvatureRadPerMeter: 0.0044
   maxYawFromForwardDeg: 68
-  maxGrade: 0.105
+  maxGrade: 0.115
   minElevation: -14
   maxElevation: 62
   bankingFactor: 14
   maxBankAngleDeg: 3.5
-  straightStretchChance: 0.25
+  straightStretchChance: 0.18
   flatStretchChance: 0.2
   terrainHalfWidth: 175
-  crossSectionHalfCount: 22
+  crossSectionHalfCount: 26
   corridorClearWidth: 10.5
   terrainBlendEndWidth: 34
   roadsideDitchDepth: 0.32
@@ -50,24 +50,39 @@ MonoBehaviour:
   mesaFullDist: 115
   mesaHeight: 42
   treeMinRadius: 13.5
-  maxTreesPerChunk: 24
+  maxTreesPerChunk: 26
   treeMinLateral: 13
   treeMaxLateral: 105
+  treeScaleMin: 0.56
+  treeScaleMax: 1.74
   boulderMinRadius: 10.5
   maxBouldersPerChunk: 36
   boulderMinLateral: 11.2
   boulderMaxLateral: 130
   fernMinRadius: 5.2
-  maxFernsPerChunk: 64
+  maxFernsPerChunk: 72
   fernMinLateral: 9
   fernMaxLateral: 62
+  fernScaleMin: 0.42
+  fernScaleMax: 1.92
+  grassMinRadius: 2.4
+  maxGrassPerChunk: 175
+  grassMinLateral: 5.8
+  grassMaxLateral: 78
+  grassScaleMin: 0.55
+  grassScaleMax: 1.68
   sunbeamsPerChunk: 2
+  enableBranchRoads: 1
+  branchSpawnChance: 0.78
+  dirtRoadMaterial: {fileID: 2100000, guid: 39b3f0204c481f944805b9693156b05c, type: 2}
+  roadSignMaterial: {fileID: 2100000, guid: 930558dee47115d4e97b5dca0cf49d81, type: 2}
   roadAsphaltMaterial: {fileID: 2100000, guid: 6d5cdce6b19310540afb408a1617fde9, type: 2}
   roadLineMaterial: {fileID: 2100000, guid: 04430f67585aade4d853093e8745f456, type: 2}
   terrainMaterial: {fileID: 2100000, guid: bff9209eba3928f419089243e6e788ca, type: 2}
   treeBarkMaterial: {fileID: 2100000, guid: 5f9ab8a83834de64cb6712f240b1dc12, type: 2}
   foliageCanopyMaterial: {fileID: 2100000, guid: a02d800057d2dcd4ab30ab8591ba5121, type: 2}
   foliageFernMaterial: {fileID: 2100000, guid: b1e9819297a6a59419c0d297767fef07, type: 2}
+  grassMaterial: {fileID: 2100000, guid: 074eded533598cb45a18ba07a0ea4b6f, type: 2}
   boulderMaterial: {fileID: 2100000, guid: ebe729779b75b6149ba43495a2c12d47, type: 2}
   markerPostMaterial: {fileID: 2100000, guid: fdf13bc89a5fd524eb378831fcdd8f5c, type: 2}
   volumetricSunbeamMaterial: {fileID: 2100000, guid: 8ac7102872629ac4ba9ed45183fad349, type: 2}
@@ -75,6 +90,14 @@ MonoBehaviour:
   - {fileID: 4300000, guid: 6e7e8edb8f2ffe34ea949379ba792b48, type: 2}
   - {fileID: 4300000, guid: 015607fa6a7922b4084404910630c7d9, type: 2}
   - {fileID: 4300000, guid: 6133af64859659849ae4e734d60d280a, type: 2}
+  - {fileID: 4300000, guid: f342f3ae19df929439ac7ff8891d4caf, type: 2}
+  - {fileID: 4300000, guid: 418c1631092560f44af8270b0f906f05, type: 2}
+  - {fileID: 4300000, guid: 8d80528f4cc325d4ba57fccf656df605, type: 2}
+  - {fileID: 4300000, guid: f94e679f300bb1344a178badc7121ec6, type: 2}
+  - {fileID: 4300000, guid: a9cd767ae821a4e419cbcd237bd59608, type: 2}
+  - {fileID: 4300000, guid: 4914e201b0e22ec4089ede3130f8fb51, type: 2}
+  - {fileID: 4300000, guid: fd53e000957380b42a95543c1a5084bc, type: 2}
+  - {fileID: 4300000, guid: a95360af5ccaa354586dc5c41861b2ff, type: 2}
   boulderMeshes:
   - {fileID: 4300000, guid: a895d430675245545af6d9abcca5d3d7, type: 2}
   - {fileID: 4300000, guid: 70058bb944ae80044aa781250af36134, type: 2}
@@ -82,5 +105,9 @@ MonoBehaviour:
   fernMeshes:
   - {fileID: 4300000, guid: 415d7d4690689164ca5e2330dae4fd89, type: 2}
   - {fileID: 4300000, guid: ef5fb9a16991ec64ea47baa96570a6ae, type: 2}
+  grassMeshes:
+  - {fileID: 4300000, guid: 0450bcca8b8d4214898e95d2188ec02b, type: 2}
+  - {fileID: 4300000, guid: 289a7a7c9cf24c749b67ed31a28d0a7d, type: 2}
+  - {fileID: 4300000, guid: 58840ad31cdff27488eac4d38792c709, type: 2}
   shaftConeMesh: {fileID: 4300000, guid: 23b9d209178377e40b70696f22c24d73, type: 2}
   encounterDatabase: {fileID: 11400000, guid: 427f95ee889504b4ebc97361e37b35d7, type: 2}

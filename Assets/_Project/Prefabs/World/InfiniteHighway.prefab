@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5374858419263870778}
   - component: {fileID: 405632653347011472}
+  - component: {fileID: 7509120253410065505}
   m_Layer: 0
   m_Name: InfiniteHighway
   m_TagString: Untagged
@@ -53,3 +54,23 @@ MonoBehaviour:
   followReflectionProbe: {fileID: 0}
   previewInEditMode: 1
   editorPreviewChunksAhead: 4
+--- !u!114 &7509120253410065505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3864028090192818132}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df0eaa1d1b76d084fb615801d1516fb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RoadTrip.World::RoadTrip.World.DesertWindController
+  baseDirectionDeg: 58
+  directionDriftDeg: 18
+  windStrength: 0.92
+  windSpeed: 1.18
+  gustStrength: 0.65
+  gustWaveFrequency: 0.055
+  leafFlutterScale: 1
+  alignWindVfx: {fileID: 0}

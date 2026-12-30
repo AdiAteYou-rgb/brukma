@@ -119,6 +119,14 @@ namespace RoadTrip.Vehicle
             wheelWidth = Mathf.Max(0.05f, width);
         }
 
+        public void ConfigureBrakesAndGrip(float maxBrakePerWheel, float handbrakePerWheel, float grip, float maxSteer = 32f)
+        {
+            maxBrakeTorquePerWheel = Mathf.Max(50f, maxBrakePerWheel);
+            handbrakeTorquePerWheel = Mathf.Max(50f, handbrakePerWheel);
+            baseGrip = Mathf.Clamp(grip, 0.2f, 2.0f);
+            maxSteerAngle = Mathf.Clamp(maxSteer, 5f, 50f);
+        }
+
         public static AnimationCurve DefaultLateralGripCurve()
         {
             return new AnimationCurve(
