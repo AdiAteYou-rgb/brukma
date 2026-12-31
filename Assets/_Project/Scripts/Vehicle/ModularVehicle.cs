@@ -29,6 +29,7 @@ namespace RoadTrip.Vehicle
 
         [Header("Modular Slots")]
         [SerializeField] private VehiclePartSlot engineSlot;
+        [SerializeField] private VehiclePartSlot radiatorSlot;
         [SerializeField] private VehiclePartSlot[] partSlots = new VehiclePartSlot[0];
         [SerializeField] private VehicleHingedPart hoodPanel;
 
@@ -70,7 +71,12 @@ namespace RoadTrip.Vehicle
         public DrivetrainController Drivetrain => drivetrain;
         public WheelSuspensionModule[] Wheels => wheels;
         public VehiclePartSlot EngineSlot => engineSlot;
+        public VehiclePartSlot RadiatorSlot => radiatorSlot;
         public VehiclePartSlot[] PartSlots => partSlots;
+        public bool HasRadiatorSlot => radiatorSlot != null;
+        public bool HasRadiator => radiatorSlot != null && radiatorSlot.IsOccupied && radiatorSlot.MountedPart is RadiatorPart;
+        public float EngineTemperatureC { get; private set; } = 28f;
+        public bool IsOverheating => EngineTemperatureC >= 108f;
         public VehiclePartSlot SteeringWheelSlot => steeringWheelSlot;
         public VehicleHingedPart HoodPanel => hoodPanel;
         public Transform DriverSeatAnchor => driverSeatAnchor;
@@ -356,6 +362,18 @@ namespace RoadTrip.Vehicle
                 }
             }
 
+            if (radiatorSlot == null && partSlots != null)
+            {
+                for (int i = 0; i < partSlots.Length; i++)
+                {
+                    if (partSlots[i] != null && partSlots[i].AcceptedPartType == VehiclePartType.Radiator)
+                    {
+                        radiatorSlot = partSlots[i];
+                        break;
+                    }
+                }
+            }
+
             if (hoodPanel == null)
             {
                 VehicleHingedPart[] panels = GetComponentsInChildren<VehicleHingedPart>(true);
@@ -497,6 +515,11 @@ namespace RoadTrip.Vehicle
             passengerSeatAnchor = passengerAnchor;
             steeringWheelSlot = swSlot;
             _lightingController = lighting;
+        }
+
+        public void ConfigureRadiatorSlot(VehiclePartSlot slot)
+        {
+            radiatorSlot = slot;
         }
 
         public void ToggleParkingBrake()
@@ -893,6 +916,38 @@ namespace RoadTrip.Vehicle
                     float sputterWave = Mathf.Sin(Time.fixedTime * 19f) * 0.5f + 0.5f;
                     fuelPowerMult *= Mathf.Lerp(1f, 0.55f, _fuelSystem.CurrentSputterIntensity * sputterWave);
                 }
+            }
+
+            // Cooling / radiator temperature simulation
+            if (!drivetrain.IsEngineRunning || drivetrain.Spec == null)
+            {
+                EngineTemperatureC = Mathf.MoveTowards(EngineTemperatureC, 28f, dt * 2.5f);
+            }
+            else if (drivetrain.Spec.CoolingType == EngineCoolingType.WaterCooled)
+            {
+                if (!HasRadiatorSlot || HasRadiator)
+                {
+                    float targetTemp = 85f + _throttleInput * 9f;
+                    EngineTemperatureC = Mathf.MoveTowards(EngineTemperatureC, targetTemp, dt * 2.2f);
+                }
+                else
+                {
+                    float heatRate = 3.5f + _throttleInput * 4.5f;
+                    EngineTemperatureC = Mathf.MoveTowards(EngineTemperatureC, 125f, dt * heatRate);
+                    if (EngineTemperatureC >= 122f)
+                    {
+                        drivetrain.ForceStall("Engine overheated! Install radiator cooler");
+                    }
+                    else if (EngineTemperatureC >= 108f)
+                    {
+                        fuelPowerMult *= 0.65f;
+                    }
+                }
+            }
+            else
+            {
+                float targetTemp = 82f + _throttleInput * 12f;
+                EngineTemperatureC = Mathf.MoveTowards(EngineTemperatureC, targetTemp, dt * 2.0f);
             }
 
             drivetrain.Step(

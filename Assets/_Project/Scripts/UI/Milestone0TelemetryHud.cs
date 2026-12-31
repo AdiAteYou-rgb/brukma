@@ -279,7 +279,36 @@ namespace RoadTrip.UI
                 active.HasEngine ? _smallStyle : _warnStyle);
             y += 15f;
 
-            GUI.Label(new Rect(x, y, innerW, 16f), active.InstalledEngineSpecs, _smallStyle);
+            bool hasCoolingInfo = active.HasEngine && active.Drivetrain != null && active.Drivetrain.Spec != null &&
+                (active.HasRadiatorSlot || active.Drivetrain.Spec.CoolingType == EngineCoolingType.WaterCooled);
+            if (hasCoolingInfo)
+            {
+                string coolerText;
+                bool coolerWarn = false;
+                if (active.HasRadiatorSlot)
+                {
+                    if (active.HasRadiator)
+                    {
+                        coolerText = $"Cooler: OK ({active.EngineTemperatureC:0}°C)";
+                        coolerWarn = active.IsOverheating;
+                    }
+                    else
+                    {
+                        coolerText = $"NO COOLER! ({active.EngineTemperatureC:0}°C)";
+                        coolerWarn = true;
+                    }
+                }
+                else
+                {
+                    coolerText = $"Temp: {active.EngineTemperatureC:0}°C";
+                    coolerWarn = active.IsOverheating;
+                }
+                GUI.Label(new Rect(x, y, innerW, 16f), $"{active.InstalledEngineSpecs}  |  {coolerText}", coolerWarn ? _warnStyle : _smallStyle);
+            }
+            else
+            {
+                GUI.Label(new Rect(x, y, innerW, 16f), active.InstalledEngineSpecs, _smallStyle);
+            }
             y += 18f;
 
             // RPM bar

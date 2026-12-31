@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f900ff19bbc91b48847f07b54ff7aed, type: 3}
+  m_Name: Beatall_PhysicsConfig
+  m_EditorClassIdentifier: RoadTrip.Vehicle::RoadTrip.Vehicle.VehiclePhysicsConfig
+  chassisMassKg: 760
+  centerOfMassOffset: {x: 0, y: 0.14, z: -0.06}
+  aeroDragArea: 0.88
+  airDensity: 1.225
+  downforceCoefficient: 0.16
+  gearRatios:
+  - 3.8
+  - 2.06
+  - 1.32
+  - 0.89
+  reverseGearRatio: -3.88
+  finalDriveRatio: 3.875
+  drivetrainEfficiency: 0.88
+  maxBrakeTorquePerWheel: 1150
+  handbrakeTorquePerWheel: 1650
+  restLength: 0.3
+  maxTravel: 0.22
+  wheelRadius: 0.305
+  wheelWidth: 0.19
+  springStiffness: 25500
+  damperStiffness: 2350
+  antiRollStiffness: 6400
+  maxSuspensionForce: 25000
+  baseGrip: 1.06
+  lateralGripCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 4.8
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.18
+      value: 0.86
+      inSlope: 1.8
+      outSlope: 0.7
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.45
+      value: 1
+      inSlope: 0
+      outSlope: -0.18
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0.88
+      inSlope: -0.14
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  frontLateralGripMult: 1
+  rearLateralGripMult: 1.12
+  yawStabilityDamping: 1.8
+  counterSteerAssist: 0.28
+  chassisAngularDamping: 0.3
+  minCenterOfMassY: 0.12
+  maxSteerAngle: 34
+  highSpeedSteerFactor: 0.4
+  steerResponseSpeed: 6.5
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
